@@ -44,9 +44,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}button{fon
 .keyhint b{color:#fff0a0;font-size:17px;letter-spacing:.5px}
 .keyhint em{font-size:10px;font-style:normal;letter-spacing:.45px;color:#ffffff}
 .keyhint b{color:#fff0a0}
-#fullscreenBtn{position:absolute;z-index:8;right:calc(max(12px,env(safe-area-inset-right)) + 12px);top:calc(max(10px,env(safe-area-inset-top)) + 8px);width:38px;height:38px;border:1px solid #ffffff99;border-radius:12px;background:#24164dcc;color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #120a35;cursor:pointer}
-#root:fullscreen{width:100vw;height:100vh;background:#100b35}
-#root:fullscreen #world{width:100%;height:100%}
 #leveltag{position:absolute;z-index:4;top:calc(max(10px,env(safe-area-inset-top)) + 94px);left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:2px;font-weight:950;color:#fff0c8;text-shadow:0 2px 4px #150b42}
 .hidden{display:none!important}
 @media(max-width:699px){#keyguide{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 86px);gap:4px;padding:5px;width:98%;flex-wrap:wrap}.keyhint{min-width:55px;padding:4px 5px}.keyhint b{font-size:10px}.keyhint em{font-size:7px}}
@@ -106,7 +103,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}button{fon
  <button class="keyhint" type="button" tabindex="-1" aria-label="P or Escape: pause or resume"><b>P / ESC</b><em>PAUSE / RESUME</em></button>
  <button class="keyhint" type="button" tabindex="-1" aria-label="M: toggle music"><b>M</b><em>MUSIC ON / OFF</em></button>
 </div>
-<button id="fullscreenBtn" type="button" aria-label="Toggle fullscreen" title="Fullscreen">⛶</button>
 <div id="leveltag">CHAPTER I · ISLE OF DAWN</div>
 <div id="touch">
  <div class="pad" aria-label="Movement controls">
@@ -130,14 +126,6 @@ document.addEventListener("dragstart",e=>{if(e.target.closest("#root"))e.prevent
 
 (()=> {
 const $=s=>document.querySelector(s),canvas=$("#world"),ctx=canvas.getContext("2d"),root=$("#root");
-$("#fullscreenBtn")?.addEventListener("click",async()=>{
- try{
-  if(document.fullscreenElement){await document.exitFullscreen();}
-  else if(root.requestFullscreen){await root.requestFullscreen();}
-  else if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();}
- }catch(e){say("Fullscreen is unavailable in this preview. Try opening the game in your browser.");}
-});
-
 let W=0,H=0,D=1,active=false,paused=false,loopScheduled=false,sound=true,audio=null,musicTimer=null,level=0,score=0,shards=0,camera=0,last=0,worldTime=0,particles=[],bolts=[],keys={l:false,r:false},toastTimer,stepTimer=0;
 const chapters=[
  {chapter:"ISLES OF DAWN",names:["Sunmeadow","Dewdrop Trail","Wind Bridges","Crown Gate"],sky1:"#f8a5d3",sky2:"#6144a7",sun:"#ffe6a1",ground:"#328e83",seed:2},
