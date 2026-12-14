@@ -55,7 +55,7 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 .hidden{display:none!important}
 @media(max-width:699px){#keyguide{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 86px);gap:4px;padding:5px;width:98%;flex-wrap:wrap}.keyhint{min-width:55px;padding:4px 5px}.keyhint b{font-size:10px}.keyhint em{font-size:7px}}
 @media(min-width:700px){#root{width:100%;max-width:none;margin:0}#touch{max-width:none;left:0;right:0;width:100%;transform:none}}
-@media(pointer:coarse) and (orientation:landscape){#touch{position:static!important;width:0!important;height:0!important;padding:0!important;overflow:visible!important}#directionPad{position:fixed!important;left:max(8px,env(safe-area-inset-left))!important;right:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;margin:0!important;transform:none!important}#rightActions{position:fixed!important;right:max(8px,env(safe-area-inset-right))!important;left:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;margin:0!important;transform:none!important;gap:6px!important}}
+#touch{position:fixed!important;inset:auto 0 0 0!important;width:100vw!important;height:0!important;padding:0!important;overflow:visible!important;pointer-events:none!important;z-index:5000!important}#directionPad{position:fixed!important;left:max(8px,env(safe-area-inset-left))!important;right:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;margin:0!important;transform:none!important;pointer-events:auto!important}#rightActions{position:fixed!important;right:max(8px,env(safe-area-inset-right))!important;left:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;margin:0!important;transform:none!important;gap:6px!important;pointer-events:auto!important}
 /* Input-specific layouts: never show touch buttons and keyboard legend together. */
 @media (hover:hover) and (pointer:fine){
   #touch{display:none!important}
@@ -112,6 +112,11 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
  <button class="keyhint" type="button" tabindex="-1" aria-label="M: toggle music"><b>M</b><em>MUSIC ON / OFF</em></button>
 </div>
 <div id="leveltag">CHAPTER I · ISLE OF DAWN</div>
+
+<div id="toast"></div>
+<div id="overlay"><div class="panel"><div class="logo">AURELIA</div><div class="kicker">THE LUMINOUS ISLES</div><p>An ancient star has shattered across the floating isles. Ride the winds, gather its light, and restore the portals before dusk swallows the realm.</p><p><b>Move</b> with the arrows · <b>Jump</b> over shadow creatures · <b>Light blast</b> to fight them off.</p><button class="primary" id="start" autofocus><span>BEGIN JOURNEY</span><small class="button-key">PRESS ENTER</small></button>
+<button class="secondary" id="soundintro"><span id="soundlabel">SOUND: ON</span><small class="button-key">PRESS M</small></button></div></div>
+</main>
 <div id="touch">
  <div id="directionPad" role="group" aria-label="Move left and right">
   <button id="left" aria-label="Move left">‹</button><button id="right" aria-label="Move right">›</button>
@@ -122,10 +127,6 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
   <button class="control action" id="jump" title="Jump: Space or Up Arrow">↑<small>JUMP</small></button>
  </div>
 </div>
-<div id="toast"></div>
-<div id="overlay"><div class="panel"><div class="logo">AURELIA</div><div class="kicker">THE LUMINOUS ISLES</div><p>An ancient star has shattered across the floating isles. Ride the winds, gather its light, and restore the portals before dusk swallows the realm.</p><p><b>Move</b> with the arrows · <b>Jump</b> over shadow creatures · <b>Light blast</b> to fight them off.</p><button class="primary" id="start" autofocus><span>BEGIN JOURNEY</span><small class="button-key">PRESS ENTER</small></button>
-<button class="secondary" id="soundintro"><span id="soundlabel">SOUND: ON</span><small class="button-key">PRESS M</small></button></div></div>
-</main>
 <script>
 document.addEventListener("selectstart",e=>{if(e.target.closest("#root"))e.preventDefault()});
 document.addEventListener("contextmenu",e=>{if(e.target.closest("#root"))e.preventDefault()});
