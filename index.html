@@ -143,7 +143,7 @@ const chapters=[
 const levels=chapters.flatMap((ch,ci)=>ch.names.map((name,j)=>({name,chapter:ch.chapter,chapterIndex:ci,stage:j+1,baseLength:3300+ci*250+j*110,length:3300+ci*250+j*110,sky1:ch.sky1,sky2:ch.sky2,sun:ch.sun,ground:ch.ground,seed:ch.seed+j*13,difficulty:Math.round((ci*4+j+1)*1.45)})));
 let player, platforms, gems, enemies, portal, upgrades={jumps:1,spell:0,cannon:0,wings:0},lives=3;
 let cannonCooldown=0,glideHeld=false;
-const touchLayout=matchMedia("(pointer:coarse)").matches;const controlReserved=touchLayout?112:0;function resize(){D=Math.min(devicePixelRatio||1,2);W=root.clientWidth;H=Math.max(220,root.clientHeight-controlReserved);canvas.style.height=H+"px";canvas.width=Math.floor(W*D);canvas.height=Math.floor(H*D);ctx.setTransform(D,0,0,D,0,0)}
+function resize(){D=Math.min(devicePixelRatio||1,2);W=root.clientWidth;H=root.clientHeight;canvas.style.height=H+"px";canvas.width=Math.floor(W*D);canvas.height=Math.floor(H*D);ctx.setTransform(D,0,0,D,0,0)}
 addEventListener("resize",resize);addEventListener("orientationchange",()=>setTimeout(resize,120));resize();
 function rng(seed){let x=seed;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
 function initLevel(){let L=levels[level],r=rng(L.seed),difficulty=L.difficulty;L.length=L.baseLength;
@@ -472,7 +472,7 @@ $("#music").onclick=()=>{sfx("click");sound=!sound;$("#music").textContent=sound
 $("#soundintro").onclick=()=>{sfx("click");sound=!sound;$("#soundlabel").textContent="SOUND: "+(sound?"ON":"OFF");$("#music").textContent=sound?"♫":"♪̸";if(sound)audioInit();else stopMusic()};
 initLevel();render();
 if(new URLSearchParams(location.search).has("qa")){
- window.__AURELIA_DEBUG__=()=>({level:level+1,totalGems:gems.length,remainingGems:gems.filter(g=>!g.got).length,uniqueGemX:new Set(gems.map(g=>Math.round(g.x))).size,platforms:platforms.length,portalX:portal.x,lastGemX:Math.max(...gems.map(g=>g.x)),firstGemX:Math.min(...gems.map(g=>g.x)),directionPad:!!document.querySelector("#directionPad"),canvasHeight:canvas.clientHeight,rootHeight:root.clientHeight,controlsBelowCanvas:canvas.clientHeight<root.clientHeight,centerTextHidden:getComputedStyle($("#mission")).display==="none"&&getComputedStyle($("#leveltag")).display==="none",allGemsOnPlatforms:gems.every(g=>platforms.some(p=>g.x>=p.x&&g.x<=p.x+p.w&&Math.abs(g.y-(p.y-48))<1)),minGemSpacing:Math.min(...gems.slice(1).map((g,i)=>g.x-gems[i].x))});
+ window.__AURELIA_DEBUG__=()=>({level:level+1,totalGems:gems.length,remainingGems:gems.filter(g=>!g.got).length,uniqueGemX:new Set(gems.map(g=>Math.round(g.x))).size,platforms:platforms.length,portalX:portal.x,lastGemX:Math.max(...gems.map(g=>g.x)),firstGemX:Math.min(...gems.map(g=>g.x)),directionPad:!!document.querySelector("#directionPad"),canvasHeight:canvas.clientHeight,rootHeight:root.clientHeight,canvasFillsRoot:Math.abs(canvas.clientHeight-root.clientHeight)<2,centerTextHidden:getComputedStyle($("#mission")).display==="none"&&getComputedStyle($("#leveltag")).display==="none",allGemsOnPlatforms:gems.every(g=>platforms.some(p=>g.x>=p.x&&g.x<=p.x+p.w&&Math.abs(g.y-(p.y-48))<1)),minGemSpacing:Math.min(...gems.slice(1).map((g,i)=>g.x-gems[i].x))});
  window.__AURELIA_QA_SET_LEVEL__=n=>{level=Math.max(0,Math.min(19,n-1));shards=0;initLevel();render();return window.__AURELIA_DEBUG__()};
 }
 })();
