@@ -141,7 +141,7 @@ function resize(){D=Math.min(devicePixelRatio||1,2);W=root.clientWidth;H=root.cl
 addEventListener("resize",resize);addEventListener("orientationchange",()=>setTimeout(resize,120));resize();
 function rng(seed){let x=seed;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
 function initLevel(){let L=levels[level],r=rng(L.seed),difficulty=L.difficulty;L.length=L.baseLength;
-player={x:100,y:H*.58,vx:0,vy:0,w:40,h:48,ground:false,inv:6000,face:1,spell:0,jumps:0}; // Protected spawn window: no instant damage on entry.
+player={x:100,y:H*.58,vx:0,vy:0,w:40,h:48,ground:false,inv:0,face:1,spell:0,jumps:0}; // Safe opening area; no spawn blink.
 camera=0;worldTime=0;particles=[];bolts=[];
 const jumpTutorial=level===1;
 platforms=[{x:-100,y:H*.77,w:jumpTutorial?220:470,h:180}];
@@ -388,15 +388,49 @@ function nextLevel(){
  function continueLevel(){if(!active){active=true;paused=false;last=performance.now();$("#overlay").classList.add("hidden");$("#overlay").classList.remove("reward-overlay");startMusic();scheduleLoop()}}
 }
 function startGame(){sfx("click");audioInit();level=0;shards=0;score=0;upgrades={jumps:1,spell:0,cannon:0,wings:0};lives=3;cannonCooldown=0;initLevel();updateHud();active=true;paused=false;$("#overlay").classList.add("hidden");last=performance.now();startMusic();scheduleLoop()}
-function hold(id,k){let el=$(id);el.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;el.setPointerCapture(e.pointerId)});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>el.addEventListener(ev,()=>keys[k]=false))}
-hold("#left","l");hold("#right","r");$("#jump").addEventListener("pointerdown",e=>{e.preventDefault();glideHeld=true;jump()});
-$("#spell").addEventListener("pointerdown",e=>{e.preventDefault();cast()});
+// One continuous touch: capture on the whole control strip, then switch actions
+// whenever the thumb slides over another button. No lifting between buttons.
+const touchStrip=$("#touch"),touchTargets=new Set(["left","right","jump","spell","cannon"]),touchByPointer=new Map();
+function activateTouch(pointerId,nextId){
+ const previous=touchByPointer.get(pointerId);
+ if(previous===nextId)return;
+ if(previous==="jump")glideHeld=false;
+ if(previous)touchByPointer.delete(pointerId);
+ if(nextId){
+  touchByPointer.set(pointerId,nextId);
+  if(nextId==="jump"){glideHeld=true;jump()}
+  else if(nextId==="spell")cast();
+  else if(nextId==="cannon")superCannon();
+ }
+ keys.l=[...touchByPointer.values()].includes("left");
+ keys.r=[...touchByPointer.values()].includes("right");
+ glideHeld=[...touchByPointer.values()].includes("jump");
+}
+function touchTargetAt(x,y){
+ const el=document.elementFromPoint(x,y);
+ const button=el?.closest("#left,#right,#jump,#spell,#cannon");
+ return button&&touchTargets.has(button.id)?button.id:null;
+}
+touchStrip.addEventListener("pointerdown",e=>{
+ const id=touchTargetAt(e.clientX,e.clientY);
+ if(!id)return;
+ e.preventDefault();
+ touchStrip.setPointerCapture(e.pointerId);
+ activateTouch(e.pointerId,id);
+});
+touchStrip.addEventListener("pointermove",e=>{
+ if(!touchByPointer.has(e.pointerId))return;
+ e.preventDefault();
+ activateTouch(e.pointerId,touchTargetAt(e.clientX,e.clientY));
+});
+function releaseTouch(e){
+ if(!touchByPointer.has(e.pointerId))return;
+ activateTouch(e.pointerId,null);
+}
+["pointerup","pointercancel","lostpointercapture"].forEach(type=>touchStrip.addEventListener(type,releaseTouch));
 $("#jump").addEventListener("click",e=>{if(e.detail===0)jump()});
 $("#spell").addEventListener("click",e=>{if(e.detail===0)cast()});
-$("#cannon")?.addEventListener("pointerdown",e=>{e.preventDefault();superCannon()});
 $("#cannon")?.addEventListener("click",e=>{if(e.detail===0)superCannon()});
-$("#jump").addEventListener("pointerup",()=>{glideHeld=false});
-$("#jump").addEventListener("pointerleave",()=>{glideHeld=false});
 addEventListener("keydown",e=>{
  const k=e.key.toLowerCase();
  const focusedButton=e.target instanceof HTMLElement?e.target.closest("button"):null;
