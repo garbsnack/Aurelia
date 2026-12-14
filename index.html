@@ -198,6 +198,7 @@ const finalX=lastPlatform.x+lastPlatform.w+finalGap;
 L.length=finalX+545; // Keep the portal safely above the final platform.
 platforms.push({x:finalX,y:Math.max(H*.56,Math.min(H*.70,prevY)),w:520,h:190});
 gems=[];enemies=[];
+const portalX=finalX+430;
 const gemSlots=[];
 for(const p of platforms){
  const margin=Math.min(38,p.w*.18);
@@ -205,40 +206,37 @@ for(const p of platforms){
  const count=Math.max(1,Math.floor(usable/78)+1);
  for(let k=0;k<count;k++){
   const px=p.x+margin+(count===1?usable/2:usable*k/(count-1));
-  if(px>=220)gemSlots.push({x:px,y:p.y-48});
+  if(px>=220&&px<portalX-72)gemSlots.push({x:px,y:p.y-48});
  }
 }
-// Reserve exactly 18 distinct, well-spaced positions across the whole route.
-// This guarantees the portal requirement is achievable on every level.
 if(gemSlots.length<18){
  for(const p of platforms){
-  for(let k=0;k<4&&gemSlots.length<18;k++){
-   const px=p.x+p.w*(.2+k*.2);
-   if(px>=220&&!gemSlots.some(g=>Math.abs(g.x-px)<72))gemSlots.push({x:px,y:p.y-48});
+  for(let k=0;k<6&&gemSlots.length<18;k++){
+   const px=p.x+p.w*(.12+k*.14);
+   if(px>=220&&px<portalX-72&&!gemSlots.some(g=>Math.abs(g.x-px)<58))gemSlots.push({x:px,y:p.y-48});
   }
  }
 }
-const chosen=[];
+gemSlots.sort((a,b)=>a.x-b.x);
+if(gemSlots.length<18)throw new Error("Insufficient shard positions before portal");
 for(let i=0;i<18;i++){
  const index=Math.min(gemSlots.length-1,Math.floor((i+.5)*gemSlots.length/18));
- chosen.push(gemSlots[index]);
-}
-for(let i=0;i<18;i++){
- const slot=chosen[i];
+ const slot=gemSlots[index];
  gems.push({x:slot.x,y:slot.y,got:false,phase:r()*6,kind:i%3});
 }
-// Keep the opening area completely safe: enemies begin beyond the first two platforms.
-// Spawn safety: no enemies anywhere in the first two screen-widths of a level.
 const safeStartEnd=W*2+180;
 const enemyPlatforms=platforms.filter((p,index)=>index>0&&index<platforms.length-1&&p.x>=safeStartEnd);
-let enemyCount=3+Math.floor(difficulty*1.05)+(L.chapterIndex===4?4:0);
-for(let i=0;i<enemyCount&&enemyPlatforms.length;i++){
- let p=enemyPlatforms[i%enemyPlatforms.length];
- const patrol=Math.min(48,Math.max(0,(p.w-90)/2));
- const baseX=p.x+p.w*.5;
+const enemyCount=Math.min(enemyPlatforms.length,3+Math.floor(difficulty*1.05)+(L.chapterIndex===4?4:0));
+const shuffled=enemyPlatforms.slice();
+for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+for(let i=0;i<enemyCount;i++){
+ const p=shuffled[i];
+ const margin=Math.min(58,p.w*.24);
+ const baseX=p.x+margin+r()*Math.max(1,p.w-margin*2);
+ const patrol=Math.min(72,Math.max(18,(p.w-70)*.32));
  enemies.push({x:baseX,y:p.y-39,baseX,range:patrol,phase:r()*6,hp:level>=10&&i%3===0?13:Math.min(7,1+Math.floor(level/3)),armored:level>=10&&i%3===0,speed:0.0008+difficulty*0.00012,dead:false,type:i%Math.min(4,1+Math.floor(difficulty/5))});
 }
-portal={x:L.length-115,y:platforms[platforms.length-1].y-48,open:false,warned:false};
+portal={x:portalX,y:platforms[platforms.length-1].y-48,open:false,warned:false};
 $("#leveltag").textContent=`LEVEL ${level+1}`;
 const trials=["Collect 18 light shards","Collect shards and defeat shadow creatures","Find the hidden crystal paths","Survive the stronger shadow patrol","Master the jump sequences and collect 18 shards"];
 $("#mission").textContent=`${L.name} · ${trials[(level)%trials.length]}`;
