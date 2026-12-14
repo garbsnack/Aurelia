@@ -21,14 +21,18 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}button{fon
 .iconbtn{pointer-events:auto;width:48px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-radius:50%;border:1.5px solid #fff9;color:#fff;background:linear-gradient(145deg,#8b5bd4,#392274);box-shadow:0 3px 0 #170b42,0 0 15px #b58aff66;font-size:17px;font-weight:900}
 @media(max-width:620px){.chip{padding:6px 8px;font-size:10px}.hudgroup{gap:4px}#hud{left:7px;right:7px}}
 #mission{position:absolute;z-index:4;top:calc(max(10px,env(safe-area-inset-top)) + 53px);left:50%;transform:translateX(-50%);padding:7px 13px;border:1px solid #fff8;border-radius:16px;background:#21164bc9;box-shadow:0 3px 12px #10072b77;font-size:11px;font-weight:850;white-space:nowrap;backdrop-filter:blur(7px)}
-#touch{position:absolute;z-index:5;left:16px;right:16px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 12px);display:flex;align-items:end;justify-content:space-between;pointer-events:none}
-.pad{display:flex;gap:10px;pointer-events:auto}
-#rightActions{display:flex;align-items:end;gap:12px;pointer-events:auto}
+#touch{position:absolute;z-index:5;left:8px;right:8px;bottom:calc(max(7px,env(safe-area-inset-bottom)) + 5px);display:flex;align-items:end;justify-content:space-between;pointer-events:none}
+.pad{display:flex;gap:5px;pointer-events:auto}
+#rightActions{display:flex;align-items:end;gap:6px;pointer-events:auto}
 #rightActions .pad{display:flex;align-items:end}
-#rightActions #jump{width:78px;height:78px}
-#rightActions #spell{position:relative;left:auto;bottom:auto;transform:none;width:68px;height:68px;flex:none}
-#rightActions #cannon{width:68px;height:68px;flex:none}.control{width:60px;height:60px;border-radius:22px;border:1.5px solid #ffffffbd;background:linear-gradient(145deg,#9b72e9d9,#392276ed);box-shadow:0 5px 0 #170b43,0 0 18px #bca0ff66,inset 0 1px 5px #fff5;color:#fff;font-size:25px;font-weight:1000;touch-action:none}
-.control small,#spell small{display:block;font-size:9px;line-height:1;font-weight:1000;margin-top:-1px;letter-spacing:.3px}.control.action{width:72px;height:72px;border-radius:50%;background:linear-gradient(145deg,#fff1a0,#f6a24c 55%,#c95c93);color:#54255d;font-size:25px;box-shadow:0 5px 0 #77386c,0 0 22px #ffd78b88}
+#rightActions #jump{width:58px;height:58px}
+#rightActions #spell{position:relative;left:auto;bottom:auto;transform:none;width:52px;height:52px;flex:none}
+#rightActions #cannon{width:52px;height:52px;flex:none}
+#touch button{opacity:.25;transition:opacity .12s,transform .12s;backdrop-filter:blur(2px)}
+#touch.touch-active button{opacity:.92}
+.control{width:48px;height:48px;border-radius:17px;border:1.5px solid #ffffffa8;background:linear-gradient(145deg,#9b72e9c9,#392276d9);box-shadow:0 3px 0 #170b43,0 0 10px #bca0ff44,inset 0 1px 4px #fff4;color:#fff;font-size:21px;font-weight:1000;touch-action:none}
+.control small,#spell small{display:block;font-size:7px;line-height:1;font-weight:1000;margin-top:-1px;letter-spacing:.2px}
+.control.action{width:58px;height:58px;border-radius:50%;background:linear-gradient(145deg,#fff1a0,#f6a24c 55%,#c95c93);color:#54255d;font-size:22px;box-shadow:0 3px 0 #77386c,0 0 12px #ffd78b66}
 #spell{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 17px);pointer-events:auto;width:58px;height:58px;border-radius:50%;border:1.5px solid #fff;background:linear-gradient(145deg,#73efff,#5866df 60%,#7d42c4);box-shadow:0 5px 0 #29216b,0 0 20px #7ceeff99;color:white;font-size:23px}
 #overlay{position:absolute;z-index:10;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(180deg,#100b35a8,#160b42c9)}
 .panel{width:min(390px,100%);padding:25px 22px 22px;text-align:center;border-radius:28px;border:1px solid #ffffffb8;background:linear-gradient(145deg,#5945a9ed,#24175ceF 75%);box-shadow:0 10px 0 #100a35,0 0 42px #9d7cff88,inset 0 1px 9px #fff5;backdrop-filter:blur(12px)}
@@ -388,23 +392,26 @@ function nextLevel(){
  function continueLevel(){if(!active){active=true;paused=false;last=performance.now();$("#overlay").classList.add("hidden");$("#overlay").classList.remove("reward-overlay");startMusic();scheduleLoop()}}
 }
 function startGame(){sfx("click");audioInit();level=0;shards=0;score=0;upgrades={jumps:1,spell:0,cannon:0,wings:0};lives=3;cannonCooldown=0;initLevel();updateHud();active=true;paused=false;$("#overlay").classList.add("hidden");last=performance.now();startMusic();scheduleLoop()}
-// One continuous touch: capture on the whole control strip, then switch actions
-// whenever the thumb slides over another button. No lifting between buttons.
+// Track each finger independently. Capture on the pressed button and
+// listen on document so a held thumb can slide across the control buttons.
 const touchStrip=$("#touch"),touchTargets=new Set(["left","right","jump","spell","cannon"]),touchByPointer=new Map();
+function syncTouchState(){
+ const held=[...touchByPointer.values()];
+ keys.l=held.includes("left");keys.r=held.includes("right");
+ glideHeld=held.includes("jump");
+ touchStrip.classList.toggle("touch-active",held.length>0);
+}
 function activateTouch(pointerId,nextId){
  const previous=touchByPointer.get(pointerId);
  if(previous===nextId)return;
- if(previous==="jump")glideHeld=false;
- if(previous)touchByPointer.delete(pointerId);
+ touchByPointer.delete(pointerId);
  if(nextId){
   touchByPointer.set(pointerId,nextId);
   if(nextId==="jump"){glideHeld=true;jump()}
   else if(nextId==="spell")cast();
   else if(nextId==="cannon")superCannon();
  }
- keys.l=[...touchByPointer.values()].includes("left");
- keys.r=[...touchByPointer.values()].includes("right");
- glideHeld=[...touchByPointer.values()].includes("jump");
+ syncTouchState();
 }
 function touchTargetAt(x,y){
  const el=document.elementFromPoint(x,y);
@@ -412,22 +419,22 @@ function touchTargetAt(x,y){
  return button&&touchTargets.has(button.id)?button.id:null;
 }
 touchStrip.addEventListener("pointerdown",e=>{
- const id=touchTargetAt(e.clientX,e.clientY);
- if(!id)return;
+ const button=e.target.closest("#left,#right,#jump,#spell,#cannon");
+ if(!button||!touchTargets.has(button.id))return;
  e.preventDefault();
- touchStrip.setPointerCapture(e.pointerId);
- activateTouch(e.pointerId,id);
+ try{button.setPointerCapture(e.pointerId)}catch(_){}
+ activateTouch(e.pointerId,button.id);
 });
-touchStrip.addEventListener("pointermove",e=>{
+document.addEventListener("pointermove",e=>{
  if(!touchByPointer.has(e.pointerId))return;
  e.preventDefault();
  activateTouch(e.pointerId,touchTargetAt(e.clientX,e.clientY));
-});
+},{passive:false});
 function releaseTouch(e){
  if(!touchByPointer.has(e.pointerId))return;
  activateTouch(e.pointerId,null);
 }
-["pointerup","pointercancel","lostpointercapture"].forEach(type=>touchStrip.addEventListener(type,releaseTouch));
+["pointerup","pointercancel","lostpointercapture"].forEach(type=>document.addEventListener(type,releaseTouch));
 $("#jump").addEventListener("click",e=>{if(e.detail===0)jump()});
 $("#spell").addEventListener("click",e=>{if(e.detail===0)cast()});
 $("#cannon")?.addEventListener("click",e=>{if(e.detail===0)superCannon()});
