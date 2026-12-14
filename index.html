@@ -181,7 +181,7 @@ for(const p of platforms){
  const count=Math.max(1,Math.floor(usable/78)+1);
  for(let k=0;k<count;k++){
   const px=p.x+margin+(count===1?usable/2:usable*k/(count-1));
-  gemSlots.push({x:px,y:p.y-48});
+  if(px>=220)gemSlots.push({x:px,y:p.y-48});
  }
 }
 // Reserve exactly 18 distinct, well-spaced positions across the whole route.
@@ -190,7 +190,7 @@ if(gemSlots.length<18){
  for(const p of platforms){
   for(let k=0;k<4&&gemSlots.length<18;k++){
    const px=p.x+p.w*(.2+k*.2);
-   if(!gemSlots.some(g=>Math.abs(g.x-px)<72))gemSlots.push({x:px,y:p.y-48});
+   if(px>=220&&!gemSlots.some(g=>Math.abs(g.x-px)<72))gemSlots.push({x:px,y:p.y-48});
   }
  }
 }
