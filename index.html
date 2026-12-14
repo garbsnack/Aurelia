@@ -55,7 +55,7 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 .hidden{display:none!important}
 @media(max-width:699px){#keyguide{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 86px);gap:4px;padding:5px;width:98%;flex-wrap:wrap}.keyhint{min-width:55px;padding:4px 5px}.keyhint b{font-size:10px}.keyhint em{font-size:7px}}
 @media(min-width:700px){#root{width:100%;max-width:none;margin:0}#touch{max-width:none;left:0;right:0;width:100%;transform:none}}
-@media(pointer:coarse) and (orientation:landscape){#touch{position:fixed!important;left:0!important;right:auto!important;bottom:0!important;width:100vw!important;max-width:none!important;margin:0!important;padding-left:4px!important;padding-right:4px!important;transform:none!important;justify-content:space-between!important}#directionPad{margin-left:0!important;transform:none!important}#rightActions{margin-right:0!important;transform:none!important}}
+@media(pointer:coarse) and (orientation:landscape){#touch{position:static!important;width:0!important;height:0!important;padding:0!important;overflow:visible!important}#directionPad{position:fixed!important;left:max(8px,env(safe-area-inset-left))!important;right:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;margin:0!important;transform:none!important}#rightActions{position:fixed!important;right:max(8px,env(safe-area-inset-right))!important;left:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;margin:0!important;transform:none!important;gap:6px!important}}
 /* Input-specific layouts: never show touch buttons and keyboard legend together. */
 @media (hover:hover) and (pointer:fine){
   #touch{display:none!important}
