@@ -21,18 +21,18 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}button{fon
 .iconbtn{pointer-events:auto;width:48px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-radius:50%;border:1.5px solid #fff9;color:#fff;background:linear-gradient(145deg,#8b5bd4,#392274);box-shadow:0 3px 0 #170b42,0 0 15px #b58aff66;font-size:17px;font-weight:900}
 @media(max-width:620px){.chip{padding:6px 8px;font-size:10px}.hudgroup{gap:4px}#hud{left:7px;right:7px}}
 #mission{position:absolute;z-index:4;top:calc(max(10px,env(safe-area-inset-top)) + 53px);left:50%;transform:translateX(-50%);padding:7px 13px;border:1px solid #fff8;border-radius:16px;background:#21164bc9;box-shadow:0 3px 12px #10072b77;font-size:11px;font-weight:850;white-space:nowrap;backdrop-filter:blur(7px)}
-#touch{position:absolute;z-index:5;left:8px;right:8px;bottom:calc(max(7px,env(safe-area-inset-bottom)) + 5px);display:flex;align-items:end;justify-content:space-between;pointer-events:none}
-.pad{display:flex;gap:5px;pointer-events:auto}
-#rightActions{display:flex;align-items:end;gap:6px;pointer-events:auto}
-#rightActions .pad{display:flex;align-items:end}
-#rightActions #jump{width:58px;height:58px}
-#rightActions #spell{position:relative;left:auto;bottom:auto;transform:none;width:52px;height:52px;flex:none}
-#rightActions #cannon{width:52px;height:52px;flex:none}
-#touch button{opacity:.25;transition:opacity .12s,transform .12s;backdrop-filter:blur(2px)}
-#touch.touch-active button{opacity:.92}
-.control{width:48px;height:48px;border-radius:17px;border:1.5px solid #ffffffa8;background:linear-gradient(145deg,#9b72e9c9,#392276d9);box-shadow:0 3px 0 #170b43,0 0 10px #bca0ff44,inset 0 1px 4px #fff4;color:#fff;font-size:21px;font-weight:1000;touch-action:none}
-.control small,#spell small{display:block;font-size:7px;line-height:1;font-weight:1000;margin-top:-1px;letter-spacing:.2px}
-.control.action{width:58px;height:58px;border-radius:50%;background:linear-gradient(145deg,#fff1a0,#f6a24c 55%,#c95c93);color:#54255d;font-size:22px;box-shadow:0 3px 0 #77386c,0 0 12px #ffd78b66}
+#touch{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:10px 14px max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;pointer-events:none;background:linear-gradient(180deg,transparent 0%,#100b35d9 35%,#100b35f5 100%);min-height:104px}
+.pad{display:flex;gap:8px;pointer-events:auto}
+#rightActions{display:flex;align-items:center;gap:10px;pointer-events:auto}
+#rightActions .pad{display:flex;align-items:center}
+#rightActions #jump{width:62px;height:62px}
+#rightActions #spell{position:relative;left:auto;bottom:auto;transform:none;width:58px;height:58px;flex:none}
+#rightActions #cannon{width:58px;height:58px;flex:none}
+#touch button{opacity:1!important;filter:none;backdrop-filter:none;transition:transform .1s}
+.control{width:54px;height:54px;border-radius:18px;border:1.5px solid #ffffffd9;background:linear-gradient(145deg,#9b72e9,#392276);box-shadow:0 4px 0 #170b43,0 0 12px #bca0ff66,inset 0 1px 4px #fff5;color:#fff;font-size:22px;font-weight:1000;touch-action:none}
+.control small,#spell small{display:block;font-size:8px;line-height:1;font-weight:1000;margin-top:-1px;letter-spacing:.2px}
+.control.action{width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#fff1a0,#f6a24c 55%,#c95c93);color:#54255d;font-size:23px;box-shadow:0 4px 0 #77386c,0 0 14px #ffd78b88}
+@media(max-width:699px){#touch{min-height:94px;padding-left:12px;padding-right:12px}#rightActions{gap:7px}#rightActions #jump{width:56px;height:56px}#rightActions #spell{width:52px;height:52px}#rightActions #cannon{width:52px;height:52px}.control{width:48px;height:48px}}
 #spell{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 17px);pointer-events:auto;width:58px;height:58px;border-radius:50%;border:1.5px solid #fff;background:linear-gradient(145deg,#73efff,#5866df 60%,#7d42c4);box-shadow:0 5px 0 #29216b,0 0 20px #7ceeff99;color:white;font-size:23px}
 #overlay{position:absolute;z-index:10;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(180deg,#100b35a8,#160b42c9)}
 .panel{width:min(390px,100%);padding:25px 22px 22px;text-align:center;border-radius:28px;border:1px solid #ffffffb8;background:linear-gradient(145deg,#5945a9ed,#24175ceF 75%);box-shadow:0 10px 0 #100a35,0 0 42px #9d7cff88,inset 0 1px 9px #fff5;backdrop-filter:blur(12px)}
@@ -422,7 +422,7 @@ touchStrip.addEventListener("pointerdown",e=>{
  const button=e.target.closest("#left,#right,#jump,#spell,#cannon");
  if(!button||!touchTargets.has(button.id))return;
  e.preventDefault();
- try{button.setPointerCapture(e.pointerId)}catch(_){}
+ try{touchStrip.setPointerCapture(e.pointerId)}catch(_){}
  activateTouch(e.pointerId,button.id);
 });
 document.addEventListener("pointermove",e=>{
