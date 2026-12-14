@@ -72,15 +72,26 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 #overlay.reward-overlay{
  position:fixed!important;inset:0!important;z-index:999!important;
  display:flex!important;align-items:center!important;justify-content:center!important;
- padding:18px!important;
+ padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important;
  background:radial-gradient(ellipse at center,#ffe99b 0%,#9b65e9 38%,#241052 100%)!important;
  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
 }
 #overlay.reward-overlay.hidden{display:flex!important}
 #overlay.reward-overlay .reward-panel{
- width:min(520px,100%);max-height:min(90dvh,760px);overflow-y:auto;
+ width:min(840px,100%);height:auto;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+ overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:clamp(12px,2.1vh,22px) clamp(16px,3vw,30px);
  transform:scale(1);animation:rewardPanelEnter .48s cubic-bezier(.16,1.35,.35,1) both;
-} 
+}
+#overlay.reward-overlay .reward-burst{font-size:clamp(28px,6vh,48px);line-height:1;margin:0 auto 4px}
+#overlay.reward-overlay .reward-title{font-size:clamp(21px,4.8vh,34px);line-height:1.05}
+#overlay.reward-overlay .reward-label{margin:5px auto;padding:5px 11px;font-size:clamp(9px,1.6vh,11px)}
+#overlay.reward-overlay .reward-panel .logo{font-size:clamp(22px,4.8vh,34px)!important;line-height:1.05;margin:4px 0!important}
+#overlay.reward-overlay .reward-panel p{font-size:clamp(11px,1.9vh,15px);line-height:1.3;margin:5px 0 7px}
+#overlay.reward-overlay .reward-how{width:100%;font-size:clamp(10px,1.7vh,13px);line-height:1.3;margin:6px 0 9px;padding:8px 11px}
+#overlay.reward-overlay .primary{padding:clamp(8px,1.5vh,12px) 20px;font-size:clamp(12px,1.8vh,15px);flex:none}
+#overlay:not(.reward-overlay){overflow:auto;align-items:center;padding:12px}
+#overlay:not(.reward-overlay) .panel{max-height:calc(100dvh - 24px);overflow:auto} 
 @keyframes rewardPanelEnter{from{transform:scale(.62);opacity:0}to{transform:scale(1);opacity:1}}
 
 .reward-panel{position:relative;overflow:hidden;border:2px solid #fff3a8;box-shadow:0 0 0 5px #ffd86a33,0 0 55px #ffe58bcc,0 14px 0 #120a3d,inset 0 0 28px #fff5}
