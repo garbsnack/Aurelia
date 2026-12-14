@@ -4,8 +4,9 @@
 <meta name="theme-color" content="#180d43"><title>AURELIA — The Luminous Isles</title>
 <style>
 :root{color-scheme:dark}
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap");
 *{box-sizing:border-box;-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent;touch-action:none!important}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#100b35;color:#fff;font-family:ui-rounded,system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none;-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#100b35;color:#fff;font-family:"Baloo 2","Arial Rounded MT Bold","Trebuchet MS",ui-rounded,system-ui,sans-serif;touch-action:none;-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 #root,#root *,#touch,#touch *{ -webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;touch-action:none!important;-ms-touch-action:none!important}
 canvas,button,.chip,.panel,.keyhint{ -webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;touch-action:manipulation}
 button{ -webkit-appearance:none; -webkit-tap-highlight-color:transparent; }
@@ -95,14 +96,14 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 @keyframes rewardPanelEnter{from{transform:scale(.62);opacity:0}to{transform:scale(1);opacity:1}}
 
 .reward-panel{position:relative;overflow:hidden;border:2px solid #fff3a8;box-shadow:0 0 0 5px #ffd86a33,0 0 55px #ffe58bcc,0 14px 0 #120a3d,inset 0 0 28px #fff5}
-.reward-panel:before{content:"";position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent,#fff8,transparent 25%,#ffe58b88,transparent 50%);animation:rewardSpin 5s linear infinite;pointer-events:none}
+.reward-panel:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 18% 18%,#fff5 0%,transparent 34%),radial-gradient(ellipse at 85% 82%,#ffdc8a22 0%,transparent 38%);pointer-events:none}
 .reward-panel>*{position:relative}
 .reward-burst{font-size:clamp(38px,12vw,62px);line-height:1.1;margin:4px auto 10px;color:#fff4a8;text-shadow:0 0 12px #fff,0 0 28px #ffcf52;animation:rewardPop .65s cubic-bezier(.16,1.4,.4,1) both}
 .reward-title{font-size:clamp(23px,7vw,34px);font-weight:1000;letter-spacing:1px;color:#fff3a6;text-shadow:0 3px #a24eb5,0 0 20px #fff8;animation:rewardPop .55s .08s both}
 .reward-label{display:inline-block;margin:9px auto;padding:6px 12px;border-radius:20px;background:linear-gradient(90deg,#fff1a0,#ffc76d);color:#54265f;font-size:11px;font-weight:1000;letter-spacing:1.5px}
 .reward-how{margin:13px 0 18px;padding:13px 14px;border:1px solid #fff9;border-radius:16px;background:#170d45b8;text-align:left;color:#fff;font-size:14px;line-height:1.5}
 .reward-how b{color:#fff0a0}
-@keyframes rewardSpin{to{transform:rotate(360deg)}}
+
 @keyframes rewardPop{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
 @media (orientation:portrait) and (pointer:coarse){#rotateNotice{display:flex}#root{visibility:hidden}}
 @media (orientation:landscape) and (pointer:coarse){#rotateNotice{display:none}#root{visibility:visible;width:100%;height:100dvh}}
@@ -365,7 +366,7 @@ function nextLevel(){
  if(level===1 && upgrades.jumps<2){
    upgrades.jumps=2;reward={icon:"✦",title:"DOUBLE JUMP",tag:"MOVEMENT UPGRADE",
      body:"A second mid-air jump lets you cross the wide wind gaps ahead. The next realm is built around using it.",
-     how:"<b>HOW TO USE</b><br>Press <b>SPACE twice</b> (or tap JUMP twice). The second press works while airborne.<br><b>TRY IT:</b> Cross the glowing wide gap before moving on."};
+     how:"<b>HOW TO USE</b><br>Press <b>SPACE twice</b> (or tap JUMP twice). The second press works while airborne."};
  }
  if(level===4 && upgrades.spell<1){
    upgrades.spell=1;reward={icon:"✧",title:"POWER SHOT",tag:"LIGHT BLAST UPGRADE",
@@ -375,7 +376,7 @@ function nextLevel(){
  if(level===7 && upgrades.jumps<3){
    upgrades.jumps=3;reward={icon:"✧",title:"TRIPLE JUMP",tag:"ADVANCED MOVEMENT UPGRADE",
      body:"You can now jump a third time in mid-air. The Moon bridges and vertical island chains ahead are designed for all three jumps.",
-     how:"<b>HOW TO USE</b><br>Press <b>SPACE three times</b>, with each press while airborne. On mobile, tap JUMP three times.<br><b>TRY IT:</b> Use the third jump to reach the high floating ledge."};
+     how:"<b>HOW TO USE</b><br>Press <b>SPACE three times</b>, with each press while airborne. On mobile, tap JUMP three times."};
  }
  if(level===10 && !upgrades.cannon){
    upgrades.cannon=1;reward={icon:"✹",title:"SUPER CANNON",tag:"HEAVY WEAPON UNLOCKED",
