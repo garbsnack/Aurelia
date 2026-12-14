@@ -471,7 +471,7 @@ $("#music").onclick=()=>{sfx("click");sound=!sound;$("#music").textContent=sound
 $("#soundintro").onclick=()=>{sfx("click");sound=!sound;$("#soundlabel").textContent="SOUND: "+(sound?"ON":"OFF");$("#music").textContent=sound?"♫":"♪̸";if(sound)audioInit();else stopMusic()};
 initLevel();render();
 if(new URLSearchParams(location.search).has("qa")){
- window.__AURELIA_DEBUG__=()=>({level:level+1,totalGems:gems.length,remainingGems:gems.filter(g=>!g.got).length,uniqueGemX:new Set(gems.map(g=>Math.round(g.x))).size,platforms:platforms.length,portalX:portal.x,lastGemX:Math.max(...gems.map(g=>g.x)),firstGemX:Math.min(...gems.map(g=>g.x)),directionPad:!!document.querySelector("#directionPad")});
+ window.__AURELIA_DEBUG__=()=>({level:level+1,totalGems:gems.length,remainingGems:gems.filter(g=>!g.got).length,uniqueGemX:new Set(gems.map(g=>Math.round(g.x))).size,platforms:platforms.length,portalX:portal.x,lastGemX:Math.max(...gems.map(g=>g.x)),firstGemX:Math.min(...gems.map(g=>g.x)),directionPad:!!document.querySelector("#directionPad"),allGemsOnPlatforms:gems.every(g=>platforms.some(p=>g.x>=p.x&&g.x<=p.x+p.w&&Math.abs(g.y-(p.y-48))<1)),minGemSpacing:Math.min(...gems.slice(1).map((g,i)=>g.x-gems[i].x))});
  window.__AURELIA_QA_SET_LEVEL__=n=>{level=Math.max(0,Math.min(19,n-1));shards=0;initLevel();render();return window.__AURELIA_DEBUG__()};
 }
 })();
