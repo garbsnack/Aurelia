@@ -180,15 +180,32 @@ const finalX=lastPlatform.x+lastPlatform.w+finalGap;
 L.length=finalX+545; // Keep the portal safely above the final platform.
 platforms.push({x:finalX,y:Math.max(H*.62,Math.min(H*.76,prevY)),w:520,h:190});
 gems=[];enemies=[];
-let candidates=platforms.slice(1,-1);
+let candidates=platforms;
 const gemSlots=[];
 for(const p of candidates){
- const count=Math.max(1,Math.floor(p.w/105));
- for(let k=0;k<count;k++)gemSlots.push({x:p.x+p.w*((k+1)/(count+1)),y:p.y-43});
+ const margin=Math.min(48,p.w*.22);
+ const usable=Math.max(0,p.w-margin*2);
+ const count=Math.max(1,Math.floor(usable/86)+1);
+ for(let k=0;k<count;k++){
+  const x=p.x+margin+(count===1?usable/2:usable*k/(count-1));
+  gemSlots.push({x,y:p.y-46});
+ }
+}
+// Pick 18 different slots. Never reuse a slot, so shards cannot stack.
+const chosen=[];
+if(gemSlots.length>=18){
+ for(let i=0;i<18;i++)chosen.push(gemSlots[Math.floor((i+.5)*gemSlots.length/18)]);
+}else{
+ // Very short routes still get 18 separated shards distributed across platforms.
+ for(let i=0;i<18;i++){
+  const p=platforms[Math.floor(i*platforms.length/18)];
+  const local=(i%2===0?.34:.66);
+  chosen.push({x:p.x+p.w*local,y:p.y-46});
+ }
 }
 for(let i=0;i<18;i++){
- const slot=gemSlots[Math.floor(i*gemSlots.length/18)]||{x:platforms[0].x+180+i*48,y:platforms[0].y-43};
- gems.push({x:slot.x,y:slot.y-(i%5===0?7:0),got:false,phase:r()*6,kind:i%3});
+ const slot=chosen[i];
+ gems.push({x:slot.x,y:slot.y,got:false,phase:r()*6,kind:i%3});
 }
 let enemyCount=3+Math.floor(difficulty*1.05)+(L.chapterIndex===4?4:0);
 for(let i=0;i<enemyCount;i++){
