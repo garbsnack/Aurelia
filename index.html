@@ -224,17 +224,22 @@ for(let i=0;i<18;i++){
  const slot=gemSlots[index];
  gems.push({x:slot.x,y:slot.y,got:false,phase:r()*6,kind:i%3});
 }
-const safeStartEnd=W*2+180;
-const enemyPlatforms=platforms.filter((p,index)=>index>0&&index<platforms.length-1&&p.x>=safeStartEnd);
-const enemyCount=Math.min(enemyPlatforms.length,3+Math.floor(difficulty*1.05)+(L.chapterIndex===4?4:0));
-const shuffled=enemyPlatforms.slice();
-for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
-for(let i=0;i<enemyCount;i++){
- const p=shuffled[i];
- const margin=Math.min(58,p.w*.24);
- const baseX=p.x+margin+r()*Math.max(1,p.w-margin*2);
- const patrol=Math.min(72,Math.max(18,(p.w-70)*.32));
- enemies.push({x:baseX,y:p.y-39,baseX,range:patrol,phase:r()*6,hp:level>=10&&i%3===0?13:Math.min(7,1+Math.floor(level/3)),armored:level>=10&&i%3===0,speed:0.0008+difficulty*0.00012,dead:false,type:i%Math.min(4,1+Math.floor(difficulty/5))});
+// Populate the route, not just its distant tail. Leave only the spawn platform clear.
+const enemyPlatforms=platforms.map((p,index)=>({p,index})).filter(({index})=>index>=1);
+for(let pi=0;pi<enemyPlatforms.length;pi++){
+ const {p,index}=enemyPlatforms[pi];
+ const margin=Math.min(58,p.w*.22);
+ const usable=Math.max(24,p.w-margin*2);
+ // One patrol on every traversable platform; harder realms add a second guard.
+ const count=(level>=5&&p.w>=235&&index%2===0)?2:1;
+ for(let j=0;j<count;j++){
+  const t=count===1?.5:(j===0?.28:.72);
+  const baseX=p.x+margin+usable*t;
+  const patrol=Math.min(66,Math.max(14,(usable/count)*.28));
+  const n=enemies.length;
+  const armored=level>=10&&n%4===3;
+  enemies.push({x:baseX,y:p.y-39,baseX,range:patrol,phase:r()*6,hp:armored?13:Math.min(7,1+Math.floor(level/3)),armored,speed:0.0008+difficulty*0.00012,dead:false,type:n%Math.min(4,1+Math.floor(difficulty/5))});
+ }
 }
 portal={x:portalX,y:platforms[platforms.length-1].y-48,open:false,warned:false};
 $("#leveltag").textContent=`LEVEL ${level+1}`;
@@ -501,7 +506,7 @@ $("#music").onclick=()=>{sfx("click");sound=!sound;$("#music").textContent=sound
 $("#soundintro").onclick=()=>{sfx("click");sound=!sound;$("#soundlabel").textContent="SOUND: "+(sound?"ON":"OFF");$("#music").textContent=sound?"♫":"♪̸";if(sound)audioInit();else stopMusic()};
 initLevel();render();
 if(new URLSearchParams(location.search).has("qa")){
- window.__AURELIA_DEBUG__=()=>({level:level+1,totalGems:gems.length,remainingGems:gems.filter(g=>!g.got).length,uniqueGemX:new Set(gems.map(g=>Math.round(g.x))).size,platforms:platforms.length,portalX:portal.x,lastGemX:Math.max(...gems.map(g=>g.x)),firstGemX:Math.min(...gems.map(g=>g.x)),directionPad:!!document.querySelector("#directionPad"),canvasHeight:canvas.clientHeight,rootHeight:root.clientHeight,canvasFillsRoot:Math.abs(canvas.clientHeight-root.clientHeight)<2,centerTextHidden:getComputedStyle($("#mission")).display==="none"&&getComputedStyle($("#leveltag")).display==="none",allGemsOnPlatforms:gems.every(g=>platforms.some(p=>g.x>=p.x&&g.x<=p.x+p.w&&Math.abs(g.y-(p.y-48))<1)),minGemSpacing:Math.min(...gems.slice(1).map((g,i)=>g.x-gems[i].x))});
+ window.__AURELIA_DEBUG__=()=>({level:level+1,totalGems:gems.length,remainingGems:gems.filter(g=>!g.got).length,enemyCount:enemies.length,enemyPlatformCoverage:new Set(enemies.map(e=>Math.round(platforms.findIndex(p=>Math.abs((p.y-39)-e.y)<1&&e.baseX>=p.x&&e.baseX<=p.x+p.w)))).size,uniqueGemX:new Set(gems.map(g=>Math.round(g.x))).size,platforms:platforms.length,portalX:portal.x,lastGemX:Math.max(...gems.map(g=>g.x)),firstGemX:Math.min(...gems.map(g=>g.x)),directionPad:!!document.querySelector("#directionPad"),canvasHeight:canvas.clientHeight,rootHeight:root.clientHeight,canvasFillsRoot:Math.abs(canvas.clientHeight-root.clientHeight)<2,centerTextHidden:getComputedStyle($("#mission")).display==="none"&&getComputedStyle($("#leveltag")).display==="none",allGemsOnPlatforms:gems.every(g=>platforms.some(p=>g.x>=p.x&&g.x<=p.x+p.w&&Math.abs(g.y-(p.y-48))<1)),minGemSpacing:Math.min(...gems.slice(1).map((g,i)=>g.x-gems[i].x))});
  window.__AURELIA_QA_SET_LEVEL__=n=>{level=Math.max(0,Math.min(19,n-1));shards=0;initLevel();render();return window.__AURELIA_DEBUG__()};
 }
 })();
