@@ -24,23 +24,30 @@ jobs:
             sleep 10
           done
           sleep 45
-      - name: Capture actual level 1 gameplay
+      - name: Audit all 20 levels and capture level 1
         run: |
           mkdir -p screenshots
           node --input-type=module <<'JS'
           import { chromium } from 'playwright';
           const browser = await chromium.launch({headless:true});
-          for (const [name, viewport, mobileMode] of [
-            ['desktop', {width:1440,height:900}, false],
-            ['mobile', {width:844,height:390}, true]
-          ]) {
-            const page = await browser.newPage({viewport, deviceScaleFactor:1, isMobile:mobileMode, hasTouch:mobileMode});
-            await page.goto('https://garbsnack.github.io/Aurelia/?capture=' + Date.now(), {waitUntil:'networkidle',timeout:90000});
-            await page.locator('#start').click();
-            await page.waitForTimeout(1800);
-            await page.screenshot({path:`screenshots/aurelia-${name}-level-1.png`,fullPage:false});
-            await page.close();
+          const page = await browser.newPage({viewport:{width:844,height:390},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+          await page.goto('https://garbsnack.github.io/Aurelia/?qa=1&capture=' + Date.now(), {waitUntil:'networkidle',timeout:90000});
+          await page.locator('#start').click();
+          const audit=[];
+          for(let level=1;level<=20;level++){
+            const result=await page.evaluate(n=>window.__AURELIA_QA_SET_LEVEL__(n),level);
+            audit.push(result);
+            if(result.totalGems!==18 || result.uniqueGemX!==18 || !result.allGemsOnPlatforms || !result.directionPad || result.minGemSpacing<40){
+              throw new Error('Level '+level+' failed shard/control audit: '+JSON.stringify(result));
+            }
           }
+          await page.evaluate(()=>window.__AURELIA_QA_SET_LEVEL__(1));
+          await page.waitForTimeout(900);
+          await page.screenshot({path:'screenshots/aurelia-mobile-level-1.png',fullPage:false});
+          await page.setViewportSize({width:1440,height:900});
+          await page.waitForTimeout(300);
+          await page.screenshot({path:'screenshots/aurelia-desktop-level-1.png',fullPage:false});
+          await import('node:fs/promises').then(fs=>fs.writeFile('screenshots/level-audit.json',JSON.stringify(audit,null,2)));
           await browser.close();
           JS
       - uses: actions/upload-artifact@v4
