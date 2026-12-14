@@ -3,8 +3,6 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/capture-screenshots.yml'
 jobs:
   capture:
     runs-on: ubuntu-latest
