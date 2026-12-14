@@ -1,0 +1,46 @@
+name: Capture live AURELIA screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/capture-screenshots.yml'
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install playwright
+          npx playwright install --with-deps chromium
+      - name: Wait for GitHub Pages
+        run: |
+          for i in {1..18}; do
+            if curl -fsS "https://garbsnack.github.io/Aurelia/" >/dev/null; then break; fi
+            sleep 10
+          done
+      - name: Capture actual published game
+        run: |
+          mkdir -p screenshots
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({headless:true});
+          const page = await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
+          await page.goto('https://garbsnack.github.io/Aurelia/?capture=' + Date.now(), {waitUntil:'networkidle',timeout:90000});
+          await page.screenshot({path:'screenshots/aurelia-desktop.png',fullPage:false});
+          const mobile = await browser.newPage({viewport:{width:844,height:390},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+          await mobile.goto('https://garbsnack.github.io/Aurelia/?capture=' + Date.now(), {waitUntil:'networkidle',timeout:90000});
+          await mobile.screenshot({path:'screenshots/aurelia-mobile.png',fullPage:false});
+          await browser.close();
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurelia-live-screenshots
+          path: screenshots/
+          retention-days: 7
