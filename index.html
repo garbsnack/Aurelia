@@ -400,6 +400,13 @@ function nextLevel(){
 function startGame(){sfx("click");audioInit();level=0;shards=0;score=0;upgrades={jumps:1,spell:0,cannon:0,wings:0};lives=3;cannonCooldown=0;initLevel();updateHud();active=true;paused=false;$("#overlay").classList.add("hidden");last=performance.now();startMusic();scheduleLoop()}
 // Two-way thumb rocker. Keep contact while sliding left/right between halves.
 const directionPad=$("#directionPad"),leftKey=$("#left"),rightKey=$("#right");
+// Detach controls from every layout container; inline viewport anchoring avoids inherited layout rules.
+const touchDock=$("#touch"),rightActions=$("#rightActions");
+document.body.appendChild(touchDock);
+Object.assign(touchDock.style,{position:"fixed",left:"0",right:"0",bottom:"0",width:"100vw",height:"0",padding:"0",overflow:"visible",pointerEvents:"none",zIndex:"5000",transform:"none"});
+Object.assign(directionPad.style,{position:"fixed",left:"max(8px, env(safe-area-inset-left))",right:"auto",bottom:"calc(8px + env(safe-area-inset-bottom))",margin:"0",transform:"none",pointerEvents:"auto"});
+Object.assign(rightActions.style,{position:"fixed",left:"auto",right:"max(8px, env(safe-area-inset-right))",bottom:"calc(8px + env(safe-area-inset-bottom))",margin:"0",transform:"none",pointerEvents:"auto",gap:"6px"});
+
 let directionPointer=null;
 function setDirectionAt(x,y){
  const el=document.elementFromPoint(x,y);
