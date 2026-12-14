@@ -35,7 +35,7 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 .control small,#spell small{display:block;font-size:8px;line-height:1;font-weight:1000;margin-top:-1px;letter-spacing:.2px}
 .control.action{width:64px;height:64px;border-radius:50%;background:linear-gradient(145deg,#fff1a0,#f6a24c 55%,#c95c93);color:#54255d;font-size:22px;box-shadow:0 4px 0 #77386c,0 0 14px #ffd78b88}
 @media(max-width:699px){#touch{height:104px;padding-left:9px;padding-right:9px}#directionPad{width:116px;height:56px}#rightActions{gap:6px}#rightActions #jump{width:56px;height:56px}#rightActions #spell{width:48px;height:48px}#rightActions #cannon{width:48px;height:48px}}
-@media(pointer:coarse){#mission,#leveltag{display:none!important}}
+@media(pointer:coarse){#mission{display:none!important}}
 #spell{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 17px);pointer-events:auto;width:58px;height:58px;border-radius:50%;border:1.5px solid #fff;background:linear-gradient(145deg,#73efff,#5866df 60%,#7d42c4);box-shadow:0 5px 0 #29216b,0 0 20px #7ceeff99;color:white;font-size:23px}
 #overlay{position:absolute;z-index:10;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(180deg,#100b35a8,#160b42c9)}
 .panel{width:min(390px,100%);padding:25px 22px 22px;text-align:center;border-radius:28px;border:1px solid #ffffffb8;background:linear-gradient(145deg,#5945a9ed,#24175ceF 75%);box-shadow:0 10px 0 #100a35,0 0 42px #9d7cff88,inset 0 1px 9px #fff5;backdrop-filter:blur(12px)}
@@ -51,7 +51,7 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 .keyhint b{color:#fff0a0;font-size:17px;letter-spacing:.5px}
 .keyhint em{font-size:10px;font-style:normal;letter-spacing:.45px;color:#ffffff}
 .keyhint b{color:#fff0a0}
-#leveltag{position:absolute;z-index:4;top:calc(max(10px,env(safe-area-inset-top)) + 94px);left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:2px;font-weight:950;color:#fff0c8;text-shadow:0 2px 4px #150b42}
+#leveltag{position:absolute;z-index:4;top:max(13px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:7px 13px;border:1px solid #fff9;border-radius:14px;background:#21164bc9;box-shadow:0 3px 12px #10072b77;font-size:12px;letter-spacing:1px;font-weight:1000;color:#fff0c8;text-shadow:0 2px 4px #150b42;white-space:nowrap;pointer-events:none}
 .hidden{display:none!important}
 @media(max-width:699px){#keyguide{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 86px);gap:4px;padding:5px;width:98%;flex-wrap:wrap}.keyhint{min-width:55px;padding:4px 5px}.keyhint b{font-size:10px}.keyhint em{font-size:7px}}
 @media(min-width:700px){#root{max-width:1100px;margin:auto}#touch{max-width:650px;left:50%;right:auto;width:calc(100% - 24px);transform:translateX(-50%)}}
@@ -215,7 +215,7 @@ for(let i=0;i<enemyCount&&enemyPlatforms.length;i++){
  enemies.push({x:baseX,y:p.y-39,baseX,range:patrol,phase:r()*6,hp:level>=10&&i%3===0?13:Math.min(7,1+Math.floor(level/3)),armored:level>=10&&i%3===0,speed:0.0008+difficulty*0.00012,dead:false,type:i%Math.min(4,1+Math.floor(difficulty/5))});
 }
 portal={x:L.length-115,y:platforms[platforms.length-1].y-48,open:false,warned:false};
-$("#leveltag").textContent=`CHAPTER ${["I","II","III","IV","V"][L.chapterIndex]} · ${L.chapter} · LEVEL ${level+1}/20`;
+$("#leveltag").textContent=`LEVEL ${level+1}`;
 const trials=["Collect 18 light shards","Collect shards and defeat shadow creatures","Find the hidden crystal paths","Survive the stronger shadow patrol","Master the jump sequences and collect 18 shards"];
 $("#mission").textContent=`${L.name} · ${trials[(level)%trials.length]}`;
 updateHud()}
@@ -389,7 +389,7 @@ function nextLevel(){
    sfx("upgrade");
    $("#overlay").innerHTML=`<div class="panel reward-panel"><div class="reward-burst">${reward.icon}</div><div class="reward-title">UPGRADE UNLOCKED!</div><div class="reward-label">${reward.tag}</div><div class="logo" style="font-size:clamp(25px,7vw,38px);margin:7px 0">${reward.title}</div><p>${reward.body}</p><div class="reward-how">${reward.how}</div><button class="primary" id="continue"><span>GOT IT — LET'S GO!</span><small class="button-key">PRESS ENTER</small></button></div>`;
  }else{
-   $("#overlay").innerHTML=`<div class="panel"><div class="logo">${chapterChanged?"NEW REALM!":"LEVEL COMPLETE!"}</div><div class="kicker">${levels[level].chapter} · LEVEL ${level+1}/20</div><p>${intro}</p><button class="primary" id="continue"><span>CONTINUE</span><small class="button-key">PRESS ENTER</small></button></div>`;
+   $("#overlay").innerHTML=`<div class="panel"><div class="logo">${chapterChanged?"NEW REALM!":"LEVEL COMPLETE!"}</div><div class="kicker">LEVEL ${level+1}</div><p>${intro}</p><button class="primary" id="continue"><span>CONTINUE</span><small class="button-key">PRESS ENTER</small></button></div>`;
  }
  $("#continue").onclick=()=>{sfx("click");continueLevel()};
  if(reward){$("#overlay").onclick=e=>{if(e.target===$("#overlay")){e.preventDefault();e.stopPropagation()}}}
