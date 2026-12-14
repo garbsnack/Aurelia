@@ -147,11 +147,11 @@ function resize(){D=Math.min(devicePixelRatio||1,2);W=root.clientWidth;H=root.cl
 addEventListener("resize",resize);addEventListener("orientationchange",()=>setTimeout(resize,120));resize();
 function rng(seed){let x=seed;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
 function initLevel(){let L=levels[level],r=rng(L.seed),difficulty=L.difficulty;L.length=L.baseLength;
-player={x:100,y:H*.54,vx:0,vy:0,w:40,h:48,ground:false,inv:0,face:1,spell:0,jumps:0}; // Safe opening area; no spawn blink.
+player={x:100,y:H*.52,vx:0,vy:0,w:40,h:48,ground:false,inv:0,face:1,spell:0,jumps:0}; // Safe opening area; no spawn blink.
 camera=0;worldTime=0;particles=[];bolts=[];
 const jumpTutorial=level===1;
-platforms=[{x:-100,y:H*.73,w:jumpTutorial?220:470,h:180}];
-let x=jumpTutorial?355:460,prevY=H*.73;
+platforms=[{x:-100,y:H*.71,w:jumpTutorial?220:470,h:180}];
+let x=jumpTutorial?355:460,prevY=H*.71;
 while(x<L.length-850){
  let gap;
  if(level===0) gap=82+r()*18;                  // Intro: single-jump route
@@ -163,7 +163,7 @@ while(x<L.length-850){
  else gap=345+r()*18;
  gap=Math.max(82,gap); // Separate platforms, with stage-appropriate reachable gaps.
  let w=level===1?150+r()*18:Math.max(168,300-difficulty*4)+r()*26;
- let y=H*(.60+r()*.12);
+ let y=H*(.58+r()*.12);
  let verticalChallenge=level===1?72:level<5?58:Math.min(112,48+(difficulty-4)*3.2);
  y=Math.max(prevY-verticalChallenge,Math.min(prevY+verticalChallenge,y));
  platforms.push({x,y,w,h:170});prevY=y;x+=w+gap;
@@ -172,7 +172,7 @@ const lastPlatform=platforms[platforms.length-1];
 const finalGap=level===0?90+r()*12:level===1?195+r()*10:level>=18?355+r()*12:level>=13?320+r()*12:level>=7?335+r()*12:155+r()*18;
 const finalX=lastPlatform.x+lastPlatform.w+finalGap;
 L.length=finalX+545; // Keep the portal safely above the final platform.
-platforms.push({x:finalX,y:Math.max(H*.58,Math.min(H*.72,prevY)),w:520,h:190});
+platforms.push({x:finalX,y:Math.max(H*.56,Math.min(H*.70,prevY)),w:520,h:190});
 gems=[];enemies=[];
 const gemSlots=[];
 for(const p of platforms){
