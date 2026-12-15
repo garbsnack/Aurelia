@@ -195,7 +195,7 @@ while(x<L.length-850){
  else if(level>=13 && level<=16) gap=325+r()*20; // Piercing spell plus triple-jump routes
  else gap=345+r()*18;
  gap=Math.max(82,gap); // Separate platforms, with stage-appropriate reachable gaps.
- let w=level===1?150+r()*18:Math.max(168,300-difficulty*4)+r()*26;
+ let w=level===1?150+r()*18:level<4?Math.max(178,310-difficulty*3.2)+r()*22:level<7?Math.max(166,275-difficulty*3.1)+r()*20:level<10?Math.max(150,250-difficulty*2.7)+r()*18:level<14?Math.max(142,232-difficulty*2.4)+r()*18:Math.max(136,218-difficulty*2.1)+r()*16;
  let y=H*(.58+r()*.12);
  let verticalChallenge=level===1?72:level<5?58:Math.min(112,48+(difficulty-4)*3.2);
  y=Math.max(prevY-verticalChallenge,Math.min(prevY+verticalChallenge,y));
@@ -251,7 +251,7 @@ for(const {p,index} of routePlatforms){
   const armored=type===4;
   const hp=type===0?1:type===4?14+Math.floor(level/2):type===3?8+Math.floor(level/3):type===2?6+Math.floor(level/3):4+Math.floor(level/4);
   const canStomp=type===0||type===2;
-  enemies.push({x:baseX,y:p.y-39,baseX,range:patrol,phase:r()*6,hp,armored,canStomp,speed:0.0008+difficulty*0.00012,dead:false,type});
+  enemies.push({x:baseX,y:p.y-39,baseX,range:patrol,phase:r()*6,hp,armored,canStomp,speed:0.0009+difficulty*0.00014,dead:false,type});
  }
 }
 // Add airborne sentries over selected gaps so the route never feels empty between islands.
@@ -263,7 +263,7 @@ for(let i=1;i<platforms.length-1;i++){
  const baseX=gapStart+gapWidth*.5;
  const baseY=Math.min(left.y,right.y)-Math.min(92,H*.16);
  const n=enemies.length;
- enemies.push({x:baseX,y:baseY,baseX,baseY,range:Math.min(34,gapWidth*.16),phase:r()*6,hp:Math.min(6,1+Math.floor(level/4)),armored:false,speed:0.00065+difficulty*0.0001,dead:false,type:level>=7?1:0,canStomp:false,flying:true});
+ enemies.push({x:baseX,y:baseY,baseX,baseY,range:Math.min(34,gapWidth*.16),phase:r()*6,hp:Math.min(6,1+Math.floor(level/4)),armored:false,speed:0.00075+difficulty*0.00012,dead:false,type:level>=7?1:0,canStomp:false,flying:true});
 }
 portal={x:portalX,y:platforms[platforms.length-1].y-48,open:false,warned:false};
 $("#leveltag").textContent=`LEVEL ${level+1}`;
