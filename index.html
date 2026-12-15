@@ -188,10 +188,11 @@ while(x<L.length-850){
  let gap;
  if(level===0) gap=82+r()*18;                  // Intro: single-jump route
  else if(level===1) gap=195+r()*10;             // Level 2: double-jump tutorial, reachable from spawn
- else if(level>=2 && level<=6) gap=155+r()*18;   // Double jump remains useful
+ else if(level>=2 && level<=3) gap=205+r()*18;   // Double-jump routes
+ else if(level>=4 && level<=6) gap=225+r()*18;   // Spell routes add pressure
  else if(level>=7 && level<=9) gap=335+r()*18;  // Triple Jump is required for these routes
- else if(level>=10 && level<=12) gap=295+r()*18;
- else if(level>=13 && level<=16) gap=315+r()*20;
+ else if(level>=10 && level<=12) gap=315+r()*18; // Triple-jump routes guarded by armored enemies
+ else if(level>=13 && level<=16) gap=325+r()*20; // Piercing spell plus triple-jump routes
  else gap=345+r()*18;
  gap=Math.max(82,gap); // Separate platforms, with stage-appropriate reachable gaps.
  let w=level===1?150+r()*18:Math.max(168,300-difficulty*4)+r()*26;
@@ -201,7 +202,7 @@ while(x<L.length-850){
  platforms.push({x,y,w,h:170});prevY=y;x+=w+gap;
 }
 const lastPlatform=platforms[platforms.length-1];
-const finalGap=level===0?90+r()*12:level===1?195+r()*10:level>=18?355+r()*12:level>=13?320+r()*12:level>=7?335+r()*12:155+r()*18;
+const finalGap=level===0?90+r()*12:level===1?205+r()*10:level>=18?355+r()*12:level>=13?330+r()*12:level>=10?315+r()*12:level>=7?335+r()*12:level>=4?225+r()*12:205+r()*12;
 const finalX=lastPlatform.x+lastPlatform.w+finalGap;
 L.length=finalX+545; // Keep the portal safely above the final platform.
 platforms.push({x:finalX,y:Math.max(H*.56,Math.min(H*.70,prevY)),w:520,h:190});
@@ -245,7 +246,7 @@ for(const {p,index} of routePlatforms){
   const patrol=Math.min(52,Math.max(10,usable*.16));
   const n=enemies.length;
   // Enemy classes unlock in clear chapters; every class has its own rules.
-  const pool=level<4?[0]:level<7?[0,1]:level<10?[0,1,2]:level<14?[1,2,3]:[1,2,3,4];
+  const pool=level<4?[0]:level<7?[0,1]:level<10?[0,1,2]:level<14?[1,2,3,4]:[1,2,3,4];
   const type=pool[(index+j+level)%pool.length];
   const armored=type===4;
   const hp=type===0?1:type===4?14+Math.floor(level/2):type===3?8+Math.floor(level/3):type===2?6+Math.floor(level/3):4+Math.floor(level/4);
@@ -324,10 +325,10 @@ ctx.restore()}
 function drawGem(gm){if(gm.got)return;let x=gm.x-camera,y=gm.y+Math.sin(worldTime*.004+gm.phase)*6;if(x< -30||x>W+30)return;ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(worldTime*.002+gm.phase)*.15);ctx.shadowColor="#fff0a5";ctx.shadowBlur=20;let gr=ctx.createLinearGradient(-14,-18,14,18);gr.addColorStop(0,"#fff");gr.addColorStop(.3,"#b6faff");gr.addColorStop(.7,"#7c9bff");gr.addColorStop(1,"#e9a4ff");ctx.fillStyle=gr;ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(15,-7);ctx.lineTo(11,12);ctx.lineTo(0,19);ctx.lineTo(-11,12);ctx.lineTo(-15,-7);ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle="#fff9";ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(0,19);ctx.moveTo(-15,-7);ctx.lineTo(15,-7);ctx.stroke();ctx.restore()}
 function drawEnemy(e){if(e.dead)return;let x=e.x-camera,y=e.y+Math.sin(worldTime*.005+e.phase)*2;if(x< -40||x>W+40)return;ctx.save();ctx.translate(x,y);if(e.armored){ctx.shadowColor="#ff5b35";ctx.shadowBlur=25;let brute=ctx.createRadialGradient(-8,-12,2,0,0,34);brute.addColorStop(0,"#fff0a0");brute.addColorStop(.22,"#ff9b54");brute.addColorStop(.62,"#b93452");brute.addColorStop(1,"#401747");ctx.fillStyle=brute;ctx.strokeStyle="#ffe6a0";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-29,13);ctx.lineTo(-27,-13);ctx.lineTo(-17,-24);ctx.lineTo(-8,-19);ctx.lineTo(0,-29);ctx.lineTo(9,-19);ctx.lineTo(19,-25);ctx.lineTo(28,-11);ctx.lineTo(30,13);ctx.quadraticCurveTo(0,34,-30,13);ctx.fill();ctx.stroke();ctx.fillStyle="#633044";ctx.beginPath();ctx.moveTo(-19,-19);ctx.lineTo(-30,-37);ctx.lineTo(-7,-27);ctx.moveTo(19,-19);ctx.lineTo(30,-37);ctx.lineTo(7,-27);ctx.fill();ctx.fillStyle="#fff36c";ctx.shadowColor="#fff36c";ctx.shadowBlur=12;ctx.beginPath();ctx.ellipse(-10,-5,5,7,0,0,7);ctx.ellipse(10,-5,5,7,0,0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#54213b";ctx.fillRect(-13,10,26,8);ctx.fillStyle="#fff0a0";ctx.font="bold 9px system-ui";ctx.textAlign="center";ctx.strokeStyle="#ffd36a";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-19,4);ctx.lineTo(-13,17);ctx.lineTo(0,22);ctx.lineTo(13,17);ctx.lineTo(19,4);ctx.stroke();ctx.restore();return}if(e.type===1){
  ctx.shadowColor="#57f5ff";ctx.shadowBlur=22;ctx.fillStyle="#25b9cf";ctx.strokeStyle="#d8ffff";ctx.lineWidth=3;
- ctx.beginPath();ctx.moveTo(-25,13);ctx.lineTo(-22,-12);ctx.lineTo(-10,-19);ctx.lineTo(-5,-36);ctx.lineTo(5,-22);ctx.lineTo(19,-20);ctx.lineTo(27,-5);ctx.lineTo(19,17);ctx.lineTo(0,25);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-25,13);ctx.lineTo(-27,-5);ctx.lineTo(-18,-16);ctx.lineTo(-13,-34);ctx.lineTo(-5,-21);ctx.lineTo(0,-53);ctx.lineTo(8,-21);ctx.lineTo(16,-36);ctx.lineTo(20,-17);ctx.lineTo(28,-5);ctx.lineTo(19,17);ctx.lineTo(0,25);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle="#eaffff";ctx.beginPath();ctx.moveTo(-10,-8);ctx.lineTo(-2,-4);ctx.lineTo(-10,0);ctx.moveTo(10,-8);ctx.lineTo(2,-4);ctx.lineTo(10,0);ctx.fill();
  ctx.strokeStyle="#b9ffff";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-15,13);ctx.lineTo(-22,25);ctx.moveTo(15,13);ctx.lineTo(22,25);ctx.stroke();
- ctx.shadowColor="#ff3d57";ctx.shadowBlur=18;ctx.fillStyle="#fff0a0";ctx.strokeStyle="#ff3657";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-8,-20);ctx.lineTo(0,-53);ctx.lineTo(8,-20);ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle="#ff3657";ctx.font="bold 9px system-ui";ctx.textAlign="center";ctx.fillStyle="#eaffff";ctx.font="bold 9px system-ui";ctx.textAlign="center";ctx.restore();return;
+ ctx.shadowColor="#ff3d57";ctx.shadowBlur=22;ctx.fillStyle="#fff0a0";ctx.strokeStyle="#ff3657";ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(-8,-20);ctx.lineTo(0,-57);ctx.lineTo(8,-20);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(-20,-8);ctx.lineTo(-29,-27);ctx.lineTo(-10,-17);ctx.moveTo(20,-8);ctx.lineTo(29,-27);ctx.lineTo(10,-17);ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle="#ff3657";ctx.font="bold 9px system-ui";ctx.textAlign="center";ctx.fillStyle="#eaffff";ctx.font="bold 9px system-ui";ctx.textAlign="center";ctx.restore();return;
 }
 if(e.type===2){
  ctx.shadowColor="#ff8b38";ctx.shadowBlur=24;let flame=ctx.createLinearGradient(0,-38,0,28);flame.addColorStop(0,"#fff4a0");flame.addColorStop(.4,"#ff9b35");flame.addColorStop(1,"#d52f59");ctx.fillStyle=flame;ctx.strokeStyle="#ffe7a0";ctx.lineWidth=2.5;
