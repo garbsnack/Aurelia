@@ -150,9 +150,13 @@ let lastTouchEnd=0;
 document.addEventListener("touchend",e=>{const now=Date.now();if(now-lastTouchEnd<=500)e.preventDefault();lastTouchEnd=now},{capture:true,passive:false});
 document.documentElement.style.touchAction="none";
 document.body.style.touchAction="none";
-document.addEventListener("selectstart",e=>{if(e.target.closest("#root"))e.preventDefault()});
-document.addEventListener("contextmenu",e=>{if(e.target.closest("#root"))e.preventDefault()});
-document.addEventListener("dragstart",e=>{if(e.target.closest("#root"))e.preventDefault()});
+document.addEventListener("selectstart",e=>{if(e.target.closest("#root"))e.preventDefault()},{capture:true});
+document.addEventListener("contextmenu",e=>{if(e.target.closest("#root")){e.preventDefault();e.stopPropagation()}},{capture:true});
+document.addEventListener("dragstart",e=>{if(e.target.closest("#root"))e.preventDefault()},{capture:true});
+document.addEventListener("dblclick",e=>{if(e.target.closest("#root")){e.preventDefault();e.stopPropagation()}},{capture:true});
+document.addEventListener("selectionchange",()=>{const selection=window.getSelection?.();if(selection&&selection.rangeCount)selection.removeAllRanges()});
+// Suppress iOS text callouts and long-press selection throughout the game surface.
+document.querySelectorAll("#root, #root *").forEach(el=>{el.style.webkitUserSelect="none";el.style.webkitTouchCallout="none";el.style.webkitTapHighlightColor="transparent"});
 
 (()=> {
 const $=s=>document.querySelector(s),canvas=$("#world"),ctx=canvas.getContext("2d"),root=$("#root");
