@@ -249,7 +249,7 @@ for(const {p,index} of routePlatforms){
   const type=pool[(index+j+level)%pool.length];
   const armored=type===4;
   const hp=type===4?14+Math.floor(level/2):type===3?8+Math.floor(level/3):type===2?6+Math.floor(level/3):type===1?4+Math.floor(level/4):Math.min(9,2+Math.floor(level/2));
-  enemies.push({x:baseX,y:p.y-39,baseX,range:patrol,phase:r()*6,hp,armored,canStomp:type!==1&&type!==4,speed:0.0008+difficulty*0.00012,dead:false,type});
+  enemies.push({x:baseX,y:p.y-39,baseX,range:patrol,phase:r()*6,hp,armored,canStomp:type===0||type===2||type===3,speed:0.0008+difficulty*0.00012,dead:false,type});
  }
 }
 // Add airborne sentries over selected gaps so the route never feels empty between islands.
@@ -261,7 +261,7 @@ for(let i=1;i<platforms.length-1;i++){
  const baseX=gapStart+gapWidth*.5;
  const baseY=Math.min(left.y,right.y)-Math.min(92,H*.16);
  const n=enemies.length;
- enemies.push({x:baseX,y:baseY,baseX,baseY,range:Math.min(34,gapWidth*.16),phase:r()*6,hp:Math.min(6,1+Math.floor(level/4)),armored:false,speed:0.00065+difficulty*0.0001,dead:false,type:n%Math.min(4,1+Math.floor(difficulty/5)),flying:true});
+ enemies.push({x:baseX,y:baseY,baseX,baseY,range:Math.min(34,gapWidth*.16),phase:r()*6,hp:Math.min(6,1+Math.floor(level/4)),armored:false,speed:0.00065+difficulty*0.0001,dead:false,type:1,canStomp:false,flying:true});
 }
 portal={x:portalX,y:platforms[platforms.length-1].y-48,open:false,warned:false};
 $("#leveltag").textContent=`LEVEL ${level+1}`;
@@ -326,7 +326,7 @@ function drawEnemy(e){if(e.dead)return;let x=e.x-camera,y=e.y+Math.sin(worldTime
  ctx.beginPath();ctx.moveTo(-25,13);ctx.lineTo(-22,-12);ctx.lineTo(-10,-19);ctx.lineTo(-5,-36);ctx.lineTo(5,-22);ctx.lineTo(19,-20);ctx.lineTo(27,-5);ctx.lineTo(19,17);ctx.lineTo(0,25);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle="#eaffff";ctx.beginPath();ctx.moveTo(-10,-8);ctx.lineTo(-2,-4);ctx.lineTo(-10,0);ctx.moveTo(10,-8);ctx.lineTo(2,-4);ctx.lineTo(10,0);ctx.fill();
  ctx.strokeStyle="#b9ffff";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-15,13);ctx.lineTo(-22,25);ctx.moveTo(15,13);ctx.lineTo(22,25);ctx.stroke();
- ctx.fillStyle="#eaffff";ctx.font="bold 9px system-ui";ctx.textAlign="center";ctx.fillText("SPIKER",0,-42);ctx.restore();return;
+ ctx.shadowColor="#ff3d57";ctx.shadowBlur=18;ctx.fillStyle="#fff0a0";ctx.strokeStyle="#ff3657";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-8,-20);ctx.lineTo(0,-53);ctx.lineTo(8,-20);ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle="#ff3657";ctx.font="bold 9px system-ui";ctx.textAlign="center";ctx.fillText("NO STOMP",0,-61);ctx.fillStyle="#eaffff";ctx.font="bold 9px system-ui";ctx.textAlign="center";ctx.fillText("SPIKER",0,-42);ctx.restore();return;
 }
 if(e.type===2){
  ctx.shadowColor="#ff8b38";ctx.shadowBlur=24;let flame=ctx.createLinearGradient(0,-38,0,28);flame.addColorStop(0,"#fff4a0");flame.addColorStop(.4,"#ff9b35");flame.addColorStop(1,"#d52f59");ctx.fillStyle=flame;ctx.strokeStyle="#ffe7a0";ctx.lineWidth=2.5;
@@ -387,7 +387,7 @@ cannonCooldown=Math.max(0,cannonCooldown-dt);const wasGround=player.ground;playe
 }
 if(player.inv>0)player.inv-=dt;if(player.spell>0)player.spell-=dt;
 gems.forEach(g=>{if(!g.got&&Math.hypot(player.x-g.x,player.y-g.y)<52){g.got=true;shards++;score+=100;updateHud();addBurst(g.x,g.y,"#fff1a0",30);visualFx("collect");sfx("gem");say("Light Shards +100")}})
-const landingY=player.y,landingVy=player.vy;enemies.forEach(e=>{if(e.dead)return;e.x=e.baseX+Math.sin(worldTime*e.speed+e.phase)*e.range;const overlapX=Math.abs(player.x-e.x)<43,overlapY=Math.abs(player.y-e.y)<49;if(overlapX&&overlapY){const stomp=e.canStomp!==false&&landingVy>0&&landingY<=e.y+52&&(player.inv>0||prevPlayerY<=e.y+20);if(stomp){if(e.armored){e.hp-=4;if(e.hp<=0){e.dead=true;score+=125;addBurst(e.x,e.y,"#ffe58a",38)}else{say("ARMOR CRACKED!");addBurst(e.x,e.y,"#ffe58a",24)}}else{e.dead=true;score+=100;addBurst(e.x,e.y,"#f4a8ff",34);addBurst(e.x,e.y,"#fff0a0",20)}player.y=e.y-34;player.vy=-.48;player.ground=false;player.jumps=Math.max(0,player.jumps-1);visualFx("hit");sfx("enemykill")}else if(player.inv<=0){player.inv=1250;player.vy=-.42;player.vx=-player.face*.24;lives--;updateHud();sfx("damage");say(e.canStomp===false?"DANGEROUS ENEMY — USE LIGHT!":"LIFE LOST");if(lives<=0){end(false);return}addBurst(player.x,player.y,"#ff6fba",16);addBurst(e.x,e.y,"#fff0a0",8)}}});
+const landingY=player.y,landingVy=player.vy;enemies.forEach(e=>{if(e.dead)return;e.x=e.baseX+Math.sin(worldTime*e.speed+e.phase)*e.range;const overlapX=Math.abs(player.x-e.x)<42,overlapY=Math.abs(player.y-e.y)<58;if(!overlapX||!overlapY)return;const stomp=e.canStomp===true&&landingVy>0&&prevPlayerY+22<=e.y-16&&landingY+22>=e.y-18;if(stomp){if(e.armored){e.hp-=4;if(e.hp<=0){e.dead=true;score+=125;addBurst(e.x,e.y,"#ffe58a",38)}else{say("ARMOR CRACKED!");addBurst(e.x,e.y,"#ffe58a",24)}}else{e.dead=true;score+=100;addBurst(e.x,e.y,"#f4a8ff",34);addBurst(e.x,e.y,"#fff0a0",20)}player.y=e.y-40;player.vy=-.48;player.ground=false;player.jumps=Math.max(0,player.jumps-1);visualFx("hit");sfx("enemykill");return}if(landingVy>=0&&player.y<e.y)player.y=e.y-58;player.vy=-.38;player.ground=false;if(player.inv<=0){player.inv=1250;player.vx=-player.face*.24;lives--;updateHud();sfx("damage");say(e.canStomp===true?"LIFE LOST":"DANGEROUS — USE LIGHT!");if(lives<=0){end(false);return}addBurst(player.x,player.y,"#ff6fba",16);addBurst(e.x,e.y,"#fff0a0",8)}});
 bolts.forEach(b=>{if(b.hit)return;let oldX=b.x;b.x+=dt*(b.cannon?1.18:(b.speed||.9))*b.dir;b.life-=dt;for(const e of enemies){if(!e.dead&&Math.abs(e.x-b.x)<(34+(b.radius||9))&&Math.abs(e.y-b.y)<(40+(b.radius||9))){e.hp-=e.armored&&!b.cannon?Math.max(1,Math.floor(b.damage*.25)):b.damage;
 if(b.radius>=24){for(const splash of enemies){if(splash!==e&&!splash.dead&&Math.abs(splash.x-e.x)<(b.cannon?105:58)&&Math.abs(splash.y-e.y)<(b.cannon?78:48)){splash.hp-=Math.max(1,Math.floor(b.damage*(b.cannon?.7:.55)));if(splash.hp<=0){splash.dead=true;score+=100;addBurst(splash.x,splash.y,"#ffe58a",24)}}}}
 if(!b.pierce)b.hit=true;addBurst(e.x,e.y,"#a4faff",20);addBurst(e.x,e.y,"#ffffff",8);sfx("impact");visualFx("hit");if(e.hp<=0){e.dead=true;score+=100;addBurst(e.x,e.y,"#a4faff",32);addBurst(e.x,e.y,"#fff0a0",16);sfx("enemykill");visualFx("hit")}else{say("Monster hit!");sfx("hit")};break}}});bolts=bolts.filter(b=>b.life>0&&!b.hit);particles.forEach(p=>{p.x+=p.vx*dt*.06;p.y+=p.vy*dt*.06;p.life-=dt*.06});particles=particles.filter(p=>p.life>0);camera=Math.max(0,Math.min(L.length-W,player.x-W*.36));
