@@ -376,7 +376,7 @@ function superCannon(){
  addBurst(player.x+player.face*30,player.y,"#ffe58a",52);say("MEGA CANNON!");
 }
 function update(dt){let L=levels[level],prevPlayerY=player.y,dir=(keys.r?1:0)-(keys.l?1:0);player.vx+=(dir*.48-player.vx)*Math.min(1,dt*.012);if(dir)player.face=dir;player.x+=player.vx*dt*.55;player.x=Math.max(20,Math.min(L.length-20,player.x));if(upgrades.wings&&glideHeld&&!player.ground&&player.jumps>=upgrades.jumps&&player.vy>0)player.vy=Math.min(player.vy,.28);
-player.vy+=(upgrades.wings&&glideHeld&&!player.ground&&player.jumps>=upgrades.jumps?.00065:.0024)*dt;
+player.vy+=(upgrades.wings&&glideHeld&&!player.ground&&player.jumps>=upgrades.jumps ? .00065 : .0024)*dt;
 player.y+=player.vy*dt;
 // Preserve the actual in-air landing state before platform collision can zero vy or snap y.
 const landingY=player.y,landingVy=player.vy;
