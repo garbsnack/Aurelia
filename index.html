@@ -23,19 +23,19 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 @media(max-width:620px){.chip{padding:6px 8px;font-size:10px}.hudgroup{gap:4px}#hud{left:7px;right:7px}}
 #mission{position:absolute;z-index:4;top:calc(max(10px,env(safe-area-inset-top)) + 53px);left:50%;transform:translateX(-50%);padding:7px 13px;border:1px solid #fff8;border-radius:16px;background:#21164bc9;box-shadow:0 3px 12px #10072b77;font-size:11px;font-weight:850;white-space:nowrap;backdrop-filter:blur(7px)}
 #touch{position:absolute;z-index:5;left:0;right:0;bottom:0;height:112px;padding:8px 4px max(8px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none;background:transparent}
-#directionPad{transform:none;display:flex;align-items:center;gap:0;width:132px;height:62px;border-radius:22px;overflow:hidden;pointer-events:auto;touch-action:none;border:2px solid #ffffffed;background:linear-gradient(145deg,#8e69d9,#392276);box-shadow:0 5px 0 #170b43,0 0 16px #bca0ff66,inset 0 1px 5px #fff5}
+#directionPad{transform:none;display:flex;align-items:center;gap:0;width:164px;height:76px;border-radius:22px;overflow:hidden;pointer-events:auto;touch-action:none;border:2px solid #ffffffed;background:linear-gradient(145deg,#8e69d9,#392276);box-shadow:0 5px 0 #170b43,0 0 16px #bca0ff66,inset 0 1px 5px #fff5}
 #directionPad button{width:50%;height:100%;border:0;border-radius:0;background:transparent;color:#fff;font-size:30px;font-weight:1000;touch-action:none;box-shadow:none}
 #directionPad button+button{border-left:1px solid #ffffff77}
 #directionPad button.active{background:linear-gradient(145deg,#c1a8ff88,#7654c288);box-shadow:inset 0 0 16px #fff5}
 #rightActions{transform:none;display:flex;align-items:flex-end;gap:9px;pointer-events:auto}
-#rightActions #jump{width:64px;height:64px}
-#rightActions #spell{position:relative;left:auto;bottom:auto;transform:none;width:56px;height:56px;flex:none}
-#rightActions #cannon{width:56px;height:56px;flex:none}
+#rightActions #jump{width:76px;height:76px}
+#rightActions #spell{position:relative;left:auto;bottom:auto;transform:none;width:68px;height:68px;flex:none}
+#rightActions #cannon{width:68px;height:68px;flex:none}
 #touch button{opacity:1!important;filter:none;backdrop-filter:none;transition:transform .1s}
 .control{width:56px;height:56px;border-radius:50%;border:1.5px solid #ffffffed;background:linear-gradient(145deg,#9b72e9,#392276);box-shadow:0 4px 0 #170b43,0 0 12px #bca0ff66,inset 0 1px 4px #fff5;color:#fff;font-size:22px;font-weight:1000;touch-action:none}
 .control small,#spell small{display:block;font-size:8px;line-height:1;font-weight:1000;margin-top:-1px;letter-spacing:.2px}
-.control.action{width:64px;height:64px;border-radius:50%;background:linear-gradient(145deg,#fff1a0,#f6a24c 55%,#c95c93);color:#54255d;font-size:22px;box-shadow:0 4px 0 #77386c,0 0 14px #ffd78b88}
-@media(max-width:699px){#touch{height:104px;padding-left:3px;padding-right:3px}#directionPad{width:116px;height:56px;transform:none}#rightActions{transform:none}#rightActions{gap:6px}#rightActions #jump{width:56px;height:56px}#rightActions #spell{width:48px;height:48px}#rightActions #cannon{width:48px;height:48px}}
+.control.action{width:76px;height:76px;border-radius:50%;background:linear-gradient(145deg,#fff1a0,#f6a24c 55%,#c95c93);color:#54255d;font-size:22px;box-shadow:0 4px 0 #77386c,0 0 14px #ffd78b88}
+@media(max-width:699px){#touch{height:104px;padding-left:3px;padding-right:3px}#directionPad{width:148px;height:68px;transform:none}#rightActions{transform:none}#rightActions{gap:6px}#rightActions #jump{width:68px;height:68px}#rightActions #spell{width:60px;height:60px}#rightActions #cannon{width:60px;height:60px}}
 @media(pointer:coarse){#mission{display:none!important}}
 #spell{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 17px);pointer-events:auto;width:58px;height:58px;border-radius:50%;border:1.5px solid #fff;background:linear-gradient(145deg,#73efff,#5866df 60%,#7d42c4);box-shadow:0 5px 0 #29216b,0 0 20px #7ceeff99;color:white;font-size:23px}
 #overlay{position:absolute;z-index:10;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(180deg,#100b35a8,#160b42c9)}
@@ -337,11 +337,11 @@ function jump(){if(!active||paused)return;const maxJumps=upgrades.jumps;if(playe
 function cast(){if(!active||paused||player.spell>0)return;player.spell=Math.max(240,700-upgrades.spell*110);sfx("fire");visualFx("collect");bolts.push({x:player.x+player.face*24,y:player.y-2,life:340+upgrades.spell*65,dir:player.face,damage:2+upgrades.spell,pierce:upgrades.spell>=2,radius:upgrades.spell>=3?24:9});addBurst(player.x+player.face*20,player.y,"#a4faff",22);addBurst(player.x+player.face*20,player.y,"#ffffff",8)}
 function superCannon(){
  if(!active||paused||!upgrades.cannon||cannonCooldown>0)return;
- cannonCooldown=1500;sfx("spell");
- bolts.push({x:player.x+player.face*28,y:player.y-4,life:1050,dir:player.face,damage:12,pierce:true,radius:34,cannon:true,hit:false});
- addBurst(player.x+player.face*24,player.y,"#ffe58a",34);say("SUPER CANNON!");
+ cannonCooldown=1050;sfx("spell");
+ bolts.push({x:player.x+player.face*30,y:player.y-5,life:1450,dir:player.face,damage:24,pierce:true,radius:48,cannon:true,hit:false});
+ addBurst(player.x+player.face*30,player.y,"#ffe58a",52);say("MEGA CANNON!");
 }
-function update(dt){let L=levels[level],dir=(keys.r?1:0)-(keys.l?1:0);player.vx+=(dir*.48-player.vx)*Math.min(1,dt*.012);if(dir)player.face=dir;player.x+=player.vx*dt*.55;player.x=Math.max(20,Math.min(L.length-20,player.x));if(upgrades.wings&&glideHeld&&!player.ground&&player.jumps>=upgrades.jumps&&player.vy>0)player.vy=Math.min(player.vy,.28);
+function update(dt){let L=levels[level],prevPlayerY=player.y,dir=(keys.r?1:0)-(keys.l?1:0);player.vx+=(dir*.48-player.vx)*Math.min(1,dt*.012);if(dir)player.face=dir;player.x+=player.vx*dt*.55;player.x=Math.max(20,Math.min(L.length-20,player.x));if(upgrades.wings&&glideHeld&&!player.ground&&player.jumps>=upgrades.jumps&&player.vy>0)player.vy=Math.min(player.vy,.28);
 player.vy+=(upgrades.wings&&glideHeld&&!player.ground&&player.jumps>=upgrades.jumps?.00065:.0024)*dt;
 player.y+=player.vy*dt;
 cannonCooldown=Math.max(0,cannonCooldown-dt);const wasGround=player.ground;player.ground=false;for(let p of platforms){if(player.x+13>p.x&&player.x-13<p.x+p.w&&player.y+22>=p.y-12&&player.y+22<=p.y+15&&player.vy>=0){player.y=p.y-34;player.vy=0;player.ground=true;player.jumps=0}}if(!wasGround&&player.ground&&player.vy===0){addBurst(player.x,player.y+22,"#c9faff",7);sfx("land")}if(dir&&player.ground){stepTimer+=dt;if(stepTimer>260){sfx("step");stepTimer=0}}else stepTimer=0;if(player.y>H+70){
@@ -354,7 +354,7 @@ cannonCooldown=Math.max(0,cannonCooldown-dt);const wasGround=player.ground;playe
 }
 if(player.inv>0)player.inv-=dt;if(player.spell>0)player.spell-=dt;
 gems.forEach(g=>{if(!g.got&&Math.hypot(player.x-g.x,player.y-g.y)<52){g.got=true;shards++;score+=100;updateHud();addBurst(g.x,g.y,"#fff1a0",30);visualFx("collect");sfx("gem");say("Light Shards +100")}})
-enemies.forEach(e=>{if(e.dead)return;e.x=e.baseX+Math.sin(worldTime*e.speed+e.phase)*e.range;if(Math.abs(player.x-e.x)<34&&Math.abs(player.y-e.y)<40&&player.inv<=0){if(player.vy>0&&player.y<e.y&&!e.armored){e.dead=true;player.vy=-.35;score+=75;addBurst(e.x,e.y,"#f4a8ff",30);addBurst(e.x,e.y,"#fff0a0",14);visualFx("hit");sfx("enemykill")}else{player.inv=1250;player.vy=-.42;player.vx=-player.face*.24;lives--;updateHud();sfx("damage");say("LIFE LOST");if(lives<=0){end(false);return}addBurst(player.x,player.y,"#ff6fba",16);addBurst(e.x,e.y,"#fff0a0",8)}}});
+enemies.forEach(e=>{if(e.dead)return;e.x=e.baseX+Math.sin(worldTime*e.speed+e.phase)*e.range;const overlapX=Math.abs(player.x-e.x)<43,overlapY=Math.abs(player.y-e.y)<49;if(overlapX&&overlapY&&player.inv<=0){const stomp=player.vy>0&&prevPlayerY+22<=e.y-8&&player.y+22>=e.y-8;if(stomp){if(e.armored){e.hp-=4;if(e.hp<=0){e.dead=true;score+=125;addBurst(e.x,e.y,"#ffe58a",38)}else{say("ARMOR CRACKED!");addBurst(e.x,e.y,"#ffe58a",24)}}else{e.dead=true;score+=100;addBurst(e.x,e.y,"#f4a8ff",34);addBurst(e.x,e.y,"#fff0a0",20)}player.y=e.y-34;player.vy=-.48;player.ground=false;player.jumps=Math.max(0,player.jumps-1);visualFx("hit");sfx("enemykill")}else{player.inv=1250;player.vy=-.42;player.vx=-player.face*.24;lives--;updateHud();sfx("damage");say("LIFE LOST");if(lives<=0){end(false);return}addBurst(player.x,player.y,"#ff6fba",16);addBurst(e.x,e.y,"#fff0a0",8)}}});
 bolts.forEach(b=>{if(b.hit)return;let oldX=b.x;b.x+=dt*(b.cannon?1.18:.9)*b.dir;b.life-=dt;for(const e of enemies){if(!e.dead&&Math.abs(e.x-b.x)<(34+(b.radius||9))&&Math.abs(e.y-b.y)<(40+(b.radius||9))){e.hp-=e.armored&&!b.cannon?Math.max(1,Math.floor(b.damage*.25)):b.damage;
 if(b.radius>=24){for(const splash of enemies){if(splash!==e&&!splash.dead&&Math.abs(splash.x-e.x)<(b.cannon?105:58)&&Math.abs(splash.y-e.y)<(b.cannon?78:48)){splash.hp-=Math.max(1,Math.floor(b.damage*(b.cannon?.7:.55)));if(splash.hp<=0){splash.dead=true;score+=100;addBurst(splash.x,splash.y,"#ffe58a",24)}}}}
 if(!b.pierce)b.hit=true;addBurst(e.x,e.y,"#a4faff",20);addBurst(e.x,e.y,"#ffffff",8);sfx("impact");visualFx("hit");if(e.hp<=0){e.dead=true;score+=100;addBurst(e.x,e.y,"#a4faff",32);addBurst(e.x,e.y,"#fff0a0",16);sfx("enemykill");visualFx("hit")}else{say("Monster hit!");sfx("hit")};break}}});bolts=bolts.filter(b=>b.life>0&&!b.hit);particles.forEach(p=>{p.x+=p.vx*dt*.06;p.y+=p.vy*dt*.06;p.life-=dt*.06});particles=particles.filter(p=>p.life>0);camera=Math.max(0,Math.min(L.length-W,player.x-W*.36));
@@ -466,11 +466,14 @@ directionPad.addEventListener("pointermove",e=>{
 ["pointerup","pointercancel","lostpointercapture"].forEach(type=>directionPad.addEventListener(type,e=>{
  if(e.pointerId===directionPointer)clearDirection();
 }));
-$("#jump").addEventListener("pointerdown",e=>{e.preventDefault();glideHeld=true;jump()});
-$("#spell").addEventListener("pointerdown",e=>{e.preventDefault();cast()});
-$("#cannon")?.addEventListener("pointerdown",e=>{e.preventDefault();superCannon()});
-$("#jump").addEventListener("pointerup",()=>{glideHeld=false});
-$("#jump").addEventListener("pointercancel",()=>{glideHeld=false});
+function bindGameButton(el,action,hold=false){
+ if(!el)return;
+ el.style.touchAction="none";
+ el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();try{el.setPointerCapture(e.pointerId)}catch(_){}if(hold)glideHeld=true;action()},{passive:false});
+ const release=e=>{if(hold)glideHeld=false;if(e.cancelable)e.preventDefault()};
+ ["pointerup","pointercancel","lostpointercapture"].forEach(t=>el.addEventListener(t,release,{passive:false}));
+}
+bindGameButton($("#jump"),jump,true);bindGameButton($("#spell"),cast);bindGameButton($("#cannon"),superCannon);
 $("#jump").addEventListener("click",e=>{if(e.detail===0)jump()});
 $("#spell").addEventListener("click",e=>{if(e.detail===0)cast()});
 $("#cannon")?.addEventListener("click",e=>{if(e.detail===0)superCannon()});
