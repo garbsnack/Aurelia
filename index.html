@@ -320,7 +320,7 @@ if(e.armored){
  ctx.fillStyle="#ffe58a";ctx.beginPath();ctx.moveTo(-8,-22);ctx.lineTo(0,-31);ctx.lineTo(8,-22);ctx.lineTo(0,-15);ctx.closePath();ctx.fill();
  ctx.fillStyle="#ffedb5";ctx.font="bold 9px system-ui";ctx.textAlign="center";ctx.fillText("ARMOR",0,-39);
 }
-if(e.hp>1){for(let k=0;k<e.hp;k++){ctx.fillStyle=k<e.hp?"#ffe68a":"#ffffff55";ctx.beginPath();ctx.arc(-7+(k-(e.hp-1)/2)*8,-32,2.5,0,7);ctx.fill()}}ctx.restore()}
+if(e.armored){for(let k=0;k<e.hp;k++){ctx.fillStyle="#ffe68a";ctx.beginPath();ctx.arc(-7+(k-(e.hp-1)/2)*8,-32,2.5,0,7);ctx.fill()}}ctx.restore()}
 function drawHero(){let x=player.x-camera,y=player.y;ctx.save();ctx.translate(x,y);ctx.scale(player.face,1);if(player.inv>0&&Math.floor(player.inv/90)%2===0)ctx.globalAlpha=.35;let bob=Math.sin(worldTime*.012)*2;ctx.translate(0,bob);ctx.shadowColor="#fff0a5";ctx.shadowBlur=18;
  // wind ribbon
  ctx.strokeStyle="#8ff6ff";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-17,15);ctx.bezierCurveTo(-35,3,-40,24,-56,13);ctx.stroke();ctx.strokeStyle="#ffb5e9";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-20,19);ctx.quadraticCurveTo(-42,30,-52,19);ctx.stroke();
