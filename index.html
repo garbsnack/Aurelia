@@ -276,8 +276,8 @@ function updateHud(){
  $("#upgrade").textContent=movement+" · "+names[Math.min(3,upgrades.spell)]+(upgrades.cannon?" · CANNON":"")+(upgrades.wings?" · WINGS":"");
  if($("#cannon"))$("#cannon").style.display=upgrades.cannon?"flex":"none";
 }
-function audioInit(){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}
-function tone(freq,d=.13,type="sine",vol=.025,delay=0){if(!sound)return;audioInit();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime+delay);g.gain.setValueAtTime(vol,audio.currentTime+delay);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+delay+d);o.connect(g);g.connect(audio.destination);o.start(audio.currentTime+delay);o.stop(audio.currentTime+delay+d)}
+function audioInit(){try{const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return false;if(!audio)audio=new AudioContextClass();if(audio.state==="suspended")audio.resume().catch(()=>{});return true}catch(error){console.warn("AURELIA audio unavailable:",error);audio=null;return false}}
+function tone(freq,d=.13,type="sine",vol=.025,delay=0){if(!sound||!audioInit()||!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime+delay);g.gain.setValueAtTime(vol,audio.currentTime+delay);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+delay+d);o.connect(g);g.connect(audio.destination);o.start(audio.currentTime+delay);o.stop(audio.currentTime+delay+d)}
 // Visual feedback is intentionally local: particles and object glows only.
 // No full-screen flashes, brightness pulses, filters, or camera shake.
 function visualFx(kind){ /* Local particles are emitted by the event handlers. */ }
@@ -471,7 +471,7 @@ function nextLevel(){
  if(reward){$("#overlay").onclick=e=>{if(e.target===$("#overlay")){e.preventDefault();e.stopPropagation()}}}
  function continueLevel(){if(!active){active=true;paused=false;last=performance.now();$("#overlay").classList.add("hidden");$("#overlay").classList.remove("reward-overlay");startMusic();scheduleLoop()}}
 }
-function startGame(){sfx("click");audioInit();runStartedAt=performance.now();runPausedAt=0;runPausedTotal=0;runFinishedAt=0;refreshRunTimer();level=0;shards=0;score=0;upgrades={jumps:1,spell:0,cannon:0,wings:0};lives=3;cannonCooldown=0;initLevel();updateHud();active=true;paused=false;$("#overlay").classList.add("hidden");last=performance.now();startMusic();scheduleLoop()}
+function startGame(){runStartedAt=performance.now();runPausedAt=0;runPausedTotal=0;runFinishedAt=0;level=0;shards=0;score=0;upgrades={jumps:1,spell:0,cannon:0,wings:0};lives=3;cannonCooldown=0;initLevel();updateHud();active=true;paused=false;$("#overlay").classList.add("hidden");last=performance.now();try{sfx("click");startMusic()}catch(error){console.warn("AURELIA sound disabled:",error)}scheduleLoop()}
 // Two-way thumb rocker. Keep contact while sliding left/right between halves.
 const directionPad=$("#directionPad"),leftKey=$("#left"),rightKey=$("#right");
 // Detach controls from every layout container; inline viewport anchoring avoids inherited layout rules.
