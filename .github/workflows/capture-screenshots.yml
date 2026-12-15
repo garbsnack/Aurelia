@@ -37,7 +37,7 @@ jobs:
           for(let level=1;level<=20;level++){
             const result=await page.evaluate(n=>window.__AURELIA_QA_SET_LEVEL__(n),level);
             audit.push(result);
-            if(result.totalGems!==18 || result.uniqueGemX!==18 || !result.allGemsOnPlatforms || !result.directionPad || result.minGemSpacing<40 || result.firstGemX<220 || !result.canvasFillsRoot || !result.centerTextHidden || result.groundEnemyCount<(result.platforms-1)*2 || result.enemyPlatformCoverage!==result.platforms-1 || result.stompableEnemyCount===0 || (level>=7 && result.nonStompableEnemyCount===0) || (level>=16 && result.armoredEnemyCount===0)){
+            if(result.totalGems!==18 || result.uniqueGemX!==18 || !result.allGemsOnPlatforms || !result.directionPad || result.minGemSpacing<40 || result.firstGemX<220 || !result.canvasFillsRoot || !result.centerTextHidden || result.groundEnemyCount<(result.platforms-1)*2 || result.enemyPlatformCoverage!==result.platforms-1 || result.stompableEnemyCount===0 || result.nonStompableEnemyCount!==0 || (level>=16 && result.armoredEnemyCount===0)){
               throw new Error('Level '+level+' failed shard/control audit: '+JSON.stringify(result));
             }
           }
