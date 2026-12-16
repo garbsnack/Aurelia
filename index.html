@@ -173,38 +173,37 @@ const chapters=[
  {chapter:"FROSTCROWN REALM",names:["Frost Harbor","Aurora Bridge","Crystal Storm","Eternity Vault"],sky1:"#8ce8f1",sky2:"#283a82",sun:"#e1fbff",ground:"#4a9eb0",seed:61}
 ];
 const levels=chapters.flatMap((ch,ci)=>ch.names.map((name,j)=>({name,chapter:ch.chapter,chapterIndex:ci,stage:j+1,baseLength:3300+ci*250+j*110,length:3300+ci*250+j*110,sky1:ch.sky1,sky2:ch.sky2,sun:ch.sun,ground:ch.ground,seed:ch.seed+j*13,difficulty:Math.round((ci*4+j+1)*1.45)})));
-// Move the gentler double-jump stage earlier and the tougher one to the final slot before the first Light upgrade.
-[levels[1],levels[3]]=[levels[3],levels[1]];
+// The level generator maps the two double-jump stages to their intended progression slots.
 let player, platforms, gems, enemies, portal, upgrades={jumps:1,spell:0,cannon:0,wings:0},lives=3;
 let cannonCooldown=0,glideHeld=false,cannonUsed=false;
 function resize(){D=Math.min(devicePixelRatio||1,2);W=root.clientWidth;H=root.clientHeight;canvas.style.height=H+"px";canvas.width=Math.floor(W*D);canvas.height=Math.floor(H*D);ctx.setTransform(D,0,0,D,0,0)}
 addEventListener("resize",resize);addEventListener("orientationchange",()=>setTimeout(resize,120));resize();
 function rng(seed){let x=seed;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
-function initLevel(){let L=levels[level],r=rng(L.seed),difficulty=L.difficulty;L.length=L.baseLength;
+function initLevel(){const designLevel=designLevel===1?3:designLevel===3?1:level;let L=levels[designLevel],r=rng(L.seed),difficulty=L.difficulty;L.length=L.baseLength;
 player={x:100,y:H*.52,vx:0,vy:0,w:40,h:48,ground:false,inv:0,face:1,spell:0,jumps:0}; // Safe opening area; no spawn blink.
 camera=0;worldTime=0;particles=[];bolts=[];cannonCooldown=0;cannonUsed=false;
-const jumpTutorial=level===1;
+const jumpTutorial=designLevel===1;
 platforms=[{x:-100,y:H*.71,w:jumpTutorial?220:470,h:180}];
 let x=jumpTutorial?355:460,prevY=H*.71;
 while(x<L.length-850){
  let gap;
- if(level===0) gap=82+r()*18;                  // Intro: single-jump route
- else if(level===1) gap=195+r()*10;             // Level 2: double-jump tutorial, reachable from spawn
- else if(level>=2 && level<=3) gap=205+r()*18;   // Double-jump routes
- else if(level>=4 && level<=6) gap=225+r()*18;   // Spell routes add pressure
- else if(level>=7 && level<=9) gap=335+r()*18;  // Triple Jump is required for these routes
- else if(level>=10 && level<=12) gap=315+r()*18; // Triple-jump routes guarded by armored enemies
- else if(level>=13 && level<=16) gap=325+r()*20; // Piercing spell plus triple-jump routes
+ if(designLevel===0) gap=82+r()*18;                  // Intro: single-jump route
+ else if(designLevel===1) gap=195+r()*10;             // Level 2: double-jump tutorial, reachable from spawn
+ else if(designLevel>=2 && designLevel<=3) gap=205+r()*18;   // Double-jump routes
+ else if(designLevel>=4 && designLevel<=6) gap=225+r()*18;   // Spell routes add pressure
+ else if(designLevel>=7 && designLevel<=9) gap=335+r()*18;  // Triple Jump is required for these routes
+ else if(designLevel>=10 && designLevel<=12) gap=315+r()*18; // Triple-jump routes guarded by armored enemies
+ else if(designLevel>=13 && designLevel<=16) gap=325+r()*20; // Piercing spell plus triple-jump routes
  else gap=345+r()*18;
  gap=Math.max(82,gap); // Separate platforms, with stage-appropriate reachable gaps.
- let w=level===1?150+r()*18:level<4?Math.max(178,310-difficulty*3.2)+r()*22:level<7?Math.max(166,275-difficulty*3.1)+r()*20:level<10?Math.max(150,250-difficulty*2.7)+r()*18:level<14?Math.max(142,232-difficulty*2.4)+r()*18:Math.max(136,218-difficulty*2.1)+r()*16;
+ let w=designLevel===1?150+r()*18:designLevel<4?Math.max(178,310-difficulty*3.2)+r()*22:designLevel<7?Math.max(166,275-difficulty*3.1)+r()*20:designLevel<10?Math.max(150,250-difficulty*2.7)+r()*18:designLevel<14?Math.max(142,232-difficulty*2.4)+r()*18:Math.max(136,218-difficulty*2.1)+r()*16;
  let y=H*(.58+r()*.12);
- let verticalChallenge=level===1?72:level<5?58:Math.min(112,48+(difficulty-4)*3.2);
+ let verticalChallenge=designLevel===1?72:designLevel<5?58:Math.min(112,48+(difficulty-4)*3.2);
  y=Math.max(prevY-verticalChallenge,Math.min(prevY+verticalChallenge,y));
  platforms.push({x,y,w,h:170});prevY=y;x+=w+gap;
 }
 const lastPlatform=platforms[platforms.length-1];
-const finalGap=level===0?90+r()*12:level===1?205+r()*10:level>=18?355+r()*12:level>=13?330+r()*12:level>=10?315+r()*12:level>=7?335+r()*12:level>=4?225+r()*12:205+r()*12;
+const finalGap=designLevel===0?90+r()*12:designLevel===1?205+r()*10:designLevel>=18?355+r()*12:designLevel>=13?330+r()*12:designLevel>=10?315+r()*12:designLevel>=7?335+r()*12:designLevel>=4?225+r()*12:205+r()*12;
 const finalX=lastPlatform.x+lastPlatform.w+finalGap;
 L.length=finalX+545; // Keep the portal safely above the final platform.
 platforms.push({x:finalX,y:Math.max(H*.56,Math.min(H*.70,prevY)),w:520,h:190});
@@ -241,15 +240,15 @@ for(const {p,index} of routePlatforms){
  const margin=Math.min(48,p.w*.18);
  const usable=Math.max(36,p.w-margin*2);
  // Two monsters on every route platform; add a third on harder levels.
- const count=level>=4&&index%2===0?3:2;
+ const count=designLevel>=4&&index%2===0?3:2;
  for(let j=0;j<count;j++){
   const t=count===2?(j===0?.28:.72):(j===0?.2:j===1?.5:.8);
   const baseX=p.x+margin+usable*t;
   const patrol=Math.min(52,Math.max(10,usable*.16));
   const n=enemies.length;
   // Enemy classes unlock in clear chapters; every class has its own rules.
-  const pool=level<4?[0]:level<7?[0,1]:level<10?[0,1,2]:level<14?[1,2,3,4]:[1,2,3,4];
-  const type=pool[(index+j+level)%pool.length];
+  const pool=designLevel<4?[0]:designLevel<7?[0,1]:designLevel<10?[0,1,2]:designLevel<14?[1,2,3,4]:[1,2,3,4];
+  const type=pool[(index+j+designLevel)%pool.length];
   const armored=type===4;
   const hp=type===0?1:type===4?14+Math.floor(level/2):type===3?8+Math.floor(level/3):type===2?6+Math.floor(level/3):4+Math.floor(level/4);
   const canStomp=type===0||type===2;
@@ -265,7 +264,7 @@ for(let i=1;i<platforms.length-1;i++){
  const baseX=gapStart+gapWidth*.5;
  const baseY=Math.min(left.y,right.y)-Math.min(92,H*.16);
  const n=enemies.length;
- enemies.push({x:baseX,y:baseY,baseX,baseY,range:Math.min(34,gapWidth*.16),phase:r()*6,hp:Math.min(6,1+Math.floor(level/4)),armored:false,speed:0.00075+difficulty*0.00012,dead:false,type:level>=7?1:0,canStomp:level>=7?false:true,flying:true});
+ enemies.push({x:baseX,y:baseY,baseX,baseY,range:Math.min(34,gapWidth*.16),phase:r()*6,hp:Math.min(6,1+Math.floor(level/4)),armored:false,speed:0.00075+difficulty*0.00012,dead:false,type:designLevel>=7?1:0,canStomp:designLevel>=7?false:true,flying:true});
 }
 portal={x:portalX,y:platforms[platforms.length-1].y-48,open:false,warned:false};
 $("#leveltag").textContent=`LEVEL ${level+1}`;
