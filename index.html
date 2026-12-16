@@ -173,6 +173,8 @@ const chapters=[
  {chapter:"FROSTCROWN REALM",names:["Frost Harbor","Aurora Bridge","Crystal Storm","Eternity Vault"],sky1:"#8ce8f1",sky2:"#283a82",sun:"#e1fbff",ground:"#4a9eb0",seed:61}
 ];
 const levels=chapters.flatMap((ch,ci)=>ch.names.map((name,j)=>({name,chapter:ch.chapter,chapterIndex:ci,stage:j+1,baseLength:3300+ci*250+j*110,length:3300+ci*250+j*110,sky1:ch.sky1,sky2:ch.sky2,sun:ch.sun,ground:ch.ground,seed:ch.seed+j*13,difficulty:Math.round((ci*4+j+1)*1.45)})));
+// Move the gentler double-jump stage earlier and the tougher one to the final slot before the first Light upgrade.
+[levels[1],levels[3]]=[levels[3],levels[1]];
 let player, platforms, gems, enemies, portal, upgrades={jumps:1,spell:0,cannon:0,wings:0},lives=3;
 let cannonCooldown=0,glideHeld=false,cannonUsed=false;
 function resize(){D=Math.min(devicePixelRatio||1,2);W=root.clientWidth;H=root.clientHeight;canvas.style.height=H+"px";canvas.width=Math.floor(W*D);canvas.height=Math.floor(H*D);ctx.setTransform(D,0,0,D,0,0)}
