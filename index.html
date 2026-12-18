@@ -93,6 +93,7 @@ body:has(#overlay:not(.hidden)) #touch{visibility:hidden}
 .clock{display:flex;flex-direction:column;align-items:center;gap:3px}#records{font-size:11px;font-weight:900;color:#fff4b0;text-shadow:0 1px 3px #160b43;white-space:nowrap}
 #runner{font:inherit;padding:10px;border-radius:12px;border:1px solid #fff;text-align:center;width:170px;-webkit-user-select:text!important;user-select:text!important;touch-action:auto!important}
 .clock{position:absolute;right:0;left:auto;top:66px;transform:none;gap:2px;align-items:flex-end}
+@media(min-width:820px){.clock{right:170px;top:0;align-items:center}#runTimer{font-size:clamp(20px,2.4vw,26px);padding:6px 12px}}
 #runTimer{font-size:clamp(22px,3vw,30px);font-variant-numeric:tabular-nums;line-height:1;padding:8px 14px;min-width:0;white-space:nowrap;color:#fff}
 #records{font-size:12px;font-variant-numeric:tabular-nums}
 #hud>.hudgroup:nth-child(2){flex-wrap:wrap;max-width:calc(50% - 70px)}
@@ -214,7 +215,7 @@ const TOUCH=matchMedia("(pointer:coarse)").matches,GLOW=TOUCH?0:1,FX=TOUCH?.55:1
 let maxD=2,slow=0,frames=0;
 function tune(ft){if(ft>=100||D<=1)return;frames++;if(ft>21)slow++;if(frames<120)return;if(slow>72){maxD=Math.max(1,D-.25);resize()}frames=slow=0}
 function resize(){D=Math.min(devicePixelRatio||1,TOUCH?1.5:2,maxD);const cw=root.clientWidth||960,ch=root.clientHeight||WORLD_H;H=WORLD_H;W=cw*VIEW_H/ch;canvas.style.height=ch+"px";canvas.width=Math.floor(cw*D);canvas.height=Math.floor(ch*D);const k=canvas.height/VIEW_H;ctx.setTransform(k,0,0,k,0,VIEW_TOP*k)}
-addEventListener("resize",resize);addEventListener("orientationchange",()=>setTimeout(resize,120));resize();
+addEventListener("resize",resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);window.visualViewport?.addEventListener("resize",resize);addEventListener("orientationchange",()=>setTimeout(resize,120));resize();
 function rng(seed){let x=seed;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
 // One curve drives everything. Levels that introduce an upgrade (2,5,8,11,14,17,19) ease off, then climb.
 const CURVE=[0,.08,.16,.24,.32, .26,.36,.44,.52,.60, .50,.60,.68,.76,.82, .72,.80,.88,.94,1, .92,.96,1,1];
