@@ -282,14 +282,17 @@ function spotAbove(part,rise,ok,span=.2,local=false,hard=false){const L=levels[l
  if(!spot)return;const off=Math.abs(cx/L.length-part),sc=hard?hardness(i):0;if(!best||(hard?sc>best.sc||sc===best.sc&&off<best.off:off<best.off))best={x:spot.x,y:spot.y,off,sc,base:f}});return best}
 const nearStomp=(x,e)=>e.canStomp&&Math.abs(e.baseX-x)<e.range+300,stompFree=x=>!enemies.some(e=>nearStomp(x,e)),clearStompers=x=>{enemies=enemies.filter(e=>!nearStomp(x,e))};
 const EGG_LEVELS=10,JUMP_TOP=[0,140,267,394];
-// Checkpoint plan per level (x position as a share of the level, height as a share of the jump height): always low, on the platform or just above it, always on a hard spot.
-const FLAG_PLAN=[[.78,0],[.55,.2],[.7,0],[.45,.25],[.85,.1],[.62,0]];
+// Checkpoint plan: x position as a share of the level. Odd levels put the flag in the sky at the top of the reach of that level's gear, even levels down in the abyss between two platforms.
+const FLAG_PLAN=[.78,.55,.7,.45,.85,.62];
+// A flag hanging in the abyss before the hardest gap, deep enough to need the gear's jumps to climb back out.
+function gapSpot(part,ok){const L=levels[level],jumps=gearFor(level).jumps;let best=null;for(let i=2;i<platforms.length-2;i++){const q=platforms[i-1],f=platforms[i],gap=f.x-(q.x+q.w);if(gap<150||Math.abs(f.x/L.length-part)>.45)continue;const x=q.x+q.w+gap/2,y=Math.min(H-80,Math.max(q.y,f.y)+Math.round(JUMP_TOP[jumps]*.4)+20),sc=hardness(i);if(ok(x,y)&&(!best||sc>best.sc))best={x,y,sc,base:f}}return best}
 // Nothing on a level may overlap anything else: shards, hearts, eggs, checkpoints and monsters keep their distance.
 const clearNear=x=>{enemies=enemies.filter(e=>Math.abs(e.baseX-x)>=(e.range||0)+160)};
 function placeExtras(){egg=null;flag=null;const jumps=gearFor(level).jumps,used=[],free=(x,y)=>!gems.some(g=>Math.hypot(g.x-x,g.y-y)<90),apart=(x,y)=>used.every(u=>Math.abs(u-x)>420)&&free(x,y);
- if(level>=2){const [part,frac]=FLAG_PLAN[level%6];let s=null;
-  {const r=Math.round(JUMP_TOP[jumps]*frac);s=spotAbove(part,r,apart,.4,true,true)||spotAbove(part,r,apart,.5,true)||spotAbove(part,r,apart,1,true)}
-  s=s||spotAbove(part,0,apart,1);
+ if(level>=2){const part=FLAG_PLAN[level%6];let s=null;
+  if(level%2){for(let r=JUMP_TOP[jumps]-30;r>=JUMP_TOP[jumps]-90&&!s;r-=10)s=spotAbove(part,r,apart,.4,true,true)||spotAbove(part,r,apart,.5,true)||spotAbove(part,r,apart,1,true)}
+  else s=gapSpot(part,apart);
+  s=s||spotAbove(part,JUMP_TOP[jumps]-60,apart,1);
   if(s){enemies=enemies.filter(e=>e.baseX<s.base.x-40||e.baseX>s.base.x+s.base.w+40);used.push(s.x);flag={x:s.x,y:s.y,spawn:{x:s.base.x+s.base.w/2,y:s.base.y-34},got:!!checkpoint&&checkpoint.level===level};}}
  if(level<EGG_LEVELS&&!eggs.has(level)){if(level<7){const need=jumps+1,rise=(JUMP_TOP[jumps]+JUMP_TOP[need])/2+34,s=spotAbove(.34,rise,apart)||spotAbove(.34,rise,apart,.45)||spotAbove(.34,rise,apart,1)||spotAbove(.34,rise,free,1);if(s){egg={x:s.x,y:s.y,need};clearNear(s.x);used.push(s.x)}}
   if(!egg){for(let i=Math.max(2,Math.floor(platforms.length*.34));i<platforms.length-2&&!egg;i++){const f=platforms[i],x=f.x+f.w/2,y=f.y-72;if(apart(x,y))egg={x,y,shell:true}}}
