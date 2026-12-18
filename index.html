@@ -431,15 +431,42 @@ function sfx(kind){
  if(kind==="pause"){tone(520,.12,"sine",.018);tone(390,.15,"triangle",.014,.05)}
  if(kind==="resume"){tone(390,.1,"sine",.016);tone(590,.14,"sine",.02,.055);tone(880,.12,"sine",.012,.1)}
 }
-// The original simple music box tune, one variation per chapter: same sound, own notes and pace.
-const TUNES=[
- {ms:390,n:[392,494,587,659,587,494,440,587,659,784,659,587]},
- {ms:450,n:[440,523,659,587,523,440,392,440,523,659,784,659]},
- {ms:360,n:[587,740,880,988,880,740,659,880,988,1175,988,880]},
- {ms:430,n:[330,392,494,440,392,330,294,392,494,587,494,392]},
- {ms:480,n:[523,659,784,988,784,659,587,784,988,1047,988,784]},
- {ms:210,w:"triangle",v:.011,drum:1,n:[294,349,440,587,554,440,349,311,262,311,392,523,466,392,311,277]}
-];
+// Chapter 1 keeps the original music box tune and the last chapter its drum theme; chapters 2 to 5 each have their own score below.
+const TUNES={0:{ms:390,n:[392,494,587,659,587,494,440,587,659,784,659,587]},5:{ms:210,w:"triangle",v:.011,drum:1,n:[294,349,440,587,554,440,349,311,262,311,392,523,466,392,311,277]}};
+// Note names to frequencies, e.g. "E5".
+const pf=n=>{const m=/^([A-G])([#b]?)(\d)$/.exec(n);return 440*Math.pow(2,((+m[3]+1)*12+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0)-69)/12)};
+const bars=a=>a.map(b=>b.split(" "));
+// Chapter 2, Moonsilver Vale: a slow 6/8 lilt in E Dorian. Glassy celesta notes over a deep drone, a moonbeam sweep every fourth bar, echoes on the second pass.
+const MOON=bars(["B4 . E5 . G5 .","F#5 . E5 . B4 .","B4 . E5 . A5 .","G5 . F#5 . E5 .","C#5 . E5 . G5 .","A5 . G5 F#5 E5 .","D5 . B4 . A4 .","B4 . . . . ."]),MOON_ROOT=["E2","E2","E2","E2","A2","A2","D3","E2"];
+function moonScore(now){musicDue=now+175;const st=musicStep%6,bar=Math.floor(musicStep/6)%8,pass=Math.floor(musicStep/48)%2,n=MOON[bar][st];musicStep++;
+ if(n!=="."){const f=pf(n);tone(f,.55,"triangle",.012);tone(f*4,.14,"sine",.0035);if(pass)tone(f*2,.3,"sine",.0035,.52)}
+ if(st===0)tone(pf(MOON_ROOT[bar]),1.9,"triangle",.012);
+ if(st===3&&bar%2===0)tone(pf("B2"),1.2,"sine",.008);
+ if(st===0&&bar%4===3)sweep(1900,650,1.1,"sine",.006)}
+// Chapter 3, Comet Garden: a bouncing D Lydian tune of plucked notes, an oom-pah bass and a shooting star falling after the peak of every phrase.
+const COMET=bars(["D5 . F#5 D5 . A5 . F#5","G#5 . F#5 E5 . D5 . .","A5 . G#5 F#5 . E5 F#5 G#5","A5 . . . D6 . . .","B4 D5 F#5 . B5 . A5 F#5","G#5 . E5 . C#5 . E5 .","F#5 G#5 A5 B5 C#6 B5 A5 G#5","F#5 . D5 . . . . ."]),COMET_ROOT=["D3","D3","E3","D3","B2","B2","E3","A2"];
+function cometScore(now){musicDue=now+150;const st=musicStep%8,bar=Math.floor(musicStep/8)%8,pass=Math.floor(musicStep/64)%2,n=COMET[bar][st];musicStep++;
+ if(n!=="."){const f=pf(n);tone(f,.16,"triangle",.011);tone(f*2,.1,"sine",.004);if(pass&&st%2===0)tone(f*2,.07,"sine",.0035,.3)}
+ if(st===0)tone(pf(COMET_ROOT[bar]),.26,"triangle",.015);
+ if(st===4)tone(pf(COMET_ROOT[bar])*1.5,.2,"sine",.011);
+ if(bar%4===3&&st===4)sweep(2400,300,.75,"sine",.01)}
+// Chapter 4, Ember Mountains: a heavy E Phrygian dominant riff on sawtooth with taiko hits and crackling embers; a square lead joins in bar 5 and stays on the second pass.
+const EMBER=bars(["E3 . E3 F3 . E3 . .","E3 . E3 G#3 . F3 E3 .","A3 . A3 B3 . A3 G#3 F3","E3 . . . B3 . C4 B3"]),EMBER_LEAD=bars(["B4 . . C5 B4 . G#4 .","A4 . . B4 A4 . F4 .","G#4 A4 B4 C5 D5 . C5 B4","B4 . . . E5 . . ."]);
+function emberScore(now){musicDue=now+190;const st=musicStep%8,bar=Math.floor(musicStep/8)%8,pass=Math.floor(musicStep/64)%2,n=EMBER[bar%4][st],full=bar>=4||pass===1;musicStep++;
+ if(n!=="."){const f=pf(n);tone(f,.2,"sawtooth",.0075);tone(f/2,.22,"triangle",.012)}
+ if(full){const l=EMBER_LEAD[bar%4][st];if(l!==".")tone(pf(l),.24,"square",.0048)}
+ if(st===0||st===4)sweep(130,40,.24,"sine",.075);
+ if(full&&(st===2||st===6))sweep(95,48,.14,"sine",.04);
+ if(st===4)noise(.09,2600,.028);
+ if((st*5+bar*3)%7===0)noise(.025,7600,.006);
+ if(st===0)tone(82.41,.7,"sawtooth",.007)}
+// Chapter 5, Frostcrown Realm: slow glass bells in D minor with ice echoes three steps behind, crystal cascades, a shimmer and a glacier groan beneath.
+const FROST=bars(["D5 . . . A5 . . .","G5 . F5 . E5 . D5 .","D5 . . . A5 . C6 .","D6 . . . A5 . . .","F5 . . G5 A5 . . C6","Bb5 . A5 . G5 . F5 .","E5 . F5 . G5 . A5 .","D6 . . . . . . ."]);
+function frostScore(now){musicDue=now+235;const st=musicStep%8,bar=Math.floor(musicStep/8)%8,pass=Math.floor(musicStep/64)%2,n=FROST[bar][st];musicStep++;
+ if(n!=="."){const f=pf(n);tone(f,1.1,"sine",.011);tone(f*3,.3,"sine",.0035);tone(f,.7,"sine",.004,.705)}
+ if(st===0){if(bar%2===0){tone(pf("D2"),3,"sine",.011);sweep(80,34,.9,"sine",.04)}noise(.8,10000,.004)}
+ if(st===0&&(bar===2||bar===6||pass&&bar%2===1))["D6","F6","A6","C7"].forEach((c,k)=>tone(pf(c),.14,"sine",.005,k*.07))}
+const SCORES={1:moonScore,2:cometScore,3:emberScore,4:frostScore};
 let musicStep=0,musicDue=0;
 // Boss music: a driving 16-step groove (kick, snare, hats, bass, arpeggio) that gains layers each phase.
 let bstep=0;const BROOT=[73.42,58.27,49,55],BARP=[[587.3,698.5,880,1174.7],[466.2,587.3,698.5,932.3],[392,466.2,587.3,784],[440,554.4,659.3,880]];
@@ -464,7 +491,7 @@ function menuTune(now){musicDue=now+205;const st=musicStep%8,bar=Math.floor(musi
  if(st===0&&bar===4)sweep(2600,380,.8,"sine",.012);
  if(st===4&&bar===7)sweep(380,2800,.95,"sine",.012);
  if(st===0&&bar%2===0)noise(.5,9000,.005)}
-function musicTick(){const menu=menuMusic&&!active;if(!sound||(!menu&&(!active||paused)))return;if(menu){const t=performance.now();if(t>=musicDue)menuTune(t);return}if(boss){const now=performance.now();if(now>=musicDue)bossMusic(now);return}const T=TUNES[levels[level].chapterIndex]||TUNES[0],now=performance.now();if(now<musicDue)return;musicDue=now+T.ms;const f=T.n[musicStep%T.n.length];tone(f,.34,T.w||"sine",T.v||.009);if(T.drum){if(musicStep%2===0)sweep(130,45,.18,"sine",.05);else noise(.04,8000,.012)}if(musicStep%3===0)tone(f/2,.42,"triangle",.008);musicStep++}
+function musicTick(){const menu=menuMusic&&!active;if(!sound||(!menu&&(!active||paused)))return;if(menu){const t=performance.now();if(t>=musicDue)menuTune(t);return}if(boss){const now=performance.now();if(now>=musicDue)bossMusic(now);return}const S=SCORES[levels[level].chapterIndex];if(S){const t=performance.now();if(t>=musicDue)S(t);return}const T=TUNES[levels[level].chapterIndex]||TUNES[0],now=performance.now();if(now<musicDue)return;musicDue=now+T.ms;const f=T.n[musicStep%T.n.length];tone(f,.34,T.w||"sine",T.v||.009);if(T.drum){if(musicStep%2===0)sweep(130,45,.18,"sine",.05);else noise(.04,8000,.012)}if(musicStep%3===0)tone(f/2,.42,"triangle",.008);musicStep++}
 let menuMusic=false;
 function startMusic(menu){stopMusic();menuMusic=!!menu;if(!sound)return;musicStep=0;bstep=0;musicDue=0;musicTimer=setInterval(musicTick,30)}
 function stopMusic(){clearInterval(musicTimer);musicTimer=null}
