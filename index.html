@@ -273,7 +273,13 @@ const SHARD_TABLE=[[321,246,420,324,655,311,854,321,969,321,1126,333,1269,309,15
 function placeShards(r){const t=SHARD_TABLE[level]||[];gems=[];for(let i=0;i<t.length;i+=2)gems.push({x:t[i],y:t[i+1],got:false,phase:r()*6,kind:(i>>1)%3})}
 // Extras: a golden egg that needs a later upgrade, an optional hard-to-reach checkpoint and the gate back to earlier levels.
 function topNear(x,reach=430){return Math.min(...platforms.filter(f=>f.x<x+reach&&f.x+f.w>x-reach).map(f=>f.y))}
-function spotAbove(part,rise,ok,span=.2,local=false){const L=levels[level];let best=null;platforms.forEach((f,i)=>{const x=f.x+f.w/2;if(i<2||i>platforms.length-3||Math.abs(x/L.length-part)>span)return;const y=(local?f.y:topNear(x))-18-rise;if(y<-118||(ok&&!ok(x,y)))return;const off=Math.abs(x/L.length-part);if(!best||off<best.off)best={x,y,off,base:f}});return best}
+// How demanding the approach to platform i is: wide gap for this gear, glide gap, climb, narrow landing and monsters on the way.
+function hardness(i){const f=platforms[i],q=platforms[i-1],reach=jumpReach(gearFor(level).jumps,q.y-f.y,false);let h=(f.x-(q.x+q.w))/reach*4+(f.glide?2:0)+Math.max(0,q.y-f.y)/60+(f.w<190?1:0);
+ enemies.forEach(e=>{if(!e.dead&&!e.guard&&e.baseX>q.x-60&&e.baseX<f.x+f.w)h+=e.type===5?2.5:e.armored?2.2:e.flying?1.2:1});return h}
+function spotAbove(part,rise,ok,span=.2,local=false,hard=false){const L=levels[level];let best=null;platforms.forEach((f,i)=>{const cx=f.x+f.w/2;if(i<2||i>platforms.length-3||Math.abs(cx/L.length-part)>span)return;
+ // Slide along the platform to dodge shards and other extras.
+ let spot=null;for(let d=0;d<=f.w/2-30&&!spot;d+=40)for(const sx of d?[d,-d]:[0]){const x=cx+sx,y=(local?f.y:topNear(x))-18-rise;if(y>=-118&&(!ok||ok(x,y))){spot={x,y};break}}
+ if(!spot)return;const off=Math.abs(cx/L.length-part),sc=hard?hardness(i):0;if(!best||(hard?sc>best.sc||sc===best.sc&&off<best.off:off<best.off))best={x:spot.x,y:spot.y,off,sc,base:f}});return best}
 const nearStomp=(x,e)=>e.canStomp&&Math.abs(e.baseX-x)<e.range+300,stompFree=x=>!enemies.some(e=>nearStomp(x,e)),clearStompers=x=>{enemies=enemies.filter(e=>!nearStomp(x,e))};
 const EGG_LEVELS=10,JUMP_TOP=[0,140,267,394];
 // Checkpoint plan per level (x position as a share of the level, height as a share of the jump height): from the ground up to a high perch.
@@ -282,10 +288,11 @@ const FLAG_PLAN=[[.78,0],[.55,.5],[.7,1],[.45,.25],[.85,.75],[.62,0]];
 const clearNear=x=>{enemies=enemies.filter(e=>Math.abs(e.baseX-x)>=(e.range||0)+160)};
 function placeExtras(){egg=null;flag=null;const jumps=gearFor(level).jumps,used=[],free=(x,y)=>!gems.some(g=>Math.hypot(g.x-x,g.y-y)<90),apart=(x,y)=>used.every(u=>Math.abs(u-x)>420)&&free(x,y);
  if(level>=2){const [part,frac]=FLAG_PLAN[level%6];let s=null;
-  if(frac>=1){for(let r=JUMP_TOP[jumps]+68;r>=JUMP_TOP[jumps]-60&&!s;r-=12)s=spotAbove(part,r,apart)||spotAbove(part,r,apart,.4)||spotAbove(part,r,apart,1)}
-  else{const r=Math.round(JUMP_TOP[jumps]*frac);s=spotAbove(part,r,apart,.2,true)||spotAbove(part,r,apart,.4,true)||spotAbove(part,r,apart,1,true)}
+  if(frac>=1){for(let r=JUMP_TOP[jumps]+68;r>=JUMP_TOP[jumps]-60&&!s;r-=12)s=spotAbove(part,r,apart,.4,false,true)||spotAbove(part,r,apart,.5)||spotAbove(part,r,apart,1)}
+  else{const r=Math.round(JUMP_TOP[jumps]*frac);s=spotAbove(part,r,apart,.4,true,true)||spotAbove(part,r,apart,.5,true)||spotAbove(part,r,apart,1,true)}
   s=s||spotAbove(part,JUMP_TOP[jumps]-60,apart,1);
-  if(s){clearNear(s.x);used.push(s.x);flag={x:s.x,y:s.y,spawn:{x:s.base.x+s.base.w/2,y:s.base.y-34},got:!!checkpoint&&checkpoint.level===level};
+  if(frac>=1&&(!s||s.sc<.85*Math.max(...platforms.map((f,i)=>i<2||i>platforms.length-3?0:hardness(i))))){const t=spotAbove(part,Math.round(JUMP_TOP[jumps]*.75),apart,.5,true,true);if(t&&(!s||t.sc>s.sc))s=t}
+  if(s){enemies=enemies.filter(e=>e.baseX<s.base.x-40||e.baseX>s.base.x+s.base.w+40);used.push(s.x);flag={x:s.x,y:s.y,spawn:{x:s.base.x+s.base.w/2,y:s.base.y-34},got:!!checkpoint&&checkpoint.level===level};
    const fy=topNear(s.x)-18-Math.round(JUMP_TOP[jumps]*.55);if(level<20&&frac>=.5&&Math.abs(fy-s.y)>=80)enemies.push({x:s.x,y:fy,baseX:s.x,baseY:fy,range:26,phase:0,hp:1,armored:false,canStomp:true,speed:.0016,dead:false,type:0,flying:true,guard:true})}}
  if(level<EGG_LEVELS&&!eggs.has(level)){if(level<7){const need=jumps+1,rise=(JUMP_TOP[jumps]+JUMP_TOP[need])/2+34,s=spotAbove(.34,rise,apart)||spotAbove(.34,rise,apart,.45)||spotAbove(.34,rise,apart,1)||spotAbove(.34,rise,free,1);if(s){egg={x:s.x,y:s.y,need};clearNear(s.x);used.push(s.x)}}
   if(!egg){for(let i=Math.max(2,Math.floor(platforms.length*.34));i<platforms.length-2&&!egg;i++){const f=platforms[i],x=f.x+f.w/2,y=f.y-72;if(apart(x,y))egg={x,y,shell:true}}}
