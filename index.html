@@ -439,9 +439,8 @@ const bars=a=>a.map(b=>b.split(" "));
 // Chapter 2, Moonsilver Vale: a slow 6/8 lilt in E Dorian. Glassy celesta notes over a deep drone, a moonbeam sweep every fourth bar, echoes on the second pass.
 const MOON=bars(["B4 . E5 . G5 .","F#5 . E5 . B4 .","B4 . E5 . A5 .","G5 . F#5 . E5 .","C#5 . E5 . G5 .","A5 . G5 F#5 E5 .","D5 . B4 . A4 .","B4 . . . . ."]),MOON_ROOT=["E2","E2","E2","E2","A2","A2","D3","E2"];
 function moonScore(now){musicDue=now+175;const st=musicStep%6,bar=Math.floor(musicStep/6)%8,pass=Math.floor(musicStep/48)%2,n=MOON[bar][st];musicStep++;
- if(n!=="."){const f=pf(n);tone(f,.55,"triangle",.012);tone(f*4,.14,"sine",.0035);if(pass)tone(f*2,.3,"sine",.0035,.52)}
+ if(n!=="."){const f=pf(n);tone(f,.55,"triangle",.012);tone(f*4,.14,"sine",.0035)}
  if(st===0)tone(pf(MOON_ROOT[bar]),1.9,"triangle",.012);
- if(st===3&&bar%2===0)tone(pf("B2"),1.2,"sine",.008);
  if(st===0&&bar%4===3)sweep(1900,650,1.1,"sine",.006)}
 // Chapter 3, Comet Garden: a bouncing D Lydian tune of plucked notes, an oom-pah bass and a shooting star falling after the peak of every phrase.
 const COMET=bars(["D5 . F#5 D5 . A5 . F#5","G#5 . F#5 E5 . D5 . .","A5 . G#5 F#5 . E5 F#5 G#5","A5 . . . D6 . . .","B4 D5 F#5 . B5 . A5 F#5","G#5 . E5 . C#5 . E5 .","F#5 G#5 A5 B5 C#6 B5 A5 G#5","F#5 . D5 . . . . ."]),COMET_ROOT=["D3","D3","E3","D3","B2","B2","E3","A2"];
@@ -465,6 +464,12 @@ const FROST=bars(["D5 . . . A5 . . .","G5 . F5 . E5 . D5 .","D5 . . . A5 . C6 ."
 function frostScore(now){musicDue=now+235;const st=musicStep%8,bar=Math.floor(musicStep/8)%8,pass=Math.floor(musicStep/64)%2,n=FROST[bar][st];musicStep++;
  if(n!=="."){const f=pf(n);tone(f,1.1,"sine",.011);tone(f*3,.3,"sine",.0035);tone(f,.7,"sine",.004,.705)}
  if(st===0){if(bar%2===0){tone(pf("D2"),3,"sine",.011);sweep(80,34,.9,"sine",.04)}noise(.8,10000,.004)}
+ if(st%2===0){const d=bar%4===3&&st>=4?"Eb2":"D2";tone(pf(d),.22,"sine",st===0?.02:.012)}
+ if(st===4&&bar%2===1)tone(pf(bar%4===3?"Ab3":"Ab2"),.9,"triangle",.0045);
+ if(bar===3&&st>=0)sweep(300+st*140,520+st*260,.24,"sine",.0045);
+ if(bar===7)sweep(180+st*190,320+st*380,.24,"sawtooth",.0028);
+ if(bar===7&&st===7)noise(.7,3500,.012);
+ if(st===6&&(bar%3===1))tone(pf(pass?"Eb6":"Ab5"),.6,"sine",.0035);
  if(st===0&&(bar===2||bar===6||pass&&bar%2===1))["D6","F6","A6","C7"].forEach((c,k)=>tone(pf(c),.14,"sine",.005,k*.07))}
 const SCORES={1:moonScore,2:cometScore,3:emberScore,4:frostScore};
 let musicStep=0,musicDue=0;
