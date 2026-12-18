@@ -275,32 +275,29 @@ function placeShards(r){const t=SHARD_TABLE[level]||[];gems=[];for(let i=0;i<t.l
 function topNear(x,reach=430){return Math.min(...platforms.filter(f=>f.x<x+reach&&f.x+f.w>x-reach).map(f=>f.y))}
 // How demanding the approach to platform i is: wide gap for this gear, glide gap, climb, narrow landing and monsters on the way.
 function hardness(i){const f=platforms[i],q=platforms[i-1],reach=jumpReach(gearFor(level).jumps,q.y-f.y,false);let h=(f.x-(q.x+q.w))/reach*4+(f.glide?2:0)+Math.max(0,q.y-f.y)/60+(f.w<190?1:0);
- enemies.forEach(e=>{if(!e.dead&&!e.guard&&e.baseX>q.x-60&&e.baseX<f.x+f.w)h+=e.type===5?2.5:e.armored?2.2:e.flying?1.2:1});return h}
+ enemies.forEach(e=>{if(!e.dead&&e.baseX>q.x-60&&e.baseX<f.x+f.w)h+=e.type===5?2.5:e.armored?2.2:e.flying?1.2:1});return h}
 function spotAbove(part,rise,ok,span=.2,local=false,hard=false){const L=levels[level];let best=null;platforms.forEach((f,i)=>{const cx=f.x+f.w/2;if(i<2||i>platforms.length-3||Math.abs(cx/L.length-part)>span)return;
  // Slide along the platform to dodge shards and other extras.
  let spot=null;for(let d=0;d<=f.w/2-30&&!spot;d+=40)for(const sx of d?[d,-d]:[0]){const x=cx+sx,y=(local?f.y:topNear(x))-18-rise;if(y>=-118&&(!ok||ok(x,y))){spot={x,y};break}}
  if(!spot)return;const off=Math.abs(cx/L.length-part),sc=hard?hardness(i):0;if(!best||(hard?sc>best.sc||sc===best.sc&&off<best.off:off<best.off))best={x:spot.x,y:spot.y,off,sc,base:f}});return best}
 const nearStomp=(x,e)=>e.canStomp&&Math.abs(e.baseX-x)<e.range+300,stompFree=x=>!enemies.some(e=>nearStomp(x,e)),clearStompers=x=>{enemies=enemies.filter(e=>!nearStomp(x,e))};
 const EGG_LEVELS=10,JUMP_TOP=[0,140,267,394];
-// Checkpoint plan per level (x position as a share of the level, height as a share of the jump height): from the ground up to a high perch.
-const FLAG_PLAN=[[.78,0],[.55,.5],[.7,1],[.45,.25],[.85,.75],[.62,0]];
+// Checkpoint plan per level (x position as a share of the level, height as a share of the jump height): always low, on the platform or just above it, always on a hard spot.
+const FLAG_PLAN=[[.78,0],[.55,.2],[.7,0],[.45,.25],[.85,.1],[.62,0]];
 // Nothing on a level may overlap anything else: shards, hearts, eggs, checkpoints and monsters keep their distance.
 const clearNear=x=>{enemies=enemies.filter(e=>Math.abs(e.baseX-x)>=(e.range||0)+160)};
 function placeExtras(){egg=null;flag=null;const jumps=gearFor(level).jumps,used=[],free=(x,y)=>!gems.some(g=>Math.hypot(g.x-x,g.y-y)<90),apart=(x,y)=>used.every(u=>Math.abs(u-x)>420)&&free(x,y);
  if(level>=2){const [part,frac]=FLAG_PLAN[level%6];let s=null;
-  if(frac>=1){for(let r=JUMP_TOP[jumps]+68;r>=JUMP_TOP[jumps]-60&&!s;r-=12)s=spotAbove(part,r,apart,.4,false,true)||spotAbove(part,r,apart,.5)||spotAbove(part,r,apart,1)}
-  else{const r=Math.round(JUMP_TOP[jumps]*frac);s=spotAbove(part,r,apart,.4,true,true)||spotAbove(part,r,apart,.5,true)||spotAbove(part,r,apart,1,true)}
-  s=s||spotAbove(part,JUMP_TOP[jumps]-60,apart,1);
-  if(frac>=1&&(!s||s.sc<.85*Math.max(...platforms.map((f,i)=>i<2||i>platforms.length-3?0:hardness(i))))){const t=spotAbove(part,Math.round(JUMP_TOP[jumps]*.75),apart,.5,true,true);if(t&&(!s||t.sc>s.sc))s=t}
-  if(s){enemies=enemies.filter(e=>e.baseX<s.base.x-40||e.baseX>s.base.x+s.base.w+40);used.push(s.x);flag={x:s.x,y:s.y,spawn:{x:s.base.x+s.base.w/2,y:s.base.y-34},got:!!checkpoint&&checkpoint.level===level};
-   const fy=topNear(s.x)-18-Math.round(JUMP_TOP[jumps]*.55);if(level<20&&frac>=.5&&Math.abs(fy-s.y)>=80)enemies.push({x:s.x,y:fy,baseX:s.x,baseY:fy,range:26,phase:0,hp:1,armored:false,canStomp:true,speed:.0016,dead:false,type:0,flying:true,guard:true})}}
+  {const r=Math.round(JUMP_TOP[jumps]*frac);s=spotAbove(part,r,apart,.4,true,true)||spotAbove(part,r,apart,.5,true)||spotAbove(part,r,apart,1,true)}
+  s=s||spotAbove(part,0,apart,1);
+  if(s){enemies=enemies.filter(e=>e.baseX<s.base.x-40||e.baseX>s.base.x+s.base.w+40);used.push(s.x);flag={x:s.x,y:s.y,spawn:{x:s.base.x+s.base.w/2,y:s.base.y-34},got:!!checkpoint&&checkpoint.level===level};}}
  if(level<EGG_LEVELS&&!eggs.has(level)){if(level<7){const need=jumps+1,rise=(JUMP_TOP[jumps]+JUMP_TOP[need])/2+34,s=spotAbove(.34,rise,apart)||spotAbove(.34,rise,apart,.45)||spotAbove(.34,rise,apart,1)||spotAbove(.34,rise,free,1);if(s){egg={x:s.x,y:s.y,need};clearNear(s.x);used.push(s.x)}}
   if(!egg){for(let i=Math.max(2,Math.floor(platforms.length*.34));i<platforms.length-2&&!egg;i++){const f=platforms[i],x=f.x+f.w/2,y=f.y-72;if(apart(x,y))egg={x,y,shell:true}}}
   if(!egg){const f=platforms[Math.max(2,Math.floor(platforms.length*.34))];egg={x:f.x+f.w/2,y:f.y-72,shell:true}}}
  if(HEART_LEVELS.includes(level)&&!hearts.has(level)){const L=levels[level];let best=null;for(let i=2;i<platforms.length-3;i++){const a=platforms[i],b=platforms[i+1],gap=b.x-(a.x+a.w);if(gap<105)continue;const x=a.x+a.w+gap/2,sc=Math.abs(x/L.length-.55)+(apart(x)?0:1);if(!best||sc<best.sc)best={a,b,x,sc}}
   if(best){const top=Math.max(best.a.y,best.b.y);heart={x:best.x,y:Math.min(top+JUMP_TOP[jumps]-60,H-25),got:false}}}
  if(heart){const clash=()=>!free(heart.x,heart.y)||[flag,egg].some(o=>o&&Math.hypot(o.x-heart.x,o.y-heart.y)<120)||enemies.some(e=>!e.dead&&Math.abs(e.baseX-heart.x)<(e.range||0)+90&&Math.abs((e.baseY??e.y)-heart.y)<110);const from=heart.x;for(let d=40;clash()&&d<=600;d+=40){heart.x=from+d;if(clash())heart.x=from-d}}
- enemies=enemies.filter(e=>![...gems,heart,egg,flag].some(o=>o&&Math.abs(e.baseX-o.x)<(e.range||0)+40&&Math.abs((e.baseY??e.y)-o.y)<80&&!(e.guard&&o===flag)));
+ enemies=enemies.filter(e=>![...gems,heart,egg,flag].some(o=>o&&Math.abs(e.baseX-o.x)<(e.range||0)+40&&Math.abs((e.baseY??e.y)-o.y)<80));
  if(homeLevel>=0){gems.forEach(g=>g.got=true);shards=SHARDS_NEEDED}}
 function updateExtras(){const near=(o,r)=>o&&Math.hypot(player.x-o.x,player.y-o.y)<r;
  if(egg&&near(egg,egg.shell?44:34)&&(egg.shell?player.dash>0:upgrades.jumps>=egg.need)){eggs.add(level);lives=Math.min(MAX_LIVES,lives+1);addBurst(egg.x,egg.y,"#ffe27a",44);stars(egg.x,egg.y,"#fff6b0",14);ring(egg.x,egg.y,"#ffe27a",110,6);sfx("upgrade");egg=null;updateHud();if(eggs.size===EGG_LEVELS)eggFinale()}
