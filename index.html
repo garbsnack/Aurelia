@@ -225,6 +225,7 @@ body:has(#overlay:not(.hidden)) #touch{visibility:hidden}
 @keyframes finO{to{transform:rotate(360deg)}}
 @keyframes finF{0%{opacity:0;transform:scale(.4)}25%{opacity:.8}100%{opacity:0;transform:scale(3.2)}}
 @media (prefers-reduced-motion:reduce){#finale *{animation-duration:.01s!important;animation-delay:0s!important}}
+.touch:not(.kbd) .button-key,.touch:not(.kbd) .icon-key,.touch:not(.kbd) #keyguide{display:none!important}
 </style></head><body>
 <div id="rotateNotice" role="status"><div class="rotate-card"><span class="rotate-icon">↻</span><strong>TURN YOUR DEVICE</strong><p>AMELYNE is played in landscape.<br>Rotate your phone to continue.</p></div></div>
 <main id="root">
@@ -298,7 +299,7 @@ let player, platforms, gems, enemies, portal, upgrades={jumps:1,spell:0,dash:0,w
 let glideHeld=false,dashReady=true;
 const CHAIN_SPEED=[1,1.18,1.28,1.38],CHAIN_MS=2400,DASH_MS=220,DASH_CD=1000,DASH_V=.95;
 const WORLD_H=540,STEP=1000/120,VIEW_TOP=140,VIEW_H=750;
-const TOUCH=matchMedia("(pointer:coarse)").matches,GLOW=TOUCH?0:1,FX=TOUCH?.55:1;
+const TOUCH=matchMedia("(pointer:coarse)").matches,GLOW=TOUCH?0:1,FX=TOUCH?.55:1;if(TOUCH)document.documentElement.classList.add("touch");addEventListener("keydown",e=>{if(e.key&&e.key.length<=6&&!e.isTrusted===false)document.documentElement.classList.add("kbd")},{once:true});
 let maxD=2,slow=0,frames=0;
 function tune(ft){if(ft>=100||D<=1)return;frames++;if(ft>21)slow++;if(frames<120)return;if(slow>72){maxD=Math.max(1,D-.25);resize()}frames=slow=0}
 function resize(){D=Math.min(devicePixelRatio||1,TOUCH?1.5:2,maxD);const cw=root.clientWidth||960,ch=root.clientHeight||WORLD_H;H=WORLD_H;W=cw*VIEW_H/ch;canvas.style.height=ch+"px";canvas.width=Math.floor(cw*D);canvas.height=Math.floor(ch*D);const k=canvas.height/VIEW_H;ctx.setTransform(k,0,0,k,0,VIEW_TOP*k)}
