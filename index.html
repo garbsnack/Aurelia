@@ -37,7 +37,7 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 #rightActions #spell{position:relative;left:auto;bottom:auto;transform:none;width:68px;height:68px;flex:none}
 #touch button{opacity:1!important;filter:none;backdrop-filter:none;transition:transform .1s}
 .control{width:56px;height:56px;border-radius:50%;border:1.5px solid #ffffffed;background:#ffffff14;color:#fff;font-size:22px;font-weight:1000;touch-action:none}
-.control small,#spell small{display:block;font-size:8px;line-height:1;font-weight:1000;margin-top:-1px;letter-spacing:.2px}
+.control small,#spell small{display:block;font-family:"Julius Sans One","Exo 2",sans-serif;font-size:9px;line-height:1;font-weight:400;margin-top:1px;letter-spacing:1.5px}
 .control.action{width:88px;height:76px;border-radius:50%;background:#ffffff14;color:#fff;font-size:22px;box-shadow:none}
 @media(max-width:699px){#touch{height:104px;padding-left:3px;padding-right:3px}#directionPad{width:190px;height:68px;transform:none}}
 
@@ -48,15 +48,14 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 .kicker{font-family:"Julius Sans One","Exo 2",sans-serif;font-size:10px;letter-spacing:4px;font-weight:400;color:#d9caff;margin:8px 0 16px}
 .panel p .rt{display:block;margin-top:6px;font-size:11px;font-weight:600;letter-spacing:.5px;opacity:.55}
 .panel p{font-size:14px;line-height:1.48;color:#f5edff;font-weight:650;margin:10px 0 18px}
-.primary{display:inline-flex;flex-direction:column;align-items:center;gap:4px;border:1px solid #f3ecff;border-radius:17px;padding:13px 23px;background:linear-gradient(#ffffff,#d9ccff 58%,#a98bff);color:#2a1670;font-size:15px;font-weight:1000;box-shadow:0 0 18px #c8b6ff88}
-.secondary{display:flex;flex-direction:column;align-items:center;gap:3px;margin:10px auto 0;border:0;background:transparent;color:#e5d8ff;font-weight:800;padding:8px}
-.icon-key{display:block;font-size:8px;line-height:1;font-weight:1000;letter-spacing:.3px;color:#fff0a0}.button-key{display:block;font-size:10px;line-height:1.2;font-weight:1000;letter-spacing:1px;color:#2a1670;background:#efe8ff;border:1px solid #fff8;border-radius:6px;padding:3px 7px}.secondary .button-key{color:#e6deff;background:#ffffff18;border-color:#ffffff55}
+.primary{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;font-family:"Julius Sans One","Exo 2",sans-serif;letter-spacing:2px;border:1px solid #f3ecff;border-radius:17px;padding:13px 23px;background:linear-gradient(#ffffff,#d9ccff 58%,#a98bff);color:#2a1670;font-size:14px;font-weight:400;-webkit-text-stroke:.5px currentColor;box-shadow:0 0 18px #c8b6ff88}
+.secondary{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;margin:10px auto 0;border:0;background:transparent;color:#e5d8ff;font-family:"Julius Sans One","Exo 2",sans-serif;font-size:13px;letter-spacing:2px;font-weight:400;padding:8px}
+.icon-key{display:block;font-size:8px;line-height:1;font-weight:1000;letter-spacing:.3px;color:#fff0a0}.button-key{display:block;font-family:"Julius Sans One","Exo 2",sans-serif;font-size:9px;line-height:1.2;font-weight:400;letter-spacing:1.5px;color:#2a1670;background:#efe8ff;border:1px solid #fff8;border-radius:6px;padding:3px 7px}.secondary .button-key{color:#e6deff;background:#ffffff18;border-color:#ffffff55}
 #toast{position:absolute;z-index:8;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:11px 18px;border:1px solid #fff;border-radius:16px;background:#21144de8;box-shadow:0 0 22px #9f8bff88;font-weight:1000;font-size:20px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
 #keyguide{position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 24px);display:flex;gap:9px;flex-wrap:wrap;justify-content:center;align-items:center;width:min(98%,1050px);padding:12px 14px;border:1px solid #ffffff9c;border-radius:15px;background:linear-gradient(110deg,#160d42eF,#35216deF);box-shadow:0 4px 18px #09051c99,inset 0 1px 5px #fff3;pointer-events:none}
-.guide-title{width:100%;text-align:center;color:#fff0a0;font-size:13px;font-weight:1000;letter-spacing:1.2px;margin-bottom:2px}.keyhint{appearance:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:105px;padding:8px 12px;border:1px solid #ffffff70;border-radius:9px;background:linear-gradient(180deg,#654ca8,#302064);color:#fff;font-size:12px;box-shadow:0 0 12px #a88aff44,inset 0 1px 5px #fff3;font-weight:1000;white-space:nowrap;text-shadow:0 1px 3px #10072b}
-.keyhint b{color:#fff0a0;font-size:17px;letter-spacing:.5px}
+.guide-title{width:100%;text-align:center;color:#fff0a0;font-size:13px;font-weight:1000;letter-spacing:1.2px;margin-bottom:2px}.keyhint{font-family:"Julius Sans One","Exo 2",sans-serif;appearance:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:105px;padding:8px 12px;border:1px solid #ffffff70;border-radius:9px;background:linear-gradient(180deg,#654ca8,#302064);color:#fff;font-size:12px;box-shadow:0 0 12px #a88aff44,inset 0 1px 5px #fff3;font-weight:1000;white-space:nowrap;text-shadow:0 1px 3px #10072b}
+.keyhint b{color:#fff;font-weight:400;font-size:17px;letter-spacing:1px}
 .keyhint em{font-size:10px;font-style:normal;letter-spacing:.45px;color:#ffffff}
-.keyhint b{color:#fff0a0}
 #leveltag{position:absolute;z-index:4;top:max(13px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:14px;letter-spacing:1px;font-weight:1000;color:#fff0c8;text-shadow:0 0 3px #0a0630,0 0 3px #0a0630,0 2px 4px #0a0630;white-space:nowrap;pointer-events:none}
 .hidden{display:none!important}
 #bossbar{position:absolute;z-index:4;top:calc(max(10px,env(safe-area-inset-top)) + 4px);left:50%;transform:translateX(-50%);width:min(440px,34vw);text-align:center;pointer-events:none}
@@ -1056,7 +1055,7 @@ function adBreakAt(name,done,gap=90000){if(performance.now()-lastBreak<gap){done
 function offerReward(id,label,ok0,name){let t0=performance.now();
  // A rewarded ad always keeps the screen for at least 5 seconds before the reward lands.
  const ok=()=>{const rest=Math.ceil((5000-(performance.now()-t0))/1000);if(rest>0)testAd("Almost there",rest,ok0);else ok0()};
- const add=show=>{const again=$("#again")||$("#restartRun");if(!again||$("#"+id))return;const b=document.createElement("button");b.id=id;b.className="primary";b.innerHTML="<span>"+label+"</span>";b.onclick=show;again.before(b)};
+ const add=show=>{const again=$("#again")||$("#restartRun");if(!again||$("#"+id))return;const b=document.createElement("button");b.id=id;b.className="primary";b.innerHTML="<span>"+label.replace(" · ","<br>")+"</span>";b.onclick=show;again.before(b)};
  if(window.__plat){if(window.__plat.rewardedReady())add(()=>{$("#"+id).remove();t0=performance.now();window.__plat.rewarded(ok,()=>{})});return}
  if(AD_CLIENT&&window.adBreak){window.adBreak({type:"reward",name,beforeAd:()=>{adOpen=true;t0=performance.now()},afterAd:()=>{adOpen=false},beforeReward:add,adViewed:ok,adDismissed:()=>{$("#"+id)?.remove()}});return}
  if(AD_TEST)add(()=>{$("#"+id).remove();t0=performance.now();testAd(label.replace("▶ ",""),5,ok0)})}
