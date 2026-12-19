@@ -977,10 +977,13 @@ function adBreakAt(name,done,gap=90000){if(performance.now()-lastBreak<gap){done
  if(AD_CLIENT&&window.adBreak){window.adBreak({type:"next",name,beforeAd:()=>{adOpen=true;stopMusic()},afterAd:()=>{adOpen=false;lastBreak=performance.now()},adBreakDone:()=>{adOpen=false;done()}});return}
  if(!AD_TEST){done();return}lastBreak=performance.now();testAd("A short break",3,done)}
 // Rewarded ad: the player chooses to watch it and carries on from where they fell.
-function offerReward(id,label,ok,name){const add=show=>{const again=$("#again")||$("#restartRun");if(!again||$("#"+id))return;const b=document.createElement("button");b.id=id;b.className="primary";b.innerHTML="<span>"+label+"</span>";b.onclick=show;again.before(b)};
- if(window.__plat){if(window.__plat.rewardedReady())add(()=>{$("#"+id).remove();window.__plat.rewarded(ok,()=>{})});return}
- if(AD_CLIENT&&window.adBreak){window.adBreak({type:"reward",name,beforeAd:()=>{adOpen=true},afterAd:()=>{adOpen=false},beforeReward:add,adViewed:ok,adDismissed:()=>{$("#"+id)?.remove()}});return}
- if(AD_TEST)add(()=>{$("#"+id).remove();testAd(label.replace("▶ ",""),5,ok)})}
+function offerReward(id,label,ok0,name){let t0=performance.now();
+ // A rewarded ad always keeps the screen for at least 5 seconds before the reward lands.
+ const ok=()=>{const rest=Math.ceil((5000-(performance.now()-t0))/1000);if(rest>0)testAd("Almost there",rest,ok0);else ok0()};
+ const add=show=>{const again=$("#again")||$("#restartRun");if(!again||$("#"+id))return;const b=document.createElement("button");b.id=id;b.className="primary";b.innerHTML="<span>"+label+"</span>";b.onclick=show;again.before(b)};
+ if(window.__plat){if(window.__plat.rewardedReady())add(()=>{$("#"+id).remove();t0=performance.now();window.__plat.rewarded(ok,()=>{})});return}
+ if(AD_CLIENT&&window.adBreak){window.adBreak({type:"reward",name,beforeAd:()=>{adOpen=true;t0=performance.now()},afterAd:()=>{adOpen=false},beforeReward:add,adViewed:ok,adDismissed:()=>{$("#"+id)?.remove()}});return}
+ if(AD_TEST)add(()=>{$("#"+id).remove();t0=performance.now();testAd(label.replace("▶ ",""),5,ok0)})}
 function offerRevive(){offerReward("revive","▶ WATCH AD · CONTINUE HERE",revive,"continue-here")}
 window.__amState=()=>active&&!paused&&!adOpen;
 function revive(){bossBar();const spot=player.safe||{x:100,y:H*.71-34};revivedLevel=level;assisted=true;lives=1;Object.assign(player,{x:spot.x,y:spot.y,vx:0,vy:0,jumps:0,air:0,dying:0,inv:2500,hurt:1500,chain:0,stomped:false,boost:0,dash:0,trail:[]});enemies.forEach(e=>{if(Math.abs(e.x-spot.x)<230)e.dead=true});bolts=[];eshots=[];dashReady=true;keys.l=keys.r=false;camera=Math.max(0,Math.min(levels[level].length-W,spot.x-W*.38));acc=0;updateHud();showRecords();$("#overlay").classList.add("hidden");active=true;paused=false;last=performance.now();startMusic();ring(player.x,player.y,"#a4faff",90,5);sfx("respawn");scheduleLoop()}
