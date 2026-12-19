@@ -576,19 +576,16 @@ function emberScore(now){musicDue=now+190;const st=musicStep%8,bar=Math.floor(mu
  if(st===4)noise(.09,2600,.028);
  if((st*5+bar*3)%7===0)noise(.025,7600,.006);
  if(st===0)tone(82.41,.7,"sawtooth",.007)}
-// Chapter 5, Frostcrown Realm: slow glass bells in D minor with ice echoes three steps behind, crystal cascades, a shimmer and a glacier groan beneath.
-const FROST=bars(["D5 . . . A5 . . .","G5 . F5 . E5 . D5 .","D5 . . . A5 . C6 .","D6 . . . A5 . . .","F5 . . G5 A5 . . C6","Bb5 . A5 . G5 . F5 .","E5 . F5 . G5 . A5 .","D6 . . . . . . ."]);
-function frostScore(now){musicDue=now+235;const st=musicStep%8,bar=Math.floor(musicStep/8)%8,pass=Math.floor(musicStep/64)%2,n=FROST[bar][st];musicStep++;
- if(n!=="."){const f=pf(n);tone(f,1.1,"sine",.011);tone(f*3,.3,"sine",.0035);tone(f,.7,"sine",.004,.705)}
- if(st===0){if(bar%2===0){tone(pf("D2"),3,"sine",.011);sweep(80,34,.9,"sine",.04)}noise(.8,10000,.004)}
- if(st%2===0){const d=bar%4===3&&st>=4?"Eb2":"D2";tone(pf(d),.22,"sine",st===0?.02:.012)}
- if(st===4&&bar%2===1)tone(pf(bar%4===3?"Ab3":"Ab2"),.9,"triangle",.0045);
- if(bar===3&&st>=0)sweep(300+st*140,520+st*260,.24,"sine",.0045);
- if(bar===7)sweep(180+st*190,320+st*380,.24,"sawtooth",.0028);
- if(bar===7&&st===7)noise(.7,3500,.012);
- if(st===6&&(bar%3===1))tone(pf(pass?"Eb6":"Ab5"),.6,"sine",.0035);
- if(st===0&&(bar===2||bar===6||pass&&bar%2===1))["D6","F6","A6","C7"].forEach((c,k)=>tone(pf(c),.14,"sine",.005,k*.07))}
-const SCORES={1:moonScore,2:cometScore,3:emberScore,4:frostScore};
+// Chapter 5, Dreamdrift Realm: a bouncy music-box hook in F lydian over a 3-3-2 pluck bass and tiny drums. Every note is short and clear, so nothing rings into the next one.
+const DREAM=bars(["A5 . C6 . D6 . C6 .","A5 . F5 . G5 . . .","A5 . C6 . D6 . E6 .","F6 . E6 . C6 . . .","D6 . C6 . A5 . C6 .","D6 . E6 . F6 . . .","E6 . D6 . C6 . A5 .","G5 . A5 . B5 . C6 ."]),DREAM_ROOT=["F2","F2","G2","G2","D2","D2","C2","C2"];
+function dreamScore(now){musicDue=now+210;const st=musicStep%8,bar=Math.floor(musicStep/8)%8,pass=Math.floor(musicStep/64)%2,n=DREAM[bar][st];musicStep++;
+ if(n!=="."){const f=pf(n);tone(f,.2,"sine",.012);tone(f*2,.1,"sine",.0035);if(pass)tone(f*2,.16,"triangle",.004)}
+ if(st===0||st===3||st===6)tone(pf(DREAM_ROOT[bar]),.2,"triangle",.016);
+ if(st===0||st===4)sweep(110,45,.14,"sine",.045);
+ if(st===4)noise(.07,3200,.01);
+ if(st%2===1)noise(.03,8000,.005);
+ if(st===6&&bar%2===1)["A6","C7","E7"].forEach((c,k)=>tone(pf(c),.1,"sine",.004,k*.06))}
+const SCORES={1:moonScore,2:cometScore,3:emberScore,4:dreamScore};
 let musicStep=0,musicDue=0;
 // Boss music: a driving 16-step groove (kick, snare, hats, bass, arpeggio) that gains layers each phase.
 let bstep=0;const BROOT=[73.42,58.27,49,55],BARP=[[587.3,698.5,880,1174.7],[466.2,587.3,698.5,932.3],[392,466.2,587.3,784],[440,554.4,659.3,880]];
@@ -707,8 +704,6 @@ function paintSlab(ci,w){const k=canvas.height/VIEW_H,cv=document.createElement(
 function warmSlabs(){const ci=levels[level].chapterIndex;platforms.forEach(p=>{const key=ci+":"+p.w;if(!slabs.has(key))slabs.set(key,paintSlab(ci,p.w))})}
 function drawPlatform(p){const x=p.x-camera;if(x+p.w< -20||x>W+20)return;const ci=levels[level].chapterIndex,key=ci+":"+p.w;let cv=slabs.get(key);if(!cv){cv=paintSlab(ci,p.w);slabs.set(key,cv)}const k=canvas.height/VIEW_H;ctx.drawImage(cv,x-SLAB_PAD,p.y-SLAB_TOP,cv.width/k,cv.height/k)}
 function drawGem(gm){if(gm.got)return;let x=gm.x-camera,y=gm.y+Math.sin(worldTime*.004+gm.phase)*6;if(x< -30||x>W+30)return;ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(worldTime*.002+gm.phase)*.15);ctx.scale(1.25,1.25);ctx.shadowColor="#fff0a5";ctx.shadowBlur=GLOW*(20);
- // a dim disc and a bright ring behind each shard keep it readable on light and dark backgrounds alike
- ctx.fillStyle="#1a105055";ctx.beginPath();ctx.arc(0,0,24,0,7);ctx.fill();ctx.strokeStyle="#ffffffcc";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,24,0,7);ctx.stroke();
  let gr=ctx.createLinearGradient(-14,-18,14,18);gr.addColorStop(0,"#fff");gr.addColorStop(.3,"#59deff");gr.addColorStop(.7,"#3d5bff");gr.addColorStop(1,"#c04bff");
  ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(15,-7);ctx.lineTo(11,12);ctx.lineTo(0,19);ctx.lineTo(-11,12);ctx.lineTo(-15,-7);ctx.closePath();
  ctx.lineJoin="round";ctx.strokeStyle="#1a1050";ctx.lineWidth=5;ctx.stroke();ctx.fillStyle=gr;ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();ctx.shadowBlur=0;
