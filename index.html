@@ -900,15 +900,15 @@ function bossVolley(){const b=boss;b.vol++;bsfx("orb");
  else{const a0=Math.atan2(player.y-b.y,player.x-b.x);for(let k=-2;k<=2;k++)bossOrb(b.x,b.y,a0+k*.21,.3)}}
 function bossBeams(xs,tele=900){for(const x of xs)boss.beams.push({x:Math.max(40,Math.min(boss.wd-40,x)),tele,act:380});bsfx("beam")}
 function updateBoss(dt){const b=boss,Wd=b.wd,fy=H*.71,fl=fy-12;b.t+=dt;if(b.hurt>0)b.hurt-=dt;if(b.sf>0)b.sf-=dt;
- const ease=(k,v,r)=>k+(v-k)*Math.min(1,dt*r);
+ const ease=(k,v,r)=>k+(v-k)*Math.min(1,dt*r),bob=(c,a,sp)=>c+Math.sin(b.t*.0009*sp)*a*.62+Math.sin(b.t*.0023*sp+1.7)*a*.38;
  if(b.s==="intro"){b.st+=dt;b.y=-150+(H*.40+150)*(1-Math.pow(1-Math.min(1,b.st/2200),3));if(b.st>=2200){b.ph=1;b.s="p1";b.shield=false;b.st=0;ring(b.x,b.y,"#ffffff",b.r*2.4,6)}}
  else if(b.s==="shift"){b.st+=dt;b.x=ease(b.x,Wd/2,.006);b.y=ease(b.y,H*.30,.006);if(b.st>=1700){b.st=0;b.fire=1200;b.nova=3200;b.slams=0;if(b.ph===2){b.s="track";b.shield=true}else{b.s="p3";b.shield=false}}}
- else if(b.s==="p1"){b.x=Wd/2+Math.sin(b.t*.0006)*Wd*.22;b.y=H*.40+Math.sin(b.t*.0021)*16;b.fire-=dt;if(b.fire<=0){b.cast=420;b.fire=b.hits<=6?1350:1750}if(b.cast>0){b.cast-=dt;if(b.cast<=0)bossVolley()}}
+ else if(b.s==="p1"){b.x=Wd/2+Math.sin(b.t*.0006)*Wd*.22;b.y=ease(b.y,bob(H*.34,H*.12,1),.02);b.fire-=dt;if(b.fire<=0){b.cast=420;b.fire=b.hits<=6?1350:1750}if(b.cast>0){b.cast-=dt;if(b.cast<=0)bossVolley()}}
  else if(b.s==="track"){b.st+=dt;if(b.st<600)b.x=ease(b.x,player.x,.005);b.y=ease(b.y,H*.26,.006);if(b.st>=1400){b.s="slam";b.st=0;bsfx("beam")}}
  else if(b.s==="slam"){b.st+=dt;b.y+=dt*1.25;const ty=fy-b.r+6;if(b.y>=ty){b.y=ty;b.s="stun";b.st=0;b.shield=false;b.slams++;bsfx("slam");ring(b.x,fl,"#ffffff",150,8);ring(b.x,fl,"#b66bff",230,6);addBurst(b.x,fl,"#e9c8ff",36);b.waves.push({x:b.x,dir:1,v:.36},{x:b.x,dir:-1,v:.36});bossBeams(b.slams%2?[Wd*.25,Wd*.75]:[Wd*.14,Wd*.5,Wd*.86])}}
  else if(b.s==="stun"){b.st+=dt;if(b.st>=2300){b.s="rise";b.st=0;b.shield=true}}
  else if(b.s==="rise"){b.st+=dt;b.y=ease(b.y,H*.30,.008);if(b.st>=800){b.s="track";b.st=0}}
- else if(b.s==="p3"){const rage=b.hits<=7;b.x=Wd/2+Math.sin(b.t*(rage?.0008:.0005))*Wd*.3;b.y=H*.38+Math.sin(b.t*.0018)*18;
+ else if(b.s==="p3"){const rage=b.hits<=7;b.x=Wd/2+Math.sin(b.t*(rage?.0008:.0005))*Wd*.3;b.y=ease(b.y,bob(H*.34,H*.12,rage?1.5:1.15),.02);
   b.fire-=dt;if(b.fire<=0){b.fire=rage?105:135;b.a+=rage?.27:.22;const arms=rage?3:2;for(let i=0;i<arms;i++)bossOrb(b.x,b.y,b.a+i*6.2832/arms,.23,4200)}
   b.nova-=dt;if(b.nova<=0){b.nova=rage?3200:4300;bsfx("beam");bossBeams([player.x,Wd-player.x,rage?Wd/2:player.x+(player.x<Wd/2?220:-220)],800)}}
  else if(b.s==="die"){b.st+=dt;player.inv=9999;b.y=ease(b.y,H*.40,.004);b.x=ease(b.x,Wd/2,.004);
@@ -916,7 +916,7 @@ function updateBoss(dt){const b=boss,Wd=b.wd,fy=H*.71,fl=fy-12;b.t+=dt;if(b.hurt
   if(!b.climax&&b.st>2400){b.climax=1;bsfx("climax");ring(b.x,b.y,"#ffffff",460,9,70);ring(b.x,b.y,"#ffe27a",660,7,85);ring(b.x,b.y,"#ff9bf0",860,5,100);stars(b.x,b.y,"#ffe27a",28);stars(b.x,b.y,"#ffffff",18);addBurst(b.x,b.y,"#fff6c0",44)}
   if(b.st>=4400){active=false;split(levels.length);end(true);return}}
  if(b.s==="p3"&&((!b.rn&&b.hits<=14)||(b.rn===1&&b.hits<=6)))startRunes();
- else if(b.s==="rune"){b.st+=dt;b.x=Wd/2+Math.sin(b.t*.0005)*Wd*.28;b.y=H*.36+Math.sin(b.t*.0018)*14;
+ else if(b.s==="rune"){b.st+=dt;b.x=Wd/2+Math.sin(b.t*.0005)*Wd*.28;b.y=ease(b.y,bob(H*.34,H*.12,1.1),.02);
   b.fire-=dt;if(b.fire<=0){b.fire=300;b.a+=.31;bossOrb(b.x,b.y,b.a,.2,3600)}
   b.nova-=dt;if(b.nova<=0){b.nova=4600;bossBeams([player.x],900)}
   let lit=0;for(const r of b.runes){if(!r.on&&player.dash>0&&Math.hypot(player.x-r.x,player.y-r.y)<52){r.on=true;tone(523*Math.pow(1.26,b.runes.filter(q=>q.on).length-1),.5,"triangle",.05);ring(r.x,r.y,"#ffe27a",90,5);stars(r.x,r.y,"#ffe27a",8)}if(r.on)lit++}
