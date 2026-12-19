@@ -29,9 +29,14 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 @media(max-width:620px){#runTimer{font-size:14px;letter-spacing:.2px}}
 
 #touch{position:absolute;z-index:5;left:0;right:0;bottom:0;height:112px;padding:8px 4px max(8px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none;background:transparent}
-#directionPad{transform:none;display:flex;align-items:center;gap:0;width:210px;height:76px;border-radius:22px;overflow:hidden;pointer-events:auto;touch-action:none;border:2px solid #ffffffed;background:#ffffff14;box-shadow:none}
+#directionPad{transform:none;display:flex;align-items:center;gap:0;width:210px;height:76px;border-radius:22px;pointer-events:auto;touch-action:none;border:2px solid #ffffffed;background:#ffffff14;box-shadow:none}
 #directionPad button{width:50%;height:100%;border:0;border-radius:0;background:transparent;color:#fff;font-size:30px;font-weight:1000;touch-action:none;box-shadow:none}
 #directionPad button{display:flex!important;align-items:center;justify-content:center;padding:0!important}#directionPad button+button{border-left:1px solid #ffffff77}
+#directionPad #left{border-radius:20px 0 0 20px!important}#directionPad #right{border-radius:0 20px 20px 0!important}
+#left,#right,#spell,#jump,#dash{position:relative}
+#left::before,#right::before,#spell::before,#jump::before,#dash::before{content:"";position:absolute}
+#left::before{inset:-22px 0 -16px -24px}#right::before{inset:-22px -24px -16px 0}
+#spell::before,#dash::before{inset:-24px -3px -16px -3px}#jump::before{inset:-24px -22px -16px -3px}
 #directionPad button.active{background:linear-gradient(145deg,#c1a8ff88,#7654c288);box-shadow:inset 0 0 16px #fff5}
 #rightActions{transform:none;display:flex;align-items:flex-end;gap:9px;pointer-events:auto}
 #rightActions #spell{position:relative;left:auto;bottom:auto;transform:none;width:68px;height:68px;flex:none}
@@ -991,7 +996,7 @@ function drawVoidling(e){const x=e.x-camera,y=e.y+Math.sin(worldTime*.004+e.phas
  for(let i=0;i<3;i++){const aa=t*.9+i*2.1;disc(ctx,Math.cos(aa)*30,Math.sin(aa)*18-4,2.2,"#d9c4ff")}
  ctx.restore()}
 
-function update(dt){if(!dashReady&&(player.dashWait-=dt)<=0){dashReady=true;updateHud()}if(player.dying>0){player.dying-=dt;stepEffects(dt);if(player.dying<=0)respawn();return}if((player.queued||holding("spell"))&&player.spell<=0)cast();if(player.ground&&platforms.some(f=>player.x>f.x+30&&player.x<f.x+f.w-30))player.safe={x:player.x,y:player.y};let L=levels[level],prevPlayerY=player.y,dir=(keys.r?1:0)-(keys.l?1:0);player.vx+=(dir*.48-player.vx)*Math.min(1,dt*.012);if(dir)player.face=dir;player.x+=player.dash>0?player.face*DASH_V*dt:player.vx*dt*.55*CHAIN_SPEED[player.chain];if(player.boost>0){player.boost-=dt;if(player.boost<=0){player.chain=0;player.stomped=false}if(Math.random()<.25)particles.push({x:player.x-player.face*20,y:player.y+8,vx:-player.face*2,vy:0,life:22,color:"#8ff6ff",r:3})}player.x=Math.max(20,Math.min(L.length-20,player.x));if(upgrades.wings&&glideHeld&&!player.ground&&player.jumps>=upgrades.jumps&&player.vy>0)player.vy=Math.min(player.vy,.28);
+function update(dt){if(!dashReady&&(player.dashWait-=dt)<=0){dashReady=true;updateHud()}if(player.dying>0){player.dying-=dt;stepEffects(dt);if(player.dying<=0)respawn();return}if((player.queued||holding("spell"))&&player.spell<=0)cast();if(player.ground&&platforms.some(f=>player.x>f.x+30&&player.x<f.x+f.w-30))player.safe={x:player.x,y:player.y};let L=levels[level],prevPlayerY=player.y,dir=(keys.r?1:0)-(keys.l?1:0);player.vx+=(dir*.48-player.vx)*Math.min(1,dt*.012);if(dir)player.face=dir;player.x+=player.dash>0?player.face*DASH_V*dt:player.vx*dt*.55*CHAIN_SPEED[player.chain];if(player.boost>0){player.boost-=dt;if(player.boost<=0){player.chain--;if(player.chain>0)player.boost=CHAIN_MS;else player.stomped=false}if(Math.random()<.25)particles.push({x:player.x-player.face*20,y:player.y+8,vx:-player.face*2,vy:0,life:22,color:"#8ff6ff",r:3})}player.x=Math.max(20,Math.min(L.length-20,player.x));if(upgrades.wings&&glideHeld&&!player.ground&&player.jumps>=upgrades.jumps&&player.vy>0)player.vy=Math.min(player.vy,.28);
 player.vy+=(upgrades.wings&&glideHeld&&!player.ground&&player.jumps>=upgrades.jumps ? .00065 : .0024)*dt;
 if(player.dash>0){player.dash-=dt;player.vy=0}
 player.y+=player.vy*dt;
