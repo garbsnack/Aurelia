@@ -420,7 +420,7 @@ for(let i=1;i<platforms.length-1;i++){
  if(armoredAt.includes(i)){hardN++;const add=Math.max(0,230-p.w);p.w+=add;for(let j=i+1;j<platforms.length;j++)platforms[j].x+=add;addEnemy(p,.62,4,Math.min(34,p.w*.12));continue}
  if(intro!==undefined){if(intro===2||intro===5)softN++;else hardN++;addEnemy(p,.64,intro,Math.min(46,p.w*.18));intro=undefined;continue}
  const many=d>=.75?2:d>=.3?1+(i%2):1;
- const soft=pool.filter(t=>t===0||t===2||t===5),hard=pool.filter(t=>t===1||t===3),stompRow=!hard.length||softN<hardN*(level<4?2:1),kinds=stompRow?soft:hard;
+ const soft=pool.filter(t=>t===0||t===2||t===5),hard=pool.filter(t=>t===1||t===3),stompRow=!hard.length||(soft.length>0&&softN<hardN*(level<4?2:1)),kinds=stompRow?soft:hard;
  if(stompRow)softN+=many;else hardN+=many;
  for(let j=0;j<many;j++){
   const t=many===1?.64:(j===0?.46:.82); // the left edge stays clear as a landing spot
