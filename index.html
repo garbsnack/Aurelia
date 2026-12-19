@@ -332,8 +332,8 @@ const CHAIN_SPEED=[1,1.18,1.28,1.38],CHAIN_MS=2400,DASH_MS=220,DASH_CD=1000,DASH
 const WORLD_H=540,STEP=1000/120,VIEW_TOP=140,VIEW_H=750;
 const TOUCH=matchMedia("(pointer:coarse)").matches,GLOW=TOUCH?0:1,FX=TOUCH?.55:1;if(TOUCH)document.documentElement.classList.add("touch");addEventListener("keydown",e=>{if(e.key&&e.key.length<=6&&!e.isTrusted===false)document.documentElement.classList.add("kbd")},{once:true});
 let maxD=2,slow=0,frames=0;
-function tune(ft){if(ft>=100||D<=1)return;frames++;if(ft>21)slow++;if(frames<120)return;if(slow>72){maxD=Math.max(1,D-.25);resize()}frames=slow=0}
-function resize(){D=Math.min(devicePixelRatio||1,TOUCH?1.5:2,maxD);const cw=root.clientWidth||960,ch=root.clientHeight||WORLD_H;H=WORLD_H;W=cw*VIEW_H/ch;canvas.style.height=ch+"px";canvas.width=Math.floor(cw*D);canvas.height=Math.floor(ch*D);const k=canvas.height/VIEW_H;ctx.setTransform(k,0,0,k,0,VIEW_TOP*k)}
+function tune(ft){if(ft>=100||D<=1)return;frames++;if(ft>21)slow++;if(frames<120)return;if(slow>36){maxD=Math.max(1,D-.25);resize()}frames=slow=0}
+function resize(){D=Math.min(devicePixelRatio||1,TOUCH?1.25:2,maxD);const cw=root.clientWidth||960,ch=root.clientHeight||WORLD_H;H=WORLD_H;W=cw*VIEW_H/ch;canvas.style.height=ch+"px";canvas.width=Math.floor(cw*D);canvas.height=Math.floor(ch*D);const k=canvas.height/VIEW_H;ctx.setTransform(k,0,0,k,0,VIEW_TOP*k)}
 const MENU_WAKE=["pointerdown","touchend","click","keydown"];
 // Browsers only unlock sound from a real gesture (iOS: touchend or click), so the menu theme starts once the audio context is actually running.
 const menuWake=()=>{if(active||$("#overlay").classList.contains("hidden"))return;if(!audioInit()||!audio)return;const go=()=>{if(audio.state!=="running"||!sound||active)return;MENU_WAKE.forEach(t=>removeEventListener(t,menuWake,true));startMusic(true)};audio.resume().then(go,()=>{});go()};MENU_WAKE.forEach(t=>addEventListener(t,menuWake,true));
