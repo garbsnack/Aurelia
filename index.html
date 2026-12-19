@@ -284,6 +284,8 @@ const nearStomp=(x,e)=>e.canStomp&&Math.abs(e.baseX-x)<e.range+300,stompFree=x=>
 const EGG_LEVELS=10,JUMP_TOP=[0,140,267,394];
 // Checkpoint plan: x position as a share of the level. Odd levels put the flag in the sky at the top of the reach of that level's gear, even levels down in the abyss between two platforms.
 // Checkpoint kinds, one per level in turn: over a flying monster, deep in the abyss, among the chapter's dangerous monsters, or up in the sky at the top of the gear's reach.
+// Voidlings grow more dangerous through the last chapter: shorter hidden time, then shadow shots, then a three-shot fan. No randomness, so every run plays the same.
+const VOID_STAGE=[{vis:1500,hid:1000,nb:0},{vis:1300,hid:800,nb:1},{vis:1100,hid:650,nb:3}];
 const DEEP_K=.85,DEEP_CAP=25;
 const FLAG_KINDS=["flyer","deep","monsters","sky","deep","flyer","monsters","sky"],FLAG_PLAN=[.78,.55,.7,.45,.85,.62];
 const foeWeight=e=>e.dead?0:e.type===5?2.5:e.armored?2.2:e.flying?1.2:e.type>=3?1.8:1;
@@ -291,19 +293,29 @@ const foeWeight=e=>e.dead?0:e.type===5?2.5:e.armored?2.2:e.flying?1.2:e.type>=3?
 function gapSpot(part,ok){const L=levels[level],jumps=gearFor(level).jumps;let best=null;for(let i=2;i<platforms.length-2;i++){const q=platforms[i-1],f=platforms[i],gap=f.x-(q.x+q.w);if(gap<150||Math.abs(f.x/L.length-part)>.45)continue;const x=q.x+q.w+gap/2,top=Math.min(q.y,f.y),low=Math.max(q.y,f.y),sc=hardness(i);
  // Deepest spot that the gear can still climb out of.
  for(const k of [DEEP_K,.7,.55,.4]){const y=Math.min(H+DEEP_CAP,low+Math.round(JUMP_TOP[jumps]*k)+20),reach=jumpReach(jumps,y-top+34,false);if(!(reach>0)||gap/2>reach*.8||y-top+34>JUMP_TOP[jumps]*.92)continue;if(ok(x,y)&&(!best||sc>best.sc))best={x,y,sc,base:f,keep:false};break}}return best}
+// In the sky above the hardest gap: the flag hangs high over the pit, so the gear's jumps must be spent on height while crossing it.
+function skyGapSpot(ok){const L=levels[level],jumps=gearFor(level).jumps;let best=null;for(let i=2;i<platforms.length-2;i++){const q=platforms[i-1],f=platforms[i],gap=f.x-(q.x+q.w);if(gap<150)continue;const x=q.x+q.w+gap/2,top=Math.min(q.y,f.y),sc=hardness(i);
+ for(const k of [.85,.75,.65,.55]){const rise=Math.round(JUMP_TOP[jumps]*k),y=top-18-rise;if(y<-118)continue;const reach=jumpReach(jumps,rise,false);if(!(reach>0)||gap/2>reach*.8)continue;if(ok(x,y)&&(!best||sc>best.sc))best={x,y,sc,base:f,keep:true};break}}return best}
+// Two tough monsters of the chapter's kind flank the flag on its platform.
+function guardFlag(f,x){const T=level>=20?5:level>=13?4:level>=9?3:level>=7?2:level>=4?1:0,hp=T===4?20:T===5?2:T===0?2:T===2?3:T===1?(level>=13?4:3):6,vp=VOID_STAGE[Math.max(0,level-20)];
+ const put=bx=>{if(Math.abs(bx-x)<55)return;enemies.push({x:bx,y:f.y-39,baseX:bx,range:26,phase:bx>x?1:4,hp,armored:T===4,canStomp:T===0||T===2||T===5,speed:.0024,dead:false,type:T,ph:0,pt:1200,at:0,dest:0,vis:vp.vis,hid:vp.hid,nb:vp.nb,sides:[bx,f.x*2+f.w-bx]})};
+ [-1,1].forEach(sg=>{for(const d of [100,85,72,62]){const bx=x+sg*d;if(bx>=f.x+26&&bx<=f.x+f.w-26&&!gems.some(g=>Math.abs(g.x-bx)<70&&Math.abs(g.y-(f.y-39))<85)){put(bx);return}}});
+ // A flyer patrols right over the flag, so jumping out of the guards' reach is dangerous too.
+ const fy=f.y-135;enemies.push({x,y:fy,baseX:x,baseY:fy,range:40,phase:2,hp:1,armored:false,canStomp:true,speed:.0022,dead:false,type:0,flying:true})}
 // Above a flying monster, on the platform next to it with the toughest approach.
 function flyerSpot(ok){let best=null;enemies.forEach(e=>{if(!e.flying||e.dead)return;const y=e.baseY-95,x=e.baseX;if(y<-118||!ok(x,y))return;let bi=-1,bd=1e9;platforms.forEach((f,i)=>{if(i<2||i>platforms.length-3)return;const d=Math.abs(f.x+f.w/2-x);if(d<bd){bd=d;bi=i}});if(bi<0)return;const sc=hardness(bi)+foeWeight(e);if(!best||sc>best.sc)best={x,y,sc,base:platforms[bi],keep:true,over:e}});return best}
 // On the platform packed with the most dangerous monsters, on a free stretch between them.
-function crowdSpot(ok){let best=null;platforms.forEach((f,i)=>{if(i<2||i>platforms.length-3)return;let w=0;enemies.forEach(e=>{if(e.baseX>f.x-120&&e.baseX<f.x+f.w+120)w+=foeWeight(e)});const sc=hardness(i)+w*1.5;if(best&&sc<=best.sc)return;for(let d=0;d<=f.w/2-30;d+=20)for(const sx of d?[d,-d]:[0]){const x=f.x+f.w/2+sx,y=f.y-18;if(!ok(x,y)||enemies.some(e=>!e.dead&&Math.abs(e.baseX-x)<(e.range||0)+70&&Math.abs((e.baseY??e.y)-y)<120))continue;best={x,y,sc,base:f,keep:true};return}});return best}
+function crowdSpot(ok){let best=null;platforms.forEach((f,i)=>{if(i<2||i>platforms.length-3||f.w<235)return;let w=0;enemies.forEach(e=>{if(e.baseX>f.x-120&&e.baseX<f.x+f.w+120)w+=foeWeight(e)});const sc=hardness(i)+w*1.5;if(best&&sc<=best.sc)return;for(let d=0;d<=f.w/2-30;d+=20)for(const sx of d?[d,-d]:[0]){const x=f.x+f.w/2+sx,y=f.y-18;if(!ok(x,y)||enemies.some(e=>!e.dead&&Math.abs(e.baseX-x)<(e.range||0)+70&&Math.abs((e.baseY??e.y)-y)<120))continue;best={x,y,sc,base:f,keep:true,crowd:true};return}});return best}
 // Nothing on a level may overlap anything else: shards, hearts, eggs, checkpoints and monsters keep their distance.
 const clearNear=x=>{enemies=enemies.filter(e=>Math.abs(e.baseX-x)>=(e.range||0)+160)};
 function placeExtras(){egg=null;flag=null;const jumps=gearFor(level).jumps,used=[],free=(x,y)=>!gems.some(g=>Math.hypot(g.x-x,g.y-y)<90),apart=(x,y)=>used.every(u=>Math.abs(u-x)>420)&&free(x,y);
  if(level>=2){const part=FLAG_PLAN[level%6],kind=FLAG_KINDS[(level-2)%FLAG_KINDS.length];let s=null;
-  const sky=()=>{let r=null;for(let q=JUMP_TOP[jumps]-30;q>=JUMP_TOP[jumps]-90&&!r;q-=10)r=spotAbove(part,q,apart,.4,true,true)||spotAbove(part,q,apart,.5,true)||spotAbove(part,q,apart,1,true);return r};
+  const sky=()=>{let r=skyGapSpot(apart);if(r)return r;for(let q=JUMP_TOP[jumps]-30;q>=JUMP_TOP[jumps]-90&&!r;q-=10)r=spotAbove(part,q,apart,.4,true,true)||spotAbove(part,q,apart,.5,true)||spotAbove(part,q,apart,1,true);return r};
   if(kind==="flyer")s=flyerSpot(apart)||crowdSpot(apart)||sky();
   else if(kind==="deep")s=gapSpot(part,apart);
-  else if(kind==="monsters")s=crowdSpot(apart)||flyerSpot(apart);
+  else if(kind==="monsters")s=crowdSpot(apart)||flyerSpot(apart)||gapSpot(part,apart);
   s=s||sky()||spotAbove(part,JUMP_TOP[jumps]-60,apart,1);
+  if(s&&s.crowd)guardFlag(s.base,s.x);
   if(s){if(!s.keep)enemies=enemies.filter(e=>e.baseX<s.base.x-40||e.baseX>s.base.x+s.base.w+40);used.push(s.x);flag={x:s.x,y:s.y,spawn:{x:s.base.x+s.base.w/2,y:s.base.y-34},got:!!checkpoint&&checkpoint.level===level,over:s.over||null};}}
  if(level<EGG_LEVELS&&!eggs.has(level)){if(level<7){const need=jumps+1,rise=(JUMP_TOP[jumps]+JUMP_TOP[need])/2+34,s=spotAbove(.34,rise,apart)||spotAbove(.34,rise,apart,.45)||spotAbove(.34,rise,apart,1)||spotAbove(.34,rise,free,1);if(s){egg={x:s.x,y:s.y,need};clearNear(s.x);used.push(s.x)}}
   if(!egg){for(let i=Math.max(2,Math.floor(platforms.length*.34));i<platforms.length-2&&!egg;i++){const f=platforms[i],x=f.x+f.w/2,y=f.y-72;if(apart(x,y))egg={x,y,shell:true}}}
@@ -365,8 +377,6 @@ const pool=level<4?[0]:level<7?[0,1]:level<9?[0,1,2]:level<13?[0,1,2,3]:level>=2
 let intro={4:1,7:2,9:3,20:5}[level];
 const armoredAt=level>=20?Array.from({length:count},(_,i)=>i).filter(i=>i%3===1):level<10?[]:level<13?[3]:level<17?[2,count-2]:[2,Math.floor(count/2)+1,count-1];
 const speed=.0014+.0030*d;
-// Voidlings grow more dangerous through the last chapter: shorter hidden time, then shadow shots, then a three-shot fan. No randomness, so every run plays the same.
-const VOID_STAGE=[{vis:1500,hid:1000,nb:0},{vis:1300,hid:800,nb:1},{vis:1100,hid:650,nb:3}];
 function addEnemy(p,t,type,range){const hp=type===4?20:type===5?2:type===0?2:type===2?3:type===1?(level>=13?4:3):6;
  const baseX=p.x+p.w*t;
  const vp=VOID_STAGE[Math.max(0,level-20)];enemies.push({x:baseX,y:p.y-39,baseX,range,phase:r()*6,hp,armored:type===4,canStomp:type===0||type===2||type===5,speed,dead:false,type,ph:0,pt:1200+r()*1200,at:0,dest:0,vis:vp.vis,hid:vp.hid,nb:vp.nb,sides:[baseX,p.x*2+p.w-baseX]})}
