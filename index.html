@@ -485,6 +485,8 @@ const speed=.0014+.0030*d;
 function addEnemy(p,t,type,range){const hp=type===4?20:type===5?2:type===0?2:type===2?3:type===1?(level>=13?4:3):6;
  const baseX=p.x+p.w*t;
  const vp=VOID_STAGE[Math.max(0,level-20)];enemies.push({x:baseX,y:p.y-39,baseX,range,phase:r()*6,hp,armored:type===4,canStomp:type===0||type===2||type===5,speed:type===2?speed*1.5:speed,dead:false,type,ph:0,pt:1200+r()*1200,at:0,dest:0,vis:vp.vis,hid:vp.hid,nb:vp.nb,sides:[baseX,p.x*2+p.w-baseX]})}
+// Where a platform holds two ghosts, the second one hovers over the gap ahead instead.
+function addAirGhost(a,b){const gs=a.x+a.w,gw=b.x-gs;if(b.glide||gw<105)return false;const mid=gs+gw/2,vp=VOID_STAGE[Math.max(0,level-20)],baseX=mid-gw*.25,baseY=Math.min(a.y,b.y)-112+30*d;enemies.push({x:baseX,y:baseY,baseX,baseY,range:Math.min(30,gw*.1),phase:r()*6,hp:2,armored:false,canStomp:true,speed,dead:false,type:5,flying:true,ph:0,pt:1200+r()*1200,at:0,dest:0,vis:vp.vis,hid:vp.hid,nb:vp.nb,sides:[baseX,mid+gw*.25]});return true}
 for(let i=1;i<platforms.length-1;i++){
  const p=platforms[i];
  if(level===0&&i<2)continue;
@@ -495,6 +497,7 @@ for(let i=1;i<platforms.length-1;i++){
  if(stompRow)softN+=many;else hardN+=many;
  for(let j=0;j<many;j++){
   const t=many===1?.64:(j===0?.46:.82); // the left edge stays clear as a landing spot
+  if(level>=20&&many===2&&j===1&&addAirGhost(p,platforms[i+1]))continue;
   addEnemy(p,t,kinds[(i+j+level)%kinds.length],Math.min(46,p.w*(many===1?.18:.1)));
  }
 }
@@ -996,6 +999,7 @@ function drawShot(q){const x=q.x-camera;if(x<-30||x>W+30)return;ctx.save();ctx.t
 function drawVoidling(e){const x=e.x-camera,y=e.y+Math.sin(worldTime*.004+e.phase)*5;if(x<-60||x>W+60)return;const t=worldTime*.005+e.phase,a=e.ph===0?1:e.ph===1?Math.max(0,e.pt/380):e.ph===3?0:1-Math.max(0,e.pt/380);
  ctx.save();ctx.translate(x,y);ctx.globalAlpha=a;
  if(e.ph===3){const nx=e.sides[e.dest]-e.x,k=(e.hid-e.pt)/e.hid;ctx.globalAlpha=.25+.5*k;ctx.strokeStyle="#c9a6ff";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(nx,22,34-14*k,7,0,0,7);ctx.stroke();ctx.globalAlpha=0}else if(e.ph){ctx.strokeStyle="#c9a6ff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,10+30*(e.ph===1?1-a:a),0,7);ctx.stroke()}
+ if(e.flying&&e.ph!==3){const f=Math.sin(worldTime*.02+e.phase)*.55;ctx.fillStyle="#4a2aa8";ctx.strokeStyle="#b98cff";ctx.lineWidth=1.6;for(const sd of[-1,1]){ctx.save();ctx.scale(sd,1);ctx.translate(20,-4);ctx.rotate(-.35+f);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(26,-14);ctx.lineTo(23,0);ctx.lineTo(29,8);ctx.lineTo(15,7);ctx.lineTo(11,14);ctx.lineTo(0,9);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}}
  ctx.shadowColor="#8a4cff";ctx.shadowBlur=GLOW*14;
  const g=ctx.createRadialGradient(-6,-10,2,0,0,30);g.addColorStop(0,"#6b3fd6");g.addColorStop(.6,"#2a1070");g.addColorStop(1,"#0a0220");ctx.fillStyle=g;ctx.strokeStyle="#b98cff";ctx.lineWidth=2.2;
  ctx.beginPath();ctx.moveTo(-22,14);ctx.bezierCurveTo(-30,-10,-16,-26,0,-26);ctx.bezierCurveTo(16,-26,30,-10,22,14);
