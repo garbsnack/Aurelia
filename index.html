@@ -504,7 +504,7 @@ worldTime=0;placeShards(r);placeExtras();warmSlabs();
 $("#leveltag").textContent=`LEVEL ${level+1}`;
 
 updateHud()}
-function updateHud(){
+function updateHud(){setPauseIcon(paused);
  $("#shards").textContent=shards;$("#shards").parentNode.style.display=boss?"none":"";
  $("#lives").textContent="♥".repeat(Math.max(0,lives));
  if($("#dash")){$("#dash").style.display=upgrades.dash?"flex":"none";$("#dash").classList.toggle("wait",!dashReady);$("#dash").title=dashReady?"DASH READY":"RECHARGING";}
@@ -1172,7 +1172,7 @@ addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k==="arrowleft"||k==
 window.addEventListener("blur",()=>{fingers.clear();keys.l=false;keys.r=false;glideHeld=false});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&active&&!paused)$("#pause").click()});
 requestAnimationFrame(()=>$("#start")?.focus({preventScroll:true}));
-$("#start").onclick=startGame;function setPauseIcon(p){const e=$("#pause span");e.textContent=p?"":"Ⅱ";e.classList.toggle("play",p)}
+$("#start").onclick=startGame;function setPauseIcon(p){const e=$("#pause span");if(e.classList.contains("play")===p)return;e.textContent=p?"":"Ⅱ";e.classList.toggle("play",p)}
 const restartRun=()=>{setPauseIcon(false);$("#toast").style.opacity=0;startGame()};$("#restart").onclick=restartRun;$("#pause").onclick=()=>{if(!active)return;paused=!paused;setPauseIcon(paused);if(paused){$("#toast").textContent="PAUSED";$("#toast").style.opacity=1}else $("#toast").style.opacity=0;sfx(paused?"pause":"resume");if(!paused){last=performance.now();refreshRunTimer();scheduleLoop()}else refreshRunTimer()};
 $("#music").onclick=()=>{sfx("click");sound=!sound;$("#music span").textContent=sound?"♫":"♪̸";if(sound){audioInit();startMusic()}else stopMusic()};
 $("#menusound").onclick=()=>{sfx("click");sound=!sound;$("#music span").textContent=$("#menusound span").textContent=sound?"♫":"♪̸";if(sound){audioInit();startMusic()}else stopMusic()};
