@@ -16,7 +16,10 @@ button{font-family:inherit; -webkit-appearance:none; -webkit-tap-highlight-color
 #root{position:relative;width:100%;height:100dvh;overflow:hidden;background:#161044}
 #rotateNotice{display:none;position:fixed;inset:0;z-index:2000;background:linear-gradient(145deg,#241252,#6544a9);color:#fff;align-items:center;justify-content:center;text-align:center;padding:28px}
 #rotateNotice .rotate-card{max-width:320px;border:1px solid #fff9;border-radius:24px;padding:26px 22px;background:#1a1046;box-shadow:0 0 35px #b69aff66}
-#rotateNotice .rotate-icon{font-size:54px;display:block;margin-bottom:12px}
+#rotateNotice .rotate-icon{display:block;position:relative;box-sizing:border-box;width:58px;height:96px;margin:6px auto 22px;border:6px solid #ffdd4a;border-radius:17px;box-shadow:0 0 0 3px #1a0f3e,inset 0 0 0 3px #1a0f3e;animation:phoneTurn 8s infinite}
+#rotateNotice .rotate-icon::after{content:"";position:absolute;left:50%;bottom:7px;width:15px;height:5px;margin-left:-7.5px;border-radius:3px;background:#ffdd4a}
+@keyframes phoneTurn{0%{transform:rotate(0)}3%{transform:rotate(-5deg)}14%{transform:rotate(92deg)}17%{transform:rotate(88deg)}19%,36%{transform:rotate(90deg)}46%,50%{transform:rotate(0)}53%{transform:rotate(5deg)}64%{transform:rotate(-92deg)}67%{transform:rotate(-88deg)}69%,86%{transform:rotate(-90deg)}96%,100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){#rotateNotice .rotate-icon{animation:none}}
 #rotateNotice strong{display:block;font-size:23px;color:#fff0a0;margin-bottom:8px}
 #rotateNotice p{font-size:15px;line-height:1.45;margin:0;color:#eee5ff}
 canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}button{font:inherit;cursor:pointer}button:focus-visible{outline:none}
@@ -271,7 +274,7 @@ body:has(#overlay:not(.hidden)) #touch{visibility:hidden}
 .panel.start #start{display:flex;align-items:center;justify-content:center;text-align:center}.panel.start #start{flex-direction:column;gap:2px}.panel.start #start span{display:block;width:100%;text-align:center}
 .panel.start #start span{position:relative;z-index:1}
 </style></head><body>
-<div id="rotateNotice" role="status"><div class="rotate-card"><span class="rotate-icon">↻</span><strong>TURN YOUR DEVICE</strong><p>AMELYNE is played in landscape.<br>Rotate your phone to continue.</p></div></div>
+<div id="rotateNotice" role="status"><div class="rotate-card"><span class="rotate-icon" aria-hidden="true"></span><strong>TURN YOUR DEVICE</strong><p>AMELYNE is played in landscape.<br>Rotate your phone to continue.</p></div></div>
 <main id="root">
 <canvas id="world"></canvas>
 <div id="hurtfx" aria-hidden="true"></div><div id="hud"><div class="clock"><div id="runTimer" aria-label="Run time">00:00.0</div><div id="records">WR — · PB —</div></div><div class="hudgroup"><div class="stat"><svg class="gem" viewBox="-17 -21 34 42" width="20" height="25" aria-hidden="true"><defs><linearGradient id="hg" x1="-14" y1="-18" x2="14" y2="18" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ffe27a"/><stop offset=".7" stop-color="#ffb42e"/><stop offset="1" stop-color="#ff8f1f"/></linearGradient></defs><path d="M0-19L15-7L11 12L0 19L-11 12L-15-7Z" fill="url(#hg)" stroke="#1a1050" stroke-width="5" stroke-linejoin="round"/><path d="M0-19L15-7L11 12L0 19L-11 12L-15-7Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M0-19V19M-15-7H15" stroke="#fff9" stroke-width="1.5" fill="none"/></svg><span class="cnt"><span id="shards">0</span>/18</span></div><div class="stat"><span id="lives">♥♥♥</span></div></div><div class="hudgroup"><button class="iconbtn" id="restart" aria-label="Restart run" title="Play again: R"><span>↻</span><small class="icon-key">R</small></button><button class="iconbtn" id="pause" aria-label="Pause, P or Escape" title="Pause: P or Escape"><span>Ⅱ</span><small class="icon-key">P / ESC</small></button><button class="iconbtn" id="music" aria-label="Music, M" title="Music: M"><span>♫</span><small class="icon-key">M</small></button></div></div>
