@@ -94,11 +94,12 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 @media (hover:hover) and (pointer:fine){#root:has(#overlay.hidden) #keyguide{bottom:8px!important;padding:5px 8px!important;gap:6px!important;pointer-events:none;opacity:.92}#root:has(#overlay.hidden) .guide-title{display:none}#root:has(#overlay.hidden) .keyhint{min-width:0;padding:3px 8px}#root:has(#overlay.hidden) .keyhint b{font-size:12px}#root:has(#overlay.hidden) .keyhint em{font-size:8px}}
 @media (max-height:500px){.panel{padding:12px 18px!important;width:min(520px,100%)}.logo{font-size:30px}.kicker{margin:4px 0 6px}.panel p{font-size:12px;margin:5px 0 8px}.primary{padding:8px 20px}.secondary{margin-top:4px;padding:4px}}
 body:has(#overlay:not(.hidden)) #touch{visibility:hidden}
+#runTimer i{font-style:normal;text-align:center}#runTimer i.d{width:.62em}#runTimer i.p{width:.32em}
 .clock{display:flex;flex-direction:column;align-items:center;gap:3px}#records{font-size:11px;font-weight:900;color:#fff4b0;white-space:nowrap}
 #runner{font:inherit;padding:10px;border-radius:12px;border:1px solid #fff;text-align:center;width:170px;-webkit-user-select:text!important;user-select:text!important;touch-action:auto!important}
 .clock{position:absolute;right:0;left:auto;top:66px;transform:none;gap:2px;align-items:flex-end}
 @media(min-width:820px){.clock{right:170px;top:0;align-items:center}#runTimer{font-size:clamp(20px,2.4vw,26px)}}
-#runTimer{font-size:clamp(22px,3vw,30px);font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap;color:#fff}
+#runTimer{display:flex;justify-content:center;font-size:clamp(22px,3vw,30px);line-height:1;white-space:nowrap;color:#fff}
 #records{font-size:12px;font-variant-numeric:tabular-nums}
 #leveltag{top:max(10px,env(safe-area-inset-top))}
 #hurtfx{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 24px #ff1f55}
@@ -1026,7 +1027,10 @@ function loadBoard(egN){const H={apikey:SUPA_KEY},q=SUPA_URL+"/rest/v1/runs?vers
  Promise.all([n("&select=id&limit=1"),n("&eggs=eq."+EGG_LEVELS+"&select=id&limit=1")]).then(([all,full])=>{const e=$("#eggstat");if(!e||!(all>=30)||isNaN(full))return;const pc=full?Math.max(.1,Math.round(full/all*1000)/10):0;e.textContent=(egN>=EGG_LEVELS?"Only ":"")+(full?pc+"%":"0%")+" of finishers found all "+EGG_LEVELS+" golden eggs."}).catch(()=>{})}
 function getRunTime(){return runTime}
 function formatRunTime(ms){const total=Math.floor(ms/1000),minutes=Math.floor(total/60),seconds=total%60,tenths=Math.floor(ms%1000/100);return String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0")+"."+tenths}
-function refreshRunTimer(){const el=$("#runTimer");if(el){const t=formatRunTime(getRunTime());if(el.textContent!==t)el.textContent=t}}
+function refreshRunTimer(){const el=$("#runTimer");if(!el)return;const t=formatRunTime(getRunTime());if(el.dataset.t===t)return;el.dataset.t=t;
+ while(el.children.length>t.length)el.lastChild.remove();
+ for(let i=0;i<t.length;i++){let c=el.children[i];if(!c){c=document.createElement("i");el.appendChild(c)}
+  if(c.textContent!==t[i]){c.textContent=t[i];c.className=/\d/.test(t[i])?"d":"p"}}}
 function finaleScene(done){const all=eggs.size>=EGG_LEVELS,O=[[50,10],[91.8,40.4],[75.9,89.6],[24.1,89.6],[8.2,40.4]],I=[[60.6,39.4],[67.1,59.6],[50,72],[32.9,59.6],[39.4,39.4]],C=[50,54];
  const wedge=O.map((o,k)=>{const a=I[(k+4)%5],b=I[k],dx=((o[0]-C[0])*1.6).toFixed(0),dy=((o[1]-C[1])*1.6).toFixed(0);return '<path class="w" style="--k:'+k+';--dx:'+dx+'px;--dy:'+dy+'px;--r:'+(k%2?40:-40)+'deg" fill="url(#fg)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" d="M'+a+' L'+o+' L'+b+' Z"/>'}).join("");
  const sh=Array.from({length:SHARDS_NEEDED},(_,i)=>{const a=i*2.399,r=62+(i%3)*10;return '<path class="sh" style="--k:'+i+';--dx:'+(Math.cos(a)*r).toFixed(0)+'px;--dy:'+(Math.sin(a)*r).toFixed(0)+'px" fill="'+['#9ff3ff','#ff9fe8','#ffe27a'][i%3]+'" d="M'+(50-2.2)+' 54 L50 '+(54-3.4)+' L'+(50+2.2)+' 54 L50 '+(54+3.4)+' Z"/>'}).join("");
