@@ -1066,6 +1066,10 @@ const cpHere=()=>!!checkpoint;
 function retryBoss(){level=BOSS_LEVEL-1;upgrades=gearFor(level);lives=1;initLevel();gems.forEach(g=>g.got=true);shards=SHARDS_NEEDED;const f=platforms[platforms.length-1];Object.assign(player,{x:f.x+70,y:f.y-34,vx:0,vy:0,jumps:0,air:0,dying:0,inv:1500,hurt:1500});checkpoint={level,x:player.x,y:player.y};enemies.forEach(e=>{if(Math.abs(e.x-player.x)<260)e.dead=true});camera=Math.max(0,Math.min(levels[level].length-W,player.x-W*.38));acc=0;updateHud();$("#overlay").classList.add("hidden");active=true;paused=false;last=performance.now();startMusic();scheduleLoop()}
 // The checkpoint may lie in an earlier level or chapter: the run goes back there and the shards behind the flag count as taken.
 function retryCheckpoint(){if(boss){retryBoss();return}lives=1;bossBar();acc=0;active=true;paused=false;if(checkpoint.level!==level){level=checkpoint.level;homeLevel=-1;initLevel();let n=0;gems.forEach(g=>{if(g.x<checkpoint.x){g.got=true;n++}});shards=n}respawn();updateHud();$("#overlay").classList.add("hidden");last=performance.now();startMusic();scheduleLoop()}
+// An unlocked upgrade gets its own popup before the level starts. The run clock stands still while it is open.
+function upgradePopup(r){active=false;keys.l=keys.r=false;glideHeld=false;sfx("upgrade");render();const o=$("#overlay");
+ o.innerHTML='<div class="panel"><div class="orn" aria-hidden="true"><i></i><b>'+r.icon+'</b><i></i></div><div class="logo">'+r.title+'</div><div class="kicker">UPGRADE UNLOCKED</div><p>'+r.hint+'</p><button class="primary" id="upgradeGo"><span>START LEVEL '+(level+1)+'</span><small class="button-key">PRESS ENTER</small></button></div>';
+ o.classList.remove("hidden");$("#upgradeGo").onclick=()=>{sfx("click");o.classList.add("hidden");o.innerHTML="";acc=0;last=performance.now();active=true;scheduleLoop()}}
 function nextLevel(){
  visualFx("level");sfx("level");
  if(homeLevel>=0){const speed=player.vx;travel(level+1);player.vx=speed;return}
@@ -1079,7 +1083,7 @@ function nextLevel(){
  if(level===16 && upgrades.spell<3){upgrades.spell=3;reward={icon:"✧",title:"ARCANE LIGHT",hint:"Any unarmored monster falls in one blast."}}
  if(level===18 && !upgrades.wings){upgrades.wings=1;reward={icon:"✧",title:"PHOENIX WINGS",hint:"Hold jump while falling to glide."}}
  updateHud();player.vx=speed;
- if(reward){sfx("upgrade");showPerk('<div class="perk-t">'+reward.icon+' '+reward.title+'</div><div class="perk-s">UPGRADE UNLOCKED · '+reward.hint+'</div>')}
+ if(reward)upgradePopup(reward)
 }
 function startGame(){assisted=false;revivedLevel=-1;homeLevel=-1;eggs=new Set();hearts=new Set();checkpoint=null;runStartedAt=performance.now();runPausedAt=0;runPausedTotal=0;runFinishedAt=0;level=0;shards=0;score=0;upgrades={jumps:1,spell:0,dash:0,wings:0};lives=3;acc=0;runTime=0;splits=[];delta='';initLevel();showRecords();updateHud();$("#overlay").classList.remove("reward-overlay");active=true;paused=false;$("#overlay").classList.add("hidden");last=performance.now();try{sfx("click");startMusic()}catch(error){console.warn("AMELYNE sound disabled:",error)}scheduleLoop()}
 // Two-way thumb rocker. Keep contact while sliding left/right between halves.
@@ -1135,7 +1139,7 @@ addEventListener("keydown",e=>{if(adOpen)return;
    if(focusedButton){focusedButton.click();return}
    const overlay=$("#overlay");
    if(!overlay.classList.contains("hidden")){
-     const action=overlay.querySelector("#start, #again");
+     const action=overlay.querySelector("#start, #again, #upgradeGo");
      if(action){action.click();return}
    }
    return;
