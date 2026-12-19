@@ -44,7 +44,7 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 #spell{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 17px);pointer-events:auto;width:58px;height:58px;border-radius:50%;border:1.5px solid #fff;background:#ffffff14;color:white;font-size:23px}
 #overlay{position:absolute;z-index:10;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(180deg,#100b35a8,#160b42c9)}
 .panel{width:min(390px,100%);padding:25px 22px 22px;text-align:center;border-radius:28px;border:1px solid #ffffffb8;background:linear-gradient(145deg,#5945a9ed,#24175ceF 75%);box-shadow:0 10px 0 #100a35,0 0 42px #9d7cff88,inset 0 1px 9px #fff5;backdrop-filter:blur(12px)}
-.logo{font-family:"Julius Sans One","Exo 2",sans-serif;font-size:clamp(33px,9.4vw,48px);font-weight:400;letter-spacing:7px;line-height:.95;color:#fff;text-shadow:0 0 6px #fff,0 0 16px #b08cff,0 0 36px #8a5cffcc}
+.logo{font-family:"Julius Sans One","Exo 2",sans-serif;font-size:clamp(33px,9.4vw,48px);font-weight:400;letter-spacing:7px;line-height:.95;color:#fff;-webkit-text-stroke:1.2px #fff;text-shadow:0 0 6px #fff,0 0 16px #b08cff,0 0 36px #8a5cffcc}
 .kicker{font-family:"Julius Sans One","Exo 2",sans-serif;font-size:10px;letter-spacing:4px;font-weight:400;color:#efe6ff;text-shadow:0 0 10px #b08cffaa;margin:8px 0 16px}
 .panel p .rt{display:block;margin-top:6px;font-size:11px;font-weight:500;letter-spacing:.5px;opacity:.55}
 .panel p{font-size:14px;line-height:1.48;color:#e6dcff;font-weight:500;letter-spacing:.4px;margin:10px 0 18px}
@@ -183,7 +183,7 @@ body:has(#overlay:not(.hidden)) #touch{visibility:hidden}
 @media (max-height:500px){
 #overlay .panel:not(.start){width:min(600px,100%);padding:12px 16px 14px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px 10px;overflow:hidden!important}
 #overlay .panel:not(.start)>.logo,#overlay .panel:not(.start)>.kicker,#overlay .panel:not(.start)>p,#overlay .panel:not(.start)>.timebox,#overlay .panel:not(.start)>.fine,#overlay .panel:not(.start)>.egg-row{flex:0 0 100%;margin-top:0;margin-bottom:0}
-#overlay .panel:not(.start)>.logo{font-size:26px;letter-spacing:3px;line-height:1.1}
+#overlay .panel:not(.start)>.logo{font-size:31px;letter-spacing:3px;line-height:1.1}
 #overlay .panel:not(.start)>.kicker{font-size:11px;letter-spacing:5px}
 #overlay .panel:not(.start)>p{font-size:12.5px;line-height:1.32;margin:2px 0 4px}
 #overlay .panel:not(.start) button{flex:1 1 150px;width:auto!important;min-width:150px;max-width:260px;min-height:46px!important;margin:2px 0!important;padding:6px 10px}
@@ -193,8 +193,8 @@ body:has(#overlay:not(.hidden)) #touch{visibility:hidden}
 .panel.deluxe .egg-row{margin:0 0 2px}
 .panel.deluxe .fine{margin:0 0 4px}
 }
-@media (max-height:400px){#overlay .panel.deluxe>.logo{font-size:23px}#overlay .panel.deluxe>p{font-size:11.5px;line-height:1.25}}
-@media (max-height:340px){#overlay .panel.deluxe>.kicker{display:none}#overlay .panel:not(.start)>.logo{font-size:21px}#overlay .panel:not(.start)>p{font-size:11px}#overlay .panel:not(.start) button{min-height:38px!important}.panel.deluxe .emblem{display:none}}
+@media (max-height:400px){#overlay .panel.deluxe>.logo{font-size:27px}#overlay .panel.deluxe>p{font-size:11.5px;line-height:1.25}}
+@media (max-height:340px){#overlay .panel.deluxe>.kicker{display:none}#overlay .panel:not(.start)>.logo{font-size:25px}#overlay .panel:not(.start)>p{font-size:11px}#overlay .panel:not(.start) button{min-height:38px!important}.panel.deluxe .emblem{display:none}}
 
 .panel.start .tagline{margin:2px 0 14px;font-size:11px;font-weight:900;letter-spacing:4px;color:#ffe9a8}
 .panel.start .actions{display:flex;flex-direction:column;gap:8px}
@@ -1027,7 +1027,7 @@ function loadBoard(egN){const H={apikey:SUPA_KEY},q=SUPA_URL+"/rest/v1/runs?vers
  Promise.all([n("&select=id&limit=1"),n("&eggs=eq."+EGG_LEVELS+"&select=id&limit=1")]).then(([all,full])=>{const e=$("#eggstat");if(!e||!(all>=30)||isNaN(full))return;const pc=full?Math.max(.1,Math.round(full/all*1000)/10):0;e.textContent=(egN>=EGG_LEVELS?"Only ":"")+(full?pc+"%":"0%")+" of finishers found all "+EGG_LEVELS+" golden eggs."}).catch(()=>{})}
 function getRunTime(){return runTime}
 function formatRunTime(ms){const total=Math.floor(ms/1000),minutes=Math.floor(total/60),seconds=total%60,tenths=Math.floor(ms%1000/100);return String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0")+"."+tenths}
-function refreshRunTimer(){const el=$("#runTimer");if(!el)return;const t=formatRunTime(getRunTime());if(el.dataset.t===t)return;el.dataset.t=t;
+function refreshRunTimer(){const el=$("#runTimer");if(!el)return;const t=formatRunTime(getRunTime());if(el.dataset.t===t)return;el.dataset.t=t;if(!el.dataset.b){el.textContent="";el.dataset.b=1}
  while(el.children.length>t.length)el.lastChild.remove();
  for(let i=0;i<t.length;i++){let c=el.children[i];if(!c){c=document.createElement("i");el.appendChild(c)}
   if(c.textContent!==t[i]){c.textContent=t[i];c.className=/\d/.test(t[i])?"d":"p"}}}
