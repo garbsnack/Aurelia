@@ -703,11 +703,14 @@ function paintSlab(ci,w){const k=canvas.height/VIEW_H,cv=document.createElement(
 // Every platform width is painted up front, so scrolling never stops to paint a new one.
 function warmSlabs(){const ci=levels[level].chapterIndex;platforms.forEach(p=>{const key=ci+":"+p.w;if(!slabs.has(key))slabs.set(key,paintSlab(ci,p.w))})}
 function drawPlatform(p){const x=p.x-camera;if(x+p.w< -20||x>W+20)return;const ci=levels[level].chapterIndex,key=ci+":"+p.w;let cv=slabs.get(key);if(!cv){cv=paintSlab(ci,p.w);slabs.set(key,cv)}const k=canvas.height/VIEW_H;ctx.drawImage(cv,x-SLAB_PAD,p.y-SLAB_TOP,cv.width/k,cv.height/k)}
-function drawGem(gm){if(gm.got)return;let x=gm.x-camera,y=gm.y+Math.sin(worldTime*.004+gm.phase)*6;if(x< -30||x>W+30)return;ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(worldTime*.002+gm.phase)*.15);ctx.scale(1.25,1.25);ctx.shadowColor="#fff0a5";ctx.shadowBlur=GLOW*(20);
- let gr=ctx.createLinearGradient(-14,-18,14,18);gr.addColorStop(0,"#fff");gr.addColorStop(.3,"#59deff");gr.addColorStop(.7,"#3d5bff");gr.addColorStop(1,"#c04bff");
- ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(15,-7);ctx.lineTo(11,12);ctx.lineTo(0,19);ctx.lineTo(-11,12);ctx.lineTo(-15,-7);ctx.closePath();
- ctx.lineJoin="round";ctx.strokeStyle="#1a1050";ctx.lineWidth=5;ctx.stroke();ctx.fillStyle=gr;ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();ctx.shadowBlur=0;
- ctx.strokeStyle="#fffc";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(0,19);ctx.moveTo(-15,-7);ctx.lineTo(15,-7);ctx.stroke();
+let gemSprite=null,gemKey="";
+function paintGem(){const k=canvas.height/VIEW_H*1.25,cv=document.createElement("canvas"),c=cv.getContext("2d");cv.width=Math.ceil(48*k);cv.height=Math.ceil(52*k);c.setTransform(k,0,0,k,24*k,26*k);
+ const gr=c.createLinearGradient(-14,-18,14,18);gr.addColorStop(0,"#fff");gr.addColorStop(.3,"#59deff");gr.addColorStop(.7,"#3d5bff");gr.addColorStop(1,"#c04bff");
+ c.beginPath();c.moveTo(0,-19);c.lineTo(15,-7);c.lineTo(11,12);c.lineTo(0,19);c.lineTo(-11,12);c.lineTo(-15,-7);c.closePath();
+ c.lineJoin="round";c.strokeStyle="#1a1050";c.lineWidth=5;c.stroke();c.fillStyle=gr;c.fill();c.strokeStyle="#fff";c.lineWidth=2;c.stroke();
+ c.strokeStyle="#fffc";c.lineWidth=1.5;c.beginPath();c.moveTo(0,-19);c.lineTo(0,19);c.moveTo(-15,-7);c.lineTo(15,-7);c.stroke();return cv}
+function drawGem(gm){if(gm.got)return;let x=gm.x-camera,y=gm.y+Math.sin(worldTime*.004+gm.phase)*6;if(x< -30||x>W+30)return;const key=canvas.width+"x"+canvas.height;if(key!==gemKey){gemKey=key;gemSprite=paintGem()}ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(worldTime*.002+gm.phase)*.15);ctx.scale(1.25,1.25);ctx.shadowColor="#fff0a5";ctx.shadowBlur=GLOW*(20);
+ ctx.drawImage(gemSprite,-24,-26,48,52);ctx.shadowBlur=0;
  const tw=Math.max(0,Math.sin(worldTime*.005+gm.phase*3));if(tw>.2){ctx.fillStyle="#fff";ctx.globalAlpha=tw;const sx=13,sy=-17,r=3+tw*4;ctx.beginPath();ctx.moveTo(sx,sy-r);ctx.lineTo(sx+r*.3,sy-r*.3);ctx.lineTo(sx+r,sy);ctx.lineTo(sx+r*.3,sy+r*.3);ctx.lineTo(sx,sy+r);ctx.lineTo(sx-r*.3,sy+r*.3);ctx.lineTo(sx-r,sy);ctx.lineTo(sx-r*.3,sy-r*.3);ctx.closePath();ctx.fill()}
  ctx.restore()}
 function drawEnemy(e){if(e.dead)return;if(e.type===5){drawVoidling(e);return}const x=e.x-camera,y=e.y+Math.sin(worldTime*.005+e.phase)*2;if(x<-60||x>W+60)return;if(e.type===2&&!e.armored){drawFire(e,x,y);return}if((e.type===1||e.type===3)&&!e.armored){drawThorn(e,x,y);return}
