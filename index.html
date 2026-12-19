@@ -169,6 +169,10 @@ body:has(#overlay:not(.hidden)) #touch{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.scene *{animation:none!important}}
 #overlay #restartRun.primary{background:linear-gradient(#d4fcff,#8fb4ff 58%,#a77cf0);color:#1d1450;border-color:#eafcff;box-shadow:0 5px 0 #4a3c9c,0 0 22px #a4faffaa}
 #restartRun .button-key{color:#1d1450;background:#e8fbff}
+/* Every menu: each button has its own colour. Gold = continue (ad), green = checkpoint / play again, blue = replay from beginning, pink = send time. */
+#overlay #again.primary{background:linear-gradient(#e6ffd0,#8fe39a 58%,#3fb39a);color:#0f3a35;border-color:#f0ffe0;box-shadow:0 5px 0 #1f6f66,0 0 22px #9dffb4aa}
+#again .button-key{color:#0f3a35;background:#efffe0}
+#overlay #send.primary{background:linear-gradient(#ffe0f2,#ff9ccc 58%,#d95fb0);color:#4a1038;border-color:#fff0f8;box-shadow:0 5px 0 #8a2f78,0 0 22px #ff9cd0aa}
 @media (max-height:500px){.panel.start .orn{display:none}.panel.start .secondary{flex-direction:row;gap:8px;margin-top:2px}}
 #overlay .panel,#overlay .panel *{touch-action:pan-y!important}
 #overlay .panel{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
