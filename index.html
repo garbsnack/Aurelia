@@ -45,7 +45,7 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 #overlay{position:absolute;z-index:10;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(180deg,#100b35a8,#160b42c9)}
 .panel{width:min(390px,100%);padding:25px 22px 22px;text-align:center;border-radius:28px;border:1px solid #ffffffb8;background:linear-gradient(145deg,#5945a9ed,#24175ceF 75%);box-shadow:0 10px 0 #100a35,0 0 42px #9d7cff88,inset 0 1px 9px #fff5;backdrop-filter:blur(12px)}
 .logo{font-family:"Julius Sans One","Exo 2",sans-serif;font-size:clamp(33px,9.4vw,48px);font-weight:400;letter-spacing:7px;line-height:.95;color:#fff;-webkit-text-stroke:1.4px #fff}
-.kicker{font-family:"Julius Sans One","Exo 2",sans-serif;font-size:10px;letter-spacing:4px;font-weight:400;color:#efe6ff;margin:8px 0 16px}
+.kicker{font-family:"Julius Sans One","Exo 2",sans-serif;font-size:12px;letter-spacing:4px;font-weight:400;color:#fff;-webkit-text-stroke:.6px #fff;margin:8px 0 16px}
 .panel p .rt{display:block;margin-top:6px;font-size:11px;font-weight:500;letter-spacing:.5px;opacity:.55}
 .panel p{font-size:14px;line-height:1.48;color:#e6dcff;font-weight:500;letter-spacing:.4px;margin:10px 0 18px}
 #pause span.play::before{content:"";display:block;width:0;height:0;border-left:13px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
@@ -184,7 +184,7 @@ body:has(#overlay:not(.hidden)) #touch{visibility:hidden}
 #overlay .panel:not(.start){width:min(600px,100%);padding:12px 16px 14px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px 10px;overflow:hidden!important}
 #overlay .panel:not(.start)>.logo,#overlay .panel:not(.start)>.kicker,#overlay .panel:not(.start)>p,#overlay .panel:not(.start)>.timebox,#overlay .panel:not(.start)>.fine,#overlay .panel:not(.start)>.egg-row{flex:0 0 100%;margin-top:0;margin-bottom:0}
 #overlay .panel:not(.start)>.logo{font-size:31px;letter-spacing:3px;line-height:1.1}
-#overlay .panel:not(.start)>.kicker{font-size:11px;letter-spacing:5px}
+#overlay .panel:not(.start)>.kicker{font-size:13px;letter-spacing:5px}
 #overlay .panel:not(.start)>p{font-size:12.5px;line-height:1.32;margin:2px 0 4px}
 #overlay .panel:not(.start) button{flex:1 1 150px;width:auto!important;min-width:150px;max-width:260px;min-height:46px!important;margin:2px 0!important;padding:6px 10px}
 #overlay .panel:not(.start) button small{display:none}
@@ -243,7 +243,7 @@ body:has(#overlay:not(.hidden)) #touch{visibility:hidden}
 .panel.start .actions{flex-direction:row;justify-content:center;width:100%}
 .panel.start .actions>button{margin-left:auto;margin-right:auto}
 .panel.start .logo{font-size:clamp(40px,11vw,60px);letter-spacing:9px;padding-left:9px}
-.panel.start .kicker{color:#efe6ff}
+.panel.start .kicker{color:#fff;font-size:14px}
 .panel.start .tagline{animation:tgFloat 3s ease-in-out infinite}
 .panel.start #start{position:relative;overflow:hidden;animation:btnPulse 2.4s ease-in-out infinite}
 .panel.start #start::after{content:"";position:absolute;top:-20%;bottom:-20%;width:34%;left:-50%;background:linear-gradient(100deg,#fff0,#fffc,#fff0);transform:skewX(-20deg);animation:btnShine 3.2s ease-in-out infinite}
