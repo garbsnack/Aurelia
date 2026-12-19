@@ -338,7 +338,7 @@ const MENU_WAKE=["pointerdown","touchend","click","keydown"];
 const menuWake=()=>{if(active||$("#overlay").classList.contains("hidden"))return;if(!audioInit()||!audio)return;const go=()=>{if(audio.state!=="running"||!sound||active)return;MENU_WAKE.forEach(t=>removeEventListener(t,menuWake,true));startMusic(true)};audio.resume().then(go,()=>{});go()};MENU_WAKE.forEach(t=>addEventListener(t,menuWake,true));
 addEventListener("resize",resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);window.visualViewport?.addEventListener("resize",resize);addEventListener("orientationchange",()=>setTimeout(resize,120));resize();
 function rng(seed){let x=seed;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
-// One curve drives everything. Levels that introduce an upgrade (2,5,8,11,14,17,19) ease off, then climb.
+// One curve drives everything. Levels that introduce an upgrade (2,6,8,12,14,17,19) ease off, then climb.
 const CURVE=[0,.08,.16,.24,.32, .26,.36,.44,.52,.60, .50,.60,.68,.76,.82, .72,.80,.88,.94,1, .92,.96,1,1];
 const WORLD_SIZE=5,SHARDS_NEEDED=18,BOSS_LEVEL=23;
 let homeLevel=-1,eggs=new Set(),hearts=new Set(),checkpoint=null,egg=null,flag=null;
@@ -346,7 +346,7 @@ let assisted=false,revivedLevel=-1,adOpen=false,lastBreak=-1e9;
 // Ads. AD_CLIENT is the AdSense publisher id once Google has approved the game; AD_TEST shows labelled stand-ins until then.
 const AD_CLIENT="",AD_TEST=true;
 // Same thresholds as the upgrade rewards in nextLevel().
-function gearFor(i){return{jumps:i>=7?3:i>=1?2:1,spell:i>=16?3:i>=13?2:i>=4?1:0,dash:i>=10?1:0,wings:i>=18?1:0}}
+function gearFor(i){return{jumps:i>=7?3:i>=1?2:1,spell:i>=16?3:i>=13?2:i>=5?1:0,dash:i>=11?1:0,wings:i>=18?1:0}}
 // Longest horizontal gap the hero can clear, simulated with the real physics. rise>0 means the landing is higher.
 function jumpReach(jumps,rise,glide){let y=0,vy=-.82,x=0,used=1;for(let t=0;t<6000;t+=STEP){const g=glide&&used>=jumps&&vy>0;if(g)vy=Math.min(vy,.28);vy+=(g?.00065:.0024)*STEP;y+=vy*STEP;x+=.264*STEP;if(vy>=0&&used<jumps){vy=-.78;used++}if(vy>0&&y>=-rise)break}return x+26}
 const HEART_LEVELS=[2,5,8,11,14,17,19,22];
@@ -467,7 +467,7 @@ gems=[];enemies=[];let softN=0,hardN=0;
 const pool=level<4?[0]:level<7?[1]:level<9?[1,2]:level>=20?[5]:[1,2,3];
 // The realm that introduces a monster opens with one of it, alone.
 let intro={4:1,7:2,9:3,20:5}[level];
-const armoredAt=level>=20?Array.from({length:count},(_,i)=>i).filter(i=>i%3===1):level<10?[]:level<13?[3]:level<17?[2,count-2]:[2,Math.floor(count/2)+1,count-1];
+const armoredAt=level>=20?Array.from({length:count},(_,i)=>i).filter(i=>i%3===1):level<11?[]:level<13?[3]:level<17?[2,count-2]:[2,Math.floor(count/2)+1,count-1];
 const speed=.0014+.0030*d;
 function addEnemy(p,t,type,range){const hp=type===4?20:type===5?2:type===0?2:type===2?3:type===1?(level>=13?4:3):6;
  const baseX=p.x+p.w*t;
@@ -1076,9 +1076,9 @@ function nextLevel(){
  let cleared=level+1,speed=player.vx;split(cleared);level++;shards=0;initLevel();
  let reward=null;
  if(level===1 && upgrades.jumps<2){upgrades.jumps=2;reward={icon:"✦",title:"DOUBLE JUMP",hint:"Jump again in mid-air."}}
- if(level===4 && upgrades.spell<1){upgrades.spell=1;reward={icon:"✧",title:"QUICK LIGHT",hint:"Blue monsters fall in one blast. Fire: X or SHIFT."}}
+ if(level===5 && upgrades.spell<1){upgrades.spell=1;reward={icon:"✧",title:"QUICK LIGHT",hint:"Blue monsters fall in one blast. Fire: X or SHIFT."}}
  if(level===7 && upgrades.jumps<3){upgrades.jumps=3;reward={icon:"✧",title:"TRIPLE JUMP",hint:"Jump a third time in mid-air."}}
- if(level===10 && !upgrades.dash){upgrades.dash=1;reward={icon:"»",title:"DASH",hint:"Press C or tap DASH to smash through armor."}}
+ if(level===11 && !upgrades.dash){upgrades.dash=1;reward={icon:"»",title:"DASH",hint:"Press C or tap DASH to smash through armor."}}
  if(level===13 && upgrades.spell<2){upgrades.spell=2;reward={icon:"✧",title:"PIERCING LIGHT",hint:"Blasts hit harder and pierce through monsters."}}
  if(level===16 && upgrades.spell<3){upgrades.spell=3;reward={icon:"✧",title:"ARCANE LIGHT",hint:"Any unarmored monster falls in one blast."}}
  if(level===18 && !upgrades.wings){upgrades.wings=1;reward={icon:"✧",title:"PHOENIX WINGS",hint:"Hold jump while falling to glide."}}
