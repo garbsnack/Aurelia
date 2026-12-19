@@ -497,7 +497,7 @@ for(let i=1;i<platforms.length-1;i++){
  if(stompRow)softN+=many;else hardN+=many;
  for(let j=0;j<many;j++){
   const t=many===1?.64:(j===0?.46:.82); // the left edge stays clear as a landing spot
-  if(level>=20&&many===2&&j===1&&addAirGhost(p,platforms[i+1]))continue;
+  if(level>=20&&many===2&&j===1){addAirGhost(p,platforms[i+1])||addAirGhost(platforms[i-1],p);continue}
   addEnemy(p,t,kinds[(i+j+level)%kinds.length],Math.min(46,p.w*(many===1?.18:.1)));
  }
 }
