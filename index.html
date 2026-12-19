@@ -28,7 +28,7 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 #touch{position:absolute;z-index:5;left:0;right:0;bottom:0;height:112px;padding:8px 4px max(8px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none;background:transparent}
 #directionPad{transform:none;display:flex;align-items:center;gap:0;width:210px;height:76px;border-radius:22px;overflow:hidden;pointer-events:auto;touch-action:none;border:2px solid #ffffffed;background:linear-gradient(145deg,#8e69d9,#392276);box-shadow:0 5px 0 #170b43,0 0 16px #bca0ff66,inset 0 1px 5px #fff5}
 #directionPad button{width:50%;height:100%;border:0;border-radius:0;background:transparent;color:#fff;font-size:30px;font-weight:1000;touch-action:none;box-shadow:none}
-#directionPad button+button{border-left:1px solid #ffffff77}
+#directionPad button{display:flex!important;align-items:center;justify-content:center;padding:0!important}#directionPad button+button{border-left:1px solid #ffffff77}
 #directionPad button.active{background:linear-gradient(145deg,#c1a8ff88,#7654c288);box-shadow:inset 0 0 16px #fff5}
 #rightActions{transform:none;display:flex;align-items:flex-end;gap:9px;pointer-events:auto}
 #rightActions #spell{position:relative;left:auto;bottom:auto;transform:none;width:68px;height:68px;flex:none}
@@ -62,7 +62,7 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 #bossbar .bb i{display:block;height:100%;transform-origin:left;background:linear-gradient(90deg,#b66bff,#ffe27a)}
 @media(max-width:699px){#keyguide{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 86px);gap:4px;padding:5px;width:98%;flex-wrap:wrap}.keyhint{min-width:55px;padding:4px 5px}.keyhint b{font-size:10px}.keyhint em{font-size:7px}}
 @media(min-width:700px){#root{width:100%;max-width:none;margin:0}#touch{max-width:none;left:0;right:0;width:100%;transform:none}}
-#touch{position:fixed!important;inset:auto 0 0 0!important;width:100vw!important;height:0!important;padding:0!important;overflow:visible!important;pointer-events:none!important;z-index:5000!important}#directionPad{position:fixed!important;left:max(8px,env(safe-area-inset-left))!important;right:auto!important;bottom:calc(20px + env(safe-area-inset-bottom))!important;margin:0!important;transform:none!important;pointer-events:auto!important}#rightActions{position:fixed!important;right:max(8px,env(safe-area-inset-right))!important;left:auto!important;bottom:calc(20px + env(safe-area-inset-bottom))!important;margin:0!important;transform:none!important;gap:6px!important;pointer-events:auto!important}
+#touch{position:fixed!important;inset:auto 0 0 0!important;width:100vw!important;height:0!important;padding:0!important;overflow:visible!important;pointer-events:none!important;z-index:5000!important}#directionPad{position:fixed!important;left:max(6px,calc(env(safe-area-inset-left) - 34px))!important;right:auto!important;bottom:calc(20px + env(safe-area-inset-bottom))!important;margin:0!important;transform:none!important;pointer-events:auto!important}#rightActions{position:fixed!important;right:max(6px,calc(env(safe-area-inset-right) - 34px))!important;left:auto!important;bottom:calc(20px + env(safe-area-inset-bottom))!important;margin:0!important;transform:none!important;gap:6px!important;pointer-events:auto!important}
 /* Input-specific layouts: never show touch buttons and keyboard legend together. */
 @media (hover:hover) and (pointer:fine){
   #touch{display:none!important}
@@ -196,7 +196,7 @@ body:has(#overlay:not(.hidden)) #touch{visibility:hidden}
 </main>
 <div id="touch">
  <div id="directionPad" role="group" aria-label="Move left and right">
-  <button id="left" aria-label="Move left">‹</button><button id="right" aria-label="Move right">›</button>
+  <button id="left" aria-label="Move left"><svg viewBox="0 0 24 24" width="28" height="28" style="pointer-events:none;display:block;margin:auto"><path d="M16 4 L8 12 L16 20" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="right" aria-label="Move right"><svg viewBox="0 0 24 24" width="28" height="28" style="pointer-events:none;display:block;margin:auto"><path d="M8 4 L16 12 L8 20" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
  </div>
  <div id="rightActions" aria-label="Action controls">
   <button id="dash" class="control action" aria-label="Dash, C" style="display:none">»<small>DASH</small></button>
@@ -944,7 +944,7 @@ const directionPad=$("#directionPad"),leftKey=$("#left"),rightKey=$("#right");
 const touchDock=$("#touch"),rightActions=$("#rightActions");
 document.body.appendChild(touchDock);
 Object.assign(touchDock.style,{position:"fixed",left:"0",right:"0",bottom:"0",width:"100vw",height:"0",padding:"0",overflow:"visible",pointerEvents:"none",zIndex:"5000",transform:"none"});
-Object.assign(directionPad.style,{position:"fixed",left:"max(12px, env(safe-area-inset-left))",right:"auto",bottom:"calc(8px + env(safe-area-inset-bottom))",margin:"0",transform:"none",pointerEvents:"auto"});
+Object.assign(directionPad.style,{position:"fixed",left:"max(6px, calc(env(safe-area-inset-left) - 34px))",right:"auto",bottom:"calc(8px + env(safe-area-inset-bottom))",margin:"0",transform:"none",pointerEvents:"auto"});
 Object.assign(rightActions.style,{position:"fixed",left:"auto",right:"max(12px, env(safe-area-inset-right))",bottom:"calc(8px + env(safe-area-inset-bottom))",margin:"0",transform:"none",pointerEvents:"auto"});
 
 let directionPointer=null;
