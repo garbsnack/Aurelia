@@ -105,12 +105,12 @@ body:has(#overlay:not(.hidden)) #touch{visibility:hidden}
 @keyframes hurtfx{0%{opacity:0}12%{opacity:.85}100%{opacity:0}}
 @keyframes lost{0%,100%{transform:none}10%,30%,50%{transform:scale(1.5) translateX(-4px);background:#e0174e}20%,40%{transform:scale(1.5) translateX(4px);background:#e0174e}75%{transform:scale(1.15);background:#e0174e}}
 /* Low, wide thumb buttons: they stay under the platforms, and fire sits well apart from jump. */
-#directionPad{height:46px!important;width:250px!important}
+#directionPad{height:60px!important;width:250px!important}
 #rightActions{display:flex!important;gap:10px!important;align-items:flex-end}
 #rightActions #jump,#rightActions #spell,#rightActions #dash{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1;padding:0;margin:0}
-#rightActions #dash{order:1;width:77px!important;height:49px!important;border-radius:25px!important}
-#rightActions #spell{order:3;width:84px!important;height:49px!important;border-radius:25px!important}
-#rightActions #jump{order:2;width:95px!important;height:54px!important;border-radius:27px!important}
+#rightActions #dash{order:1;width:77px!important;height:62px!important;border-radius:31px!important}
+#rightActions #spell{order:3;width:84px!important;height:62px!important;border-radius:31px!important}
+#rightActions #jump{order:2;width:95px!important;height:68px!important;border-radius:34px!important}
 #rightActions #dash.wait{opacity:.45!important}
 #overlay .panel:has(#revive) #revive,#overlay .panel:has(#revive) #again,#overlay .panel:has(#revive) #restartRun{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:min(320px,100%);min-height:52px;margin:8px auto}
 .fine{font-size:11px;line-height:1.35;color:#d9caff;margin:8px 0 12px}
