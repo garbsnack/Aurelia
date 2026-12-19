@@ -48,6 +48,7 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 .kicker{font-family:"Julius Sans One","Exo 2",sans-serif;font-size:10px;letter-spacing:4px;font-weight:400;color:#efe6ff;text-shadow:0 0 10px #b08cffaa;margin:8px 0 16px}
 .panel p .rt{display:block;margin-top:6px;font-size:11px;font-weight:600;letter-spacing:.5px;opacity:.55}
 .panel p{font-size:14px;line-height:1.48;color:#f5edff;font-weight:650;margin:10px 0 18px}
+#pause span.play::before{content:"";display:block;width:0;height:0;border-left:13px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
 .primary{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;font-family:"Julius Sans One","Exo 2",sans-serif;letter-spacing:2px;border:1px solid #9a84ee;border-radius:17px;padding:13px 23px;background:linear-gradient(#8a72e0,#6b50cc);color:#f4efff;font-size:14px;font-weight:400;-webkit-text-stroke:.5px currentColor;box-shadow:none}
 .secondary{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;margin:10px auto 0;border:0;background:transparent;color:#e5d8ff;font-family:"Julius Sans One","Exo 2",sans-serif;font-size:13px;letter-spacing:2px;font-weight:400;padding:8px}
 .icon-key{display:block;font-size:8px;line-height:1;font-weight:1000;letter-spacing:.3px;color:#fff0a0}.button-key{display:block;font-family:"Julius Sans One","Exo 2",sans-serif;font-size:9px;line-height:1.2;font-weight:400;letter-spacing:1.5px;color:#f4efff;background:#ffffff22;border:1px solid #ffffff44;border-radius:6px;padding:3px 7px}.secondary .button-key{color:#e6deff;background:#ffffff18;border-color:#ffffff55}
@@ -1059,8 +1060,8 @@ function offerReward(id,label,ok0,name){let t0=performance.now();
  const add=show=>{const again=$("#again")||$("#restartRun");if(!again||$("#"+id))return;const b=document.createElement("button");b.id=id;b.className="primary";b.innerHTML="<span>"+label.replace(" · ","<br>")+"</span>";b.onclick=show;again.before(b)};
  if(window.__plat){if(window.__plat.rewardedReady())add(()=>{$("#"+id).remove();t0=performance.now();window.__plat.rewarded(ok,()=>{})});return}
  if(AD_CLIENT&&window.adBreak){window.adBreak({type:"reward",name,beforeAd:()=>{adOpen=true;t0=performance.now()},afterAd:()=>{adOpen=false},beforeReward:add,adViewed:ok,adDismissed:()=>{$("#"+id)?.remove()}});return}
- if(AD_TEST)add(()=>{$("#"+id).remove();t0=performance.now();testAd(label.replace("▶ ",""),5,ok0)})}
-function offerRevive(){offerReward("revive","▶ WATCH AD · CONTINUE HERE",revive,"continue-here")}
+ if(AD_TEST)add(()=>{$("#"+id).remove();t0=performance.now();testAd(label,5,ok0)})}
+function offerRevive(){offerReward("revive","WATCH AD · CONTINUE HERE",revive,"continue-here")}
 window.__amState=()=>active&&!paused&&!adOpen;
 function revive(){bossBar();const spot=player.safe||{x:100,y:H*.71-34};revivedLevel=level;assisted=true;lives=1;Object.assign(player,{x:spot.x,y:spot.y,vx:0,vy:0,jumps:0,air:0,dying:0,inv:2500,hurt:1500,chain:0,stomped:false,boost:0,dash:0,trail:[]});enemies.forEach(e=>{if(Math.abs(e.x-spot.x)<230)e.dead=true});bolts=[];eshots=[];dashReady=true;keys.l=keys.r=false;camera=Math.max(0,Math.min(levels[level].length-W,spot.x-W*.38));acc=0;updateHud();showRecords();$("#overlay").classList.add("hidden");active=true;paused=false;last=performance.now();startMusic();ring(player.x,player.y,"#a4faff",90,5);sfx("respawn");scheduleLoop()}
 const cpHere=()=>!!checkpoint;
@@ -1155,7 +1156,7 @@ addEventListener("keydown",e=>{if(adOpen)return;
  if(k==="c"&&!e.repeat)dash();
  if((k==="p"||k==="escape")&&!e.repeat){
    if(active){
-     paused=!paused;$("#pause span").textContent=paused?"▶":"Ⅱ";if(paused){$("#toast").textContent="PAUSED";$("#toast").style.opacity=1}else $("#toast").style.opacity=0;
+     paused=!paused;setPauseIcon(paused);if(paused){$("#toast").textContent="PAUSED";$("#toast").style.opacity=1}else $("#toast").style.opacity=0;
      sfx(paused?"pause":"resume");
      if(!paused){last=performance.now();refreshRunTimer();scheduleLoop()}
    }
@@ -1171,7 +1172,8 @@ addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k==="arrowleft"||k==
 window.addEventListener("blur",()=>{fingers.clear();keys.l=false;keys.r=false;glideHeld=false});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&active&&!paused)$("#pause").click()});
 requestAnimationFrame(()=>$("#start")?.focus({preventScroll:true}));
-$("#start").onclick=startGame;const restartRun=()=>{$("#pause span").textContent="Ⅱ";$("#toast").style.opacity=0;startGame()};$("#restart").onclick=restartRun;$("#pause").onclick=()=>{if(!active)return;paused=!paused;$("#pause span").textContent=paused?"▶":"Ⅱ";if(paused){$("#toast").textContent="PAUSED";$("#toast").style.opacity=1}else $("#toast").style.opacity=0;sfx(paused?"pause":"resume");if(!paused){last=performance.now();refreshRunTimer();scheduleLoop()}else refreshRunTimer()};
+$("#start").onclick=startGame;function setPauseIcon(p){const e=$("#pause span");e.textContent=p?"":"Ⅱ";e.classList.toggle("play",p)}
+const restartRun=()=>{setPauseIcon(false);$("#toast").style.opacity=0;startGame()};$("#restart").onclick=restartRun;$("#pause").onclick=()=>{if(!active)return;paused=!paused;setPauseIcon(paused);if(paused){$("#toast").textContent="PAUSED";$("#toast").style.opacity=1}else $("#toast").style.opacity=0;sfx(paused?"pause":"resume");if(!paused){last=performance.now();refreshRunTimer();scheduleLoop()}else refreshRunTimer()};
 $("#music").onclick=()=>{sfx("click");sound=!sound;$("#music span").textContent=sound?"♫":"♪̸";if(sound){audioInit();startMusic()}else stopMusic()};
 $("#menusound").onclick=()=>{sfx("click");sound=!sound;$("#music span").textContent=$("#menusound span").textContent=sound?"♫":"♪̸";if(sound){audioInit();startMusic()}else stopMusic()};
 initLevel();render();showRecords();loadRecord();
