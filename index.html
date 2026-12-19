@@ -812,7 +812,7 @@ function bossDamage(n){const b=boss;if(b.shield||b.ph<1||b.ph>3||b.hits<=0)retur
 function bossNext(){const b=boss;if(b.ph>=3)for(const o of b.orbs.slice(0,16))stars(o.x,o.y,"#ffe27a",2);b.orbs=[];b.waves=[];b.beams=[];b.vol=0;
  if(b.ph>=3){b.ph=4;b.s="die";b.st=0;b.shield=true;bsfx("die");showPerk('<div class="perk-t">THE HOLLOW STAR FALLS</div><div class="perk-s">THE STAR RETURNS TO THE SKY</div>');return}
  b.ph++;b.hits=BOSS_HITS[b.ph-1];b.s="shift";b.st=0;b.shield=true;b.cast=0;bsfx("phase");sweep(160,30,1,"sine",.12);ring(b.x,b.y,"#ffffff",b.r*2.4,6);ring(b.x,b.y,"#ffe27a",b.r*3.2,4);stars(b.x,b.y,"#ffe27a",16);
- heart={x:b.wd/2,y:H*.71-70,got:false}}
+ heart={x:b.wd/2,y:H*.71-44,got:false}}
 function bossBolt(b){const m=boss;if(!m||b.bh||m.ph<1||m.ph>3)return;if(Math.hypot(b.x-m.x,b.y-m.y)>=m.r+(b.radius||9)+4)return;b.bh=true;
  if(m.shield){m.sf=220;bsfx("ping");addBurst(b.x,b.y,"#9ff3ff",10);b.hit=true}else{bossDamage(1);if(!b.pierce)b.hit=true}}
 function bossOrb(x,y,a,v,life=4600){boss.orbs.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life,ph:Math.random()*6})}
