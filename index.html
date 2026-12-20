@@ -437,7 +437,7 @@ function placeExtras(){egg=null;flag=null;const jumps=gearFor(level).jumps,used=
  if(homeLevel>=0){gems.forEach(g=>g.got=true);shards=SHARDS_NEEDED}}
 function updateExtras(){const near=(o,r)=>o&&Math.hypot(player.x-o.x,player.y-o.y)<r;
  if(egg&&near(egg,egg.shell?44:34)&&(egg.shell?player.dash>0:upgrades.jumps>=egg.need)){eggs.add(level);lives=Math.min(MAX_LIVES,lives+1);addBurst(egg.x,egg.y,"#ffe27a",44);stars(egg.x,egg.y,"#fff6b0",14);ring(egg.x,egg.y,"#ffe27a",110,6);sfx("upgrade");egg=null;updateHud();if(eggs.size===EGG_LEVELS)eggFinale()}
- if(flag&&!flag.got&&near(flag,36)){flag.got=true;checkpoint={level,x:flag.spawn.x,y:flag.spawn.y};ring(flag.x,flag.y,"#7dffb0",110,6);stars(flag.x,flag.y,"#d8ffe6",12);sfx("open")}
+ if(flag&&!flag.got&&near(flag,36)){flag.got=true;checkpoint={level,x:flag.spawn.x,y:flag.spawn.y,lives,used:false};ring(flag.x,flag.y,"#7dffb0",110,6);stars(flag.x,flag.y,"#d8ffe6",12);sfx("open")}
  if(level>0&&keys.l&&player.x<=40&&!boss&&!(player.dying>0)){homeLevel=homeLevel<0?level:homeLevel;travel(level-1)}}
 // All ten golden eggs: its own screen, drifting eggs inside the panel only, then the run goes on.
 function showPerk(html){const p=document.createElement("div");p.id="perk";p.innerHTML=html;$("#perk")?.remove();document.body.appendChild(p);setTimeout(()=>p.remove(),4800)}
@@ -907,7 +907,7 @@ function initBoss(L){
  player={x:Wd*.14,y:fy-34,vx:0,vy:0,w:40,h:48,ground:true,inv:0,face:1,spell:0,jumps:0,air:0,buffer:0,boost:0,chain:0,stomped:false,dash:0};
  camera=0;worldTime=0;particles=[];bolts=[];eshots=[];dashReady=true;gems=[];enemies=[];egg=null;flag=null;heart=null;shards=0;
  portal={x:1e9,y:0,open:false,warned:false};
- checkpoint={level:BOSS_LEVEL-1,pre:true};
+ checkpoint={level:BOSS_LEVEL-1,pre:true,lives,used:false};
  boss={wd:Wd,x:Wd/2,y:-150,r:74,ph:0,hits:BOSS_HITS[0],t:0,s:"intro",st:0,shield:true,hurt:0,sf:0,cast:0,fire:900,vol:0,a:0,nova:3000,slams:0,orbs:[],waves:[],beams:[],dieT:0,total:BOSS_HITS.reduce((a,c)=>a+c,0)};
  $("#leveltag").style.display="none";bossBar();updateHud()}
 function bossHurt(){if(player.inv>0||player.dash>0||player.dying>0||!active)return false;player.vy=-.22;player.ground=false;player.inv=900;player.vx=-player.face*.24;lives--;updateHud();lifeLost();if(lives<=0){end(false);return true}addBurst(player.x,player.y,"#ff6fba",16);return true}
@@ -1128,11 +1128,11 @@ function offerReward(id,label,ok0,name){let t0=performance.now();
 function offerRevive(){offerReward("revive","WATCH AD · CONTINUE HERE",revive,"continue-here")}
 window.__amState=()=>active&&!paused&&!adOpen;
 function revive(){bossBar();const spot=player.safe||{x:100,y:H*.71-34};revivedLevel=level;assisted=true;lives=1;Object.assign(player,{x:spot.x,y:spot.y,vx:0,vy:0,jumps:0,air:0,dying:0,inv:2500,hurt:1500,chain:0,stomped:false,boost:0,dash:0,trail:[]});enemies.forEach(e=>{if(Math.abs(e.x-spot.x)<230)e.dead=true});bolts=[];eshots=[];dashReady=true;keys.l=keys.r=false;camera=Math.max(0,Math.min(levels[level].length-W,spot.x-W*.38));acc=0;updateHud();showRecords();$("#overlay").classList.add("hidden");active=true;paused=false;last=performance.now();startMusic();ring(player.x,player.y,"#a4faff",90,5);sfx("respawn");scheduleLoop()}
-const cpHere=()=>!!checkpoint;
+const cpHere=()=>!!checkpoint&&!checkpoint.used;
 // Lost the fight: back to the last platform of the level before it. The shards still count, and the boss is whole again.
-function retryBoss(){level=BOSS_LEVEL-1;upgrades=gearFor(level);lives=1;initLevel();gems.forEach(g=>g.got=true);shards=SHARDS_NEEDED;const f=platforms[platforms.length-1];Object.assign(player,{x:f.x+70,y:f.y-34,vx:0,vy:0,jumps:0,air:0,dying:0,inv:1500,hurt:1500});checkpoint={level,x:player.x,y:player.y};enemies.forEach(e=>{if(Math.abs(e.x-player.x)<260)e.dead=true});camera=Math.max(0,Math.min(levels[level].length-W,player.x-W*.38));acc=0;updateHud();$("#overlay").classList.add("hidden");active=true;paused=false;last=performance.now();startMusic();scheduleLoop()}
+function retryBoss(){const keepLives=Math.max(1,checkpoint.lives||1);level=BOSS_LEVEL-1;upgrades=gearFor(level);lives=keepLives;initLevel();lives=keepLives;gems.forEach(g=>g.got=true);shards=SHARDS_NEEDED;const f=platforms[platforms.length-1];Object.assign(player,{x:f.x+70,y:f.y-34,vx:0,vy:0,jumps:0,air:0,dying:0,inv:1500,hurt:1500});checkpoint={level,x:player.x,y:player.y,lives:keepLives,used:true};enemies.forEach(e=>{if(Math.abs(e.x-player.x)<260)e.dead=true});camera=Math.max(0,Math.min(levels[level].length-W,player.x-W*.38));acc=0;updateHud();$("#overlay").classList.add("hidden");active=true;paused=false;last=performance.now();startMusic();scheduleLoop()}
 // The checkpoint may lie in an earlier level or chapter: the run goes back there and the shards behind the flag count as taken.
-function retryCheckpoint(){if(boss){retryBoss();return}lives=1;bossBar();acc=0;active=true;paused=false;if(checkpoint.level!==level){level=checkpoint.level;homeLevel=-1;initLevel();let n=0;gems.forEach(g=>{if(g.x<checkpoint.x){g.got=true;n++}});shards=n}respawn();updateHud();$("#overlay").classList.add("hidden");last=performance.now();startMusic();scheduleLoop()}
+function retryCheckpoint(){if(boss){retryBoss();return}lives=Math.max(1,checkpoint.lives||1);checkpoint.used=true;bossBar();acc=0;active=true;paused=false;if(checkpoint.level!==level){level=checkpoint.level;homeLevel=-1;initLevel();let n=0;gems.forEach(g=>{if(g.x<checkpoint.x){g.got=true;n++}});shards=n}respawn();updateHud();$("#overlay").classList.add("hidden");last=performance.now();startMusic();scheduleLoop()}
 // An unlocked upgrade gets its own popup before the level starts. The run clock stands still while it is open.
 function upgradePopup(r){active=false;keys.l=keys.r=false;glideHeld=false;sfx("upgrade");render();const o=$("#overlay");
  o.innerHTML='<div class="panel"><div class="orn" aria-hidden="true"><i></i><b>'+r.icon+'</b><i></i></div><div class="logo">'+r.title+'</div><div class="kicker">UPGRADE UNLOCKED</div><p>'+r.hint+'</p><button class="primary" id="upgradeGo"><span>START LEVEL '+(level+1)+'</span><small class="button-key">PRESS ENTER</small></button></div>';
