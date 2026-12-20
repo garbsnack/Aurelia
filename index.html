@@ -125,6 +125,7 @@ body:has(#overlay:not(.hidden)) #touch{visibility:hidden}
 #rightActions #dash.wait{opacity:.45!important}
 #overlay .panel:has(#revive) #revive,#overlay .panel:has(#revive) #again,#overlay .panel:has(#revive) #restartRun{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:min(320px,100%);min-height:52px;margin:8px auto}
 .fine{font-size:11px;line-height:1.35;color:#d9caff;margin:8px 0 12px}
+#confirmView{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:#05011cd0;padding:10px}#confirmView .panel{width:min(360px,92vw);border:2px solid #ffe9a8;box-shadow:0 0 0 5px #ffffff1c,0 0 50px #b08cffaa;padding:16px 18px 18px}#confirmView .logo{font-size:26px;margin-bottom:6px}#confirmView p{margin:0 0 14px;font-size:14px;color:#e6dcff}#confirmView .row{display:flex;gap:10px}#confirmView .primary{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 10px}
 #boardView{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:#05011cee;padding:10px}#overlay #boardView .panel{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center;gap:6px;width:min(460px,92vw)!important;max-width:92vw;max-height:92vh;overflow-y:auto;overflow-x:hidden;padding:12px 14px}#overlay #boardView .panel>*{flex:none!important}#boardView #board{width:100%;margin-top:4px}#overlay #boardView #boardClose{width:min(220px,100%)!important}
 #board{margin-top:10px;display:flex;flex-direction:column;gap:3px}.brow{display:grid;grid-template-columns:34px 1fr 72px 40px;gap:6px;align-items:center;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;padding:3px 8px;border-radius:9px;background:#ffffff14;text-align:center}.brow span:nth-child(2){text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .egg-row{display:flex;justify-content:center;gap:6px;margin:2px 0 10px}.egg-row i{width:18px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe0,#ffb727);border:2px solid #fff;animation:eggbob 1.6s ease-in-out infinite}
@@ -1169,6 +1170,7 @@ addEventListener("keydown",e=>{if(adOpen)return;
  if(e.target instanceof HTMLInputElement){if(e.key==="Enter")$("#send")?.click();return}
  const k=e.key.toLowerCase();
  const focusedButton=e.target instanceof HTMLElement?e.target.closest("button"):null;
+ if($("#confirmView")){e.preventDefault();if(!e.repeat){if(k==="escape")closeAsk(true);else if(k==="enter"||k===" ")focusedButton?.click()}return}
  // Enter activates only the currently visible button. It never restarts a running game.
  if(k==="enter"&&!e.repeat){
    e.preventDefault();
@@ -1194,7 +1196,7 @@ addEventListener("keydown",e=>{if(adOpen)return;
      if(!paused){last=performance.now();refreshRunTimer();scheduleLoop()}
    }
  }
- if(k==="r"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)restartRun();return}
+ if(k==="r"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)askRestart();return}
   if(k==="m"&&!e.repeat){
    sound=!sound;$("#music span").textContent=sound?"♫":"♪̸";{const ms=$("#menusound span");if(ms)ms.textContent=sound?"♫":"♪̸"}
    if(sound){audioInit();startMusic()}else stopMusic();
@@ -1206,7 +1208,12 @@ window.addEventListener("blur",()=>{fingers.clear();keys.l=false;keys.r=false;gl
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&active&&!paused)$("#pause").click()});
 requestAnimationFrame(()=>$("#start")?.focus({preventScroll:true}));
 $("#start").onclick=startGame;function setPauseIcon(p){const e=$("#pause span");if(e.classList.contains("play")===p)return;e.textContent=p?"":"Ⅱ";e.classList.toggle("play",p)}
-const restartRun=()=>{setPauseIcon(false);$("#toast").style.opacity=0;startGame()};$("#restart").onclick=restartRun;$("#pause").onclick=()=>{if(!active)return;paused=!paused;setPauseIcon(paused);if(paused){$("#toast").textContent="PAUSED";$("#toast").style.opacity=1}else $("#toast").style.opacity=0;sfx(paused?"pause":"resume");if(!paused){last=performance.now();refreshRunTimer();scheduleLoop()}else refreshRunTimer()};
+const restartRun=()=>{setPauseIcon(false);$("#toast").style.opacity=0;startGame()};
+// The retry button asks first, so a stray tap never throws a run away. The game waits while the question is open.
+let askWasPaused=false;
+function closeAsk(resume){const v=$("#confirmView");if(!v)return;v.remove();if(resume&&!askWasPaused&&active&&paused){paused=false;setPauseIcon(false);last=performance.now();refreshRunTimer();scheduleLoop()}}
+function askRestart(){if(!active){restartRun();return}if($("#confirmView"))return;askWasPaused=paused;if(!paused){paused=true;setPauseIcon(true);refreshRunTimer()}const v=document.createElement("div");v.id="confirmView";v.innerHTML='<div class="panel" role="alertdialog" aria-label="Start over?"><div class="logo">START OVER?</div><p>Your current run will be lost.</p><div class="row"><button class="primary" id="askNo"><span>KEEP PLAYING</span></button><button class="primary" id="askYes"><span>START OVER</span></button></div></div>';document.body.appendChild(v);$("#askNo").onclick=()=>closeAsk(true);$("#askYes").onclick=()=>{closeAsk(false);restartRun()};$("#askNo").focus({preventScroll:true})}
+$("#restart").onclick=askRestart;$("#pause").onclick=()=>{if(!active)return;paused=!paused;setPauseIcon(paused);if(paused){$("#toast").textContent="PAUSED";$("#toast").style.opacity=1}else $("#toast").style.opacity=0;sfx(paused?"pause":"resume");if(!paused){last=performance.now();refreshRunTimer();scheduleLoop()}else refreshRunTimer()};
 $("#music").onclick=()=>{sfx("click");sound=!sound;$("#music span").textContent=sound?"♫":"♪̸";if(sound){audioInit();startMusic()}else stopMusic()};
 $("#menusound").onclick=()=>{sfx("click");sound=!sound;$("#music span").textContent=$("#menusound span").textContent=sound?"♫":"♪̸";if(sound){audioInit();startMusic()}else stopMusic()};
 initLevel();render();showRecords();loadRecord();
