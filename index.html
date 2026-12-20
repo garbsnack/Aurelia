@@ -1139,8 +1139,9 @@ function upgradePopup(r){active=false;keys.l=keys.r=false;glideHeld=false;sfx("u
  o.classList.remove("hidden");$("#upgradeGo").onclick=()=>{sfx("click");o.classList.add("hidden");o.innerHTML="";acc=0;last=performance.now();active=true;scheduleLoop()}}
 function nextLevel(){
  visualFx("level");sfx("level");
- if(homeLevel>=0){const speed=player.vx;travel(level+1);player.vx=speed;return}
- let cleared=level+1,speed=player.vx;split(cleared);level++;shards=0;initLevel();
+ const keep={chain:player.chain,boost:player.boost,stomped:player.stomped},restore=()=>Object.assign(player,keep);
+ if(homeLevel>=0){const speed=player.vx;travel(level+1);player.vx=speed;restore();return}
+ let cleared=level+1,speed=player.vx;split(cleared);level++;shards=0;initLevel();restore();
  let reward=null;
  if(level===1 && upgrades.jumps<2){upgrades.jumps=2;reward={icon:"✦",title:"DOUBLE JUMP",hint:"Jump again in mid-air."}}
  if(level===5 && upgrades.spell<1){upgrades.spell=1;reward={icon:"✧",title:"QUICK LIGHT",hint:"Blue monsters fall in one blast. Fire: X or SHIFT."}}
