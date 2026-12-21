@@ -909,7 +909,7 @@ function drawThorn(e,x,y){const t=worldTime*.006+e.phase,blue=e.type===1;
 // Hero: round and white with a small gold crown, no ears. A shimmering blue cape trails behind her, swinging out the other way when she turns and lifting when she falls.
 // The face follows what she is doing: bright when jumping, fierce when firing or dashing, determined when running, wincing when hurt, wide-eyed when falling.
 // The cape of the cover: deep blue, gold hem, gold stars. It always sweeps back from the shoulders; the faster she runs the longer and livelier it gets.
-const STAR_UV=[[.3,.5],[.5,.26],[.5,.7],[.72,.48]];
+const STAR_UV=[[.24,.62,1],[.42,.3,.8],[.55,.62,1.1],[.66,.36,.75]];
 function drawCape(cx,cy,t){
  const m=Math.min(1,Math.abs(cx)),sw=.32+m*.68,fl=1.6+m*6,lift=cy*7,w=k=>Math.sin(t*.02+k*1.7)*fl;
  // long flowing royal mantle: wide at the shoulders, wavy hem, trails behind when running
@@ -922,7 +922,7 @@ function drawCape(cx,cy,t){
  // four stars at fixed places on the mantle (a staggered diamond, evenly spread). They follow the cape's own shape, never jump or disappear, and sit well inside it in every pose.
  const Pa=[-24,-6],Pb=[-18,20],bil=(u,v)=>{const ax=Pa[0]+(T[0]-Pa[0])*u,ay=Pa[1]+(T[1]-Pa[1])*u,bx=Pb[0]+(L[0]-Pb[0])*u,by=Pb[1]+(L[1]-Pb[1])*u;return[ax+(bx-ax)*v,ay+(by-ay)*v]};
  ctx.fillStyle="#fff2b0";
- for(const[u,v]of STAR_UV){const[x,y]=bil(u*(.78+.22*m),.5+(v-.5)*(.66+.26*m)),sz=3.1+m;ctx.beginPath();for(let i=0;i<8;i++){const an=i*Math.PI/4,rr=i%2?sz*.24:sz;ctx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}ctx.closePath();ctx.fill()}
+ for(const[u,v,k]of STAR_UV){const[x,y]=bil(u*(.78+.22*m),.5+(v-.5)*(.66+.26*m)),sz=(3.1+m)*k;ctx.beginPath();for(let i=0;i<8;i++){const an=i*Math.PI/4,rr=i%2?sz*.24:sz;ctx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}ctx.closePath();ctx.fill()}
  ctx.restore()}
 function drawHero(){let x=player.x-camera,y=player.y;ctx.save();if(player.hurt>0&&Math.floor(player.hurt/130)%2)ctx.globalAlpha=.15;ctx.translate(x,y);ctx.scale(player.face,1);let bob=Math.sin(worldTime*.012)*2;ctx.translate(0,bob);ctx.shadowColor="#fff0a5";ctx.shadowBlur=GLOW*(18);
  // cape first, behind everything
