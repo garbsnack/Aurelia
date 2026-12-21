@@ -323,8 +323,8 @@ body.inrun:has(#overlay:not(.hidden)) #touch{visibility:visible}body.inrun #righ
  <div class="kg-row">
   <button class="keyhint" type="button" tabindex="-1" aria-label="Move: A and D"><b>A / D</b><em>MOVE</em></button>
   <button class="keyhint" type="button" tabindex="-1" aria-label="Jump: W or Space"><b>W / SPACE</b><em>JUMP</em></button>
-  <button class="keyhint" type="button" tabindex="-1" aria-label="Dash: Shift or Enter"><b>SHIFT / ENTER</b><em>DASH</em></button>
-  <button class="keyhint" type="button" tabindex="-1" aria-label="Fire light blast: X"><b>X</b><em>FIRE</em></button></div>
+  <button class="keyhint" type="button" tabindex="-1" aria-label="Dash: Shift"><b>SHIFT</b><em>DASH</em></button>
+  <button class="keyhint" type="button" tabindex="-1" aria-label="Fire light blast: Enter"><b>ENTER</b><em>FIRE</em></button></div>
  <div class="kg-row kg-sys">
   <button class="keyhint" type="button" tabindex="-1" aria-label="P or Escape: pause or resume"><b>P / ESC</b><em>PAUSE / RESUME</em></button>
   <button class="keyhint" type="button" tabindex="-1" aria-label="R: restart"><b>R</b><em>RETRY</em></button>
@@ -342,7 +342,7 @@ body.inrun:has(#overlay:not(.hidden)) #touch{visibility:visible}body.inrun #righ
  </div>
  <div id="rightActions" aria-label="Action controls">
   <button id="dash" class="control action" aria-label="Dash, Shift or Enter" style="display:none">»<small>DASH</small></button>
-  <button id="spell" aria-label="Light blast, X">✧<small>FIRE</small></button>
+  <button id="spell" aria-label="Light blast, Enter">✧<small>FIRE</small></button>
   <button class="control action" id="jump" title="Jump: W or Space">↑<small>JUMP</small></button>
  </div>
 </div>
@@ -919,7 +919,7 @@ function drawCape(cx,cy,t){
  const M=ctx.getTransform(),inside=(x,y)=>{for(const[dx,dy]of[[0,0],[3,0],[-3,0],[0,3],[0,-3]]){const p=M.transformPoint(new DOMPoint(x+dx,y+dy));if(!ctx.isPointInPath(p.x,p.y))return false}return (x/24.5)**2+(y/27.5)**2>1};
  const Pa=[-24,-8],Pb=[-18,22],bil=(u,v)=>{const ax=Pa[0]+(T[0]-Pa[0])*u,ay=Pa[1]+(T[1]-Pa[1])*u,bx=Pb[0]+(L[0]-Pb[0])*u,by=Pb[1]+(L[1]-Pb[1])*u;return[ax+(bx-ax)*v,ay+(by-ay)*v]};
  ctx.fillStyle="#fff2b0";const placed=[];
- for(const[u,v]of[[.32,.12],[.32,.86],[.58,.5],[.82,.16],[.82,.84]]){const p=bil(u,v);let hit=null;
+ for(const[u,v]of[[.32,.12],[.32,.86],[.58,.5],[.82,.16]]){const p=bil(u,v);let hit=null;
   for(const r of STAR_RINGS){for(let q=0;q<12&&!hit;q++){const an=q*Math.PI/6+r,x=p[0]+Math.cos(an)*r,y=p[1]+Math.sin(an)*r;if(inside(x,y)&&placed.every(o=>Math.hypot(o[0]-x,o[1]-y)>=9))hit=[x,y]}if(hit)break}
   if(hit)placed.push(hit)}
  // drawing a star replaces the current path, so every test above is finished before the first one is drawn
@@ -938,12 +938,17 @@ function drawHero(){let x=player.x-camera,y=player.y;ctx.save();if(player.hurt>0
  for(const sd of[-1,1]){ctx.fillStyle="#281247";ctx.beginPath();ctx.ellipse(sd*8,-2,3.6,5.6,0,0,7);ctx.fill();ctx.fillStyle="#6b46c8";ctx.beginPath();ctx.ellipse(sd*8,1.5,2.4,2.4,0,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(sd*8-.8,-4.2,1.5,0,7);ctx.fill();ctx.beginPath();ctx.arc(sd*8+1,0,.8,0,7);ctx.fill()}
  ctx.strokeStyle="#7d376f";ctx.lineWidth=1.6;ctx.lineCap="round";ctx.beginPath();ctx.arc(0,6.5,4.6,.2,Math.PI-.2);ctx.stroke();
  // crown: gold band with three pearl-tipped points and three gems, symmetric
- ctx.save();ctx.translate(0,-14);ctx.scale(1.1,1.1);ctx.translate(0,20);
- {const tg=ctx.createLinearGradient(0,-40,0,-17);tg.addColorStop(0,"#fff4b0");tg.addColorStop(.6,"#ffd24f");tg.addColorStop(1,"#d9951f");ctx.fillStyle=tg;ctx.strokeStyle="#fff6ce";ctx.lineWidth=1.4;ctx.lineJoin="round";
- ctx.beginPath();ctx.moveTo(-18.4,-12);ctx.lineTo(-19.5,-31);ctx.lineTo(-10.5,-25);ctx.lineTo(0,-36);ctx.lineTo(10.5,-25);ctx.lineTo(19.5,-31);ctx.lineTo(18.4,-12);ctx.quadraticCurveTo(0,-10,-18.4,-12);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.strokeStyle="#c98a1c";ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(-18,-19);ctx.quadraticCurveTo(0,-16.5,18,-19);ctx.stroke();
- ctx.fillStyle="#fff";for(const[x,y]of[[-19.5,-31.5],[0,-36.5],[19.5,-31.5]]){ctx.beginPath();ctx.arc(x,y,1.9,0,7);ctx.fill()}
- ctx.fillStyle="#8dfaff";ctx.beginPath();ctx.arc(0,-24,2.6,0,7);ctx.fill();ctx.fillStyle="#ff9bd8";for(const sd of[-1,1]){ctx.beginPath();ctx.arc(sd*11.5,-17.4,1.7,0,7);ctx.fill()}}
+ ctx.save();
+ {const RX=23.4,RY=26.4,d=Math.PI/180,yb=-12,xb=RX*Math.sqrt(1-(yb/RY)**2),aS=-140*d,sx=RX*Math.cos(aS),sy=RY*Math.sin(aS);
+ const tg=ctx.createLinearGradient(0,-40,0,-6);tg.addColorStop(0,"#fff4b0");tg.addColorStop(.55,"#ffd24f");tg.addColorStop(1,"#d9951f");ctx.fillStyle=tg;ctx.strokeStyle="#fff6ce";ctx.lineWidth=1.4;ctx.lineJoin="round";
+ // the band follows the outline of the head down both sides, so the crown wraps the head instead of sitting on it like a box
+ ctx.beginPath();ctx.moveTo(-xb,yb);ctx.ellipse(0,0,RX,RY,0,Math.atan2(yb/RY,-xb/RX),aS+Math.PI*2*0+0,false);
+ ctx.lineTo(-20.5,-34);ctx.lineTo(-10,-28.5);ctx.lineTo(0,-38.5);ctx.lineTo(10,-28.5);ctx.lineTo(20.5,-34);ctx.lineTo(-sx,sy);
+ ctx.ellipse(0,0,RX,RY,0,-Math.PI-aS,Math.atan2(yb/RY,xb/RX),false);
+ ctx.quadraticCurveTo(0,-6,-xb,yb);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle="#c98a1c";ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(-22,-17);ctx.quadraticCurveTo(0,-13,22,-17);ctx.stroke();
+ ctx.fillStyle="#fff";for(const[x,y]of[[-20.5,-34.5],[0,-39],[20.5,-34.5]]){ctx.beginPath();ctx.arc(x,y,1.9,0,7);ctx.fill()}
+ ctx.fillStyle="#8dfaff";ctx.beginPath();ctx.arc(0,-24,2.8,0,7);ctx.fill();ctx.fillStyle="#ff9bd8";for(const sd of[-1,1]){ctx.beginPath();ctx.arc(sd*12,-19.5,1.7,0,7);ctx.fill()}}
  ctx.restore()
  ctx.restore()}
 function drawHeart(){if(!heart||heart.got)return;const x=heart.x-camera,y=heart.y+Math.sin(worldTime*.004)*5;if(x<-40||x>W+40)return;const k=1+Math.max(0,Math.sin(worldTime*.008))*.14;ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.shadowColor="#ff4f86";ctx.shadowBlur=GLOW*(22);ctx.fillStyle="#ff4f7b";ctx.strokeStyle="#fff";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,15);ctx.bezierCurveTo(-30,-4,-14,-26,0,-10);ctx.bezierCurveTo(14,-26,30,-4,0,15);ctx.fill();ctx.stroke();ctx.restore()}
@@ -1265,9 +1270,9 @@ function nextLevel(){
  let cleared=level+1,speed=player.vx;split(cleared);saveProg();level++;shards=0;initLevel();restore();
  let reward=null;
  if(level===1 && upgrades.jumps<2){upgrades.jumps=2;reward={icon:"✦",title:"DOUBLE JUMP",hint:"Jump again in mid-air."}}
- if(level===5 && upgrades.spell<1){upgrades.spell=1;reward={icon:"✧",title:"QUICK LIGHT",hint:"Blue monsters fall in one blast. Fire: "+(TOUCH?"tap FIRE":"X")+"."}}
+ if(level===5 && upgrades.spell<1){upgrades.spell=1;reward={icon:"✧",title:"QUICK LIGHT",hint:"Blue monsters fall in one blast. Fire: "+(TOUCH?"tap FIRE":"ENTER")+"."}}
  if(level===7 && upgrades.jumps<3){upgrades.jumps=3;reward={icon:"✧",title:"TRIPLE JUMP",hint:"Jump a third time in mid-air."}}
- if(level===11 && !upgrades.dash){upgrades.dash=1;reward={icon:"»",title:"DASH",hint:(TOUCH?"Tap DASH":"Press SHIFT or ENTER")+" to smash through armor."}}
+ if(level===11 && !upgrades.dash){upgrades.dash=1;reward={icon:"»",title:"DASH",hint:(TOUCH?"Tap DASH":"Press SHIFT")+" to smash through armor."}}
  if(level===13 && upgrades.spell<2){upgrades.spell=2;reward={icon:"✧",title:"PIERCING LIGHT",hint:"Blasts hit harder and pierce through monsters."}}
  if(level===16 && upgrades.spell<3){upgrades.spell=3;reward={icon:"✧",title:"ARCANE LIGHT",hint:"Any unarmored monster falls in one blast."}}
  if(level===18 && !upgrades.chain){upgrades.chain=1;reward={icon:"✧",title:"STAR CHAIN",hint:"Every kill feeds the chain, links last longer and it fills up to 5. Each blast on the boss adds a link."}}
@@ -1325,17 +1330,18 @@ addEventListener("keydown",e=>{if(adOpen)return;
  const focusedButton=e.target instanceof HTMLElement?e.target.closest("button"):null;
  if($("#confirmView")){e.preventDefault();if(!e.repeat){if(k==="escape")closeAsk(true);else if(k==="y")$("#askYes")?.click();else if(k==="enter"||k===" ")focusedButton?.click()}return}
  // Enter activates only the currently visible button. It never restarts a running game.
- // Menus: Enter, Space and Shift press the visible main button. In the run, Shift and Enter dash.
+ // Menus: Menus: Space, Enter and Shift each press one button. In the run, Shift dashes and Enter fires.
  const menuUp=!$("#overlay").classList.contains("hidden");
  if((k==="enter"||k===" "||k==="shift")&&menuUp){e.preventDefault();if(e.repeat)return;const pick={" ":"#start, #again, #upgradeGo, #restartRun",enter:"#revive",shift:"#restartRun"}[k];const action=$("#overlay").querySelector(pick);if(action)action.click();return}
- if(k==="enter"||k==="shift"){e.preventDefault();if(!e.repeat)dash();return}
+ if(k==="shift"){e.preventDefault();if(!e.repeat)dash();return}
+ if(k==="enter"){e.preventDefault();if(!e.repeat)cast();return}
  // Space is always the jump key, even if a touch-control button has focus.
  if(!$("#overlay").classList.contains("hidden")&&!e.repeat){const hk=$({v:"#revive",t:"#toplist",r:"#restartRun"}[k]||"#none");if(hk){e.preventDefault();hk.click();return}}
  if(k===" "||k==="w"){e.preventDefault();if(!e.repeat)jump();return}
  if(["arrowleft","arrowright","arrowdown"].includes(k))e.preventDefault();
  if(k==="arrowleft"||k==="a")kb.l=true;
  if(k==="arrowright"||k==="d")kb.r=true;
- if(k==="x"){if(!e.repeat)cast()}
+ 
   if((k==="p"||k==="escape")&&!e.repeat){
    if(active){
      paused=!paused;setPauseIcon(paused);if(paused){$("#toast").textContent="PAUSED";$("#toast").style.opacity=1}else $("#toast").style.opacity=0;
