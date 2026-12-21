@@ -913,7 +913,7 @@ const STAR_RINGS=[0,2,4,6,8,10,12,14,16];
 function drawCape(cx,cy,t){
  const m=Math.min(1,Math.abs(cx)),sw=.32+m*.68,fl=1.6+m*6,lift=cy*7,w=k=>Math.sin(t*.02+k*1.7)*fl;
  // long flowing royal mantle: wide at the shoulders, wavy hem, trails behind when running
- const T=[-26-sw*58+w(0),-1+m*8-lift*.6+w(1)],L=[-10-sw*22+w(2)*.6,40+m*3-lift+w(3)*.5];
+ const T=[-26-sw*58+w(0),-1+m*8-lift*.6+w(1)],L=[-10-sw*22+w(2)*.6,30+m*3-lift+w(3)*.5];
  const g=ctx.createLinearGradient(-30,-12,10,26);g.addColorStop(0,"#7a2fd0");g.addColorStop(1,"#2b1480");
  ctx.save();ctx.shadowBlur=0;ctx.fillStyle=g;ctx.strokeStyle="#ffd25a";ctx.lineWidth=2.4;ctx.lineJoin="round";ctx.lineCap="round";
  ctx.beginPath();ctx.moveTo(-9,-13);ctx.bezierCurveTo(-24-sw*10,-18,T[0]+14,T[1]-10,T[0],T[1]);
