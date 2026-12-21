@@ -435,7 +435,7 @@ const EGG_LEVELS=10,JUMP_TOP=[0,140,267,394];
 const VOID_STAGE=[{vis:1500,hid:1000,nb:0},{vis:1300,hid:800,nb:1},{vis:1100,hid:650,nb:3}];
 // One checkpoint per chapter, on the third level of it. It hangs as high as the screen allows, reachable only by stomping a chain of flying monsters, or as deep as the abyss allows, with a flying monster underneath to bounce on.
 // Flying monsters grow more dangerous chapter by chapter: purple, fire, blue, green. Purple walkers belong to chapter 1 and purple flyers to chapter 2 only.
-const FLY_TYPE=lv=>lv<8?0:lv<12?2:lv<16?1:3;
+const FLY_TYPE=lv=>lv<8?0:lv<16?2:3;
 // Light blast damage of the current gear. Monsters that cannot be stomped are given one hit more than that, so a blast never wipes out a whole row in one go.
 const dmgOf=lv=>[2,3,4,6][Math.min(3,gearFor(lv).spell)];
 const baseHp=t=>t===4?20:t===5?2:t===0?2:t===2?3:t===1?(level>=13?4:3):6;
@@ -519,7 +519,7 @@ const portalX=finalPlatform.x+430;
 L.length=finalPlatform.x+545;
 gems=[];enemies=[];
 // Monsters: each kind is met alone the first time, then mixed. 0 purple, 1 blue, 2 fire, 3 green, 4 armored.
-const pool=level<4?[0]:level<7?[1]:level<9?[1,2]:level>=20?[5]:[1,2,3];
+const pool=level<4?[0]:level<7?[1]:level<9?[1,2]:level>=20?[5]:level>=12&&level<16?[2,2,2,1,3]:[1,2,3];
 // The realm that introduces a monster opens with one of it, alone.
 let intro={4:1,7:2,9:3,20:5}[level];
 const armoredAt=level>=20?Array.from({length:count},(_,i)=>i).filter(i=>i%3===1):level<11?[]:level<13?[3]:level<17?[2,count-2]:[2,Math.floor(count/2)+1,count-1];
@@ -537,9 +537,9 @@ const SH=SHARD_TABLE[level]||[],onShard=(x,y,rg)=>{for(let k=0;k<SH.length;k+=2)
 const room=(p,t,rg)=>{const cx=p.x+p.w*t;return cx-rg-26>=p.x+56&&cx+rg+26<=p.x+p.w-18&&!onShard(cx,p.y-39,rg)};
 let bag=[],prev=-1;
 const fillBag=()=>{bag=pool.filter(t=>t!==4);for(let k=bag.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[bag[k],bag[j]]=[bag[j],bag[k]]}};
-const pick=avoid=>{if(!bag.length)fillBag();let k=bag.findIndex(t=>t!==avoid);if(k<0)k=0;return bag.splice(k,1)[0]};
+const pick=avoid=>{if(!bag.length)fillBag();let k=bag.findIndex(t=>t!==avoid||(t===2&&ember));if(k<0)k=0;return bag.splice(k,1)[0]};
 const spots=[.5,.58,.66,.74,.82,.42,.62,.7,.54,.78],mid=i=>spots[(i*3+level)%spots.length];
-const toughP=Math.min(.85,.25+.6*d),emptyP=Math.max(0,.3-.5*d),pairP=d<.3?0:Math.min(.7,.15+.6*d);
+const ember=level>=12&&level<16,toughP=Math.min(.85,.25+.6*d),emptyP=ember?0:Math.max(0,.3-.5*d),pairP=ember?.75:d<.3?0:Math.min(.7,.15+.6*d);
 const bigAt=level>=11&&level<20?Math.round(d*3):0;let extraArm=0;
 for(let i=1;i<platforms.length-1;i++){
  const p=platforms[i];
@@ -551,7 +551,7 @@ for(let i=1;i<platforms.length-1;i++){
  // a big one now and then: armored, small patrol, no change to the layout
  if(extraArm<bigAt&&p.w>=190&&i>=3&&i%2===0&&room(p,.6,14)){addEnemy(p,.6,4,14);extraArm++;prev=4;continue}
  if(r()<emptyP&&i>2)continue;
- const rg=Math.round(26+r()*(Math.min(52,p.w*.22)-26));
+ const rg=ember?Math.round(14+r()*8):Math.round(26+r()*(Math.min(52,p.w*.22)-26));
  const kindA=pick(prev),pair=pool.filter(t=>t!==4).length>1&&p.w>=215&&r()<pairP;
  if(pair){const kindB=pick(kindA),ra=Math.min(16,rg),both=!(kindA===0||kindA===2)&&!(kindB===0||kindB===2);
   if(!both&&room(p,.4,ra)&&room(p,.78,ra)){const flip=r()<.5;addEnemy(p,.4,flip?kindA:kindB,ra,r()<toughP);addEnemy(p,.78,flip?kindB:kindA,ra,r()<toughP);prev=flip?kindB:kindA;continue}
