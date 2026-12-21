@@ -452,7 +452,7 @@ function deepFlag(ok){const J=gearFor(level).jumps,gt=level<20?1:3;
 const EGG_PLAN=[1,1,0,1,1,0,1];
 // A level without wide gaps (the first one) uses its widest ordinary gaps for the abyss egg.
 function eggGaps(){const h=hardGaps();if(h.length)return h;const out=[];for(let i=2;i<platforms.length-2;i++){const q=platforms[i-1],f=platforms[i],gap=f.x-(q.x+q.w);if(gap>=90)out.push({i,q,f,gap,x:q.x+q.w+gap/2,top:Math.min(q.y,f.y),low:Math.max(q.y,f.y),sc:hardness(i)})}return out.sort((a,b)=>b.sc-a.sc)}
-function deepEgg(ok,J){let best=null;for(const g of eggGaps()){const fy=Math.min(585,Math.round(g.top-69+JUMP_TOP[J]*.88)),rise=fy+35-(g.top-34),reach=jumpReach(J,rise,false);if(fy<g.low+70||rise>JUMP_TOP[J]*.9||!(reach>0)||g.gap/2>reach*.8||rise<=JUMP_TOP[J-1]+10||!ok(g.x,fy))continue;if(!best||fy>best.y)best={x:g.x,y:fy,base:g.f}}return best}
+function deepEgg(ok,J){let best=null;if(J>=3)return null;for(const g of eggGaps()){const fy=Math.min(585,Math.round(g.top-69+JUMP_TOP[J]*.88)),rise=fy+35-(g.top-34),reach=jumpReach(J,rise,false);if(fy<g.low+70||rise>JUMP_TOP[J]*.9||!(reach>0)||g.gap/2>reach*.8||rise<=JUMP_TOP[J-1]+10||!ok(g.x,fy))continue;if(!best||fy>best.y)best={x:g.x,y:fy,base:g.f}}return best}
 // Nothing on a level may overlap anything else: shards, hearts, eggs, checkpoints and monsters keep their distance.
 const clearNear=x=>{enemies=enemies.filter(e=>Math.abs(e.baseX-x)>=(e.range||0)+160)};
 function placeExtras(){egg=null;flag=null;const jumps=gearFor(level).jumps,used=[],free=(x,y)=>!gems.some(g=>Math.hypot(g.x-x,g.y-y)<90),apart=(x,y)=>used.every(u=>Math.abs(u-x)>420)&&free(x,y);
