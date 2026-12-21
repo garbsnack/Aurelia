@@ -905,23 +905,25 @@ function drawThorn(e,x,y){const t=worldTime*.006+e.phase,blue=e.type===1;
 // Hero: round and white with a small gold crown, no ears. A shimmering blue cape trails behind her, swinging out the other way when she turns and lifting when she falls.
 // The face follows what she is doing: bright when jumping, fierce when firing or dashing, determined when running, wincing when hurt, wide-eyed when falling.
 // The cape of the cover: deep blue, gold hem, gold stars. It always sweeps back from the shoulders; the faster she runs the longer and livelier it gets.
+const STAR_RINGS=[0,2,4,6,8,10,12,14,16];
 function drawCape(cx,cy,t){
  const m=Math.min(1,Math.abs(cx)),sw=.32+m*.68,fl=1.6+m*6,lift=cy*7,w=k=>Math.sin(t*.02+k*1.7)*fl;
- const tip=[-24-sw*44+w(0),-4+m*8-lift*.6+w(1)*1.2],lo=[-10-sw*22+w(2)*.6,31+m*4-lift+w(3)*.5],notch=[(tip[0]+lo[0])/2+15,(tip[1]+lo[1])/2-1+w(4)*.4],sh=[-5,-9];
- const g=ctx.createLinearGradient(-30,-12,10,26);g.addColorStop(0,"#2d56d6");g.addColorStop(1,"#18237f");
+ // long flowing royal mantle: wide at the shoulders, wavy hem, trails behind when running
+ const T=[-26-sw*58+w(0),-1+m*8-lift*.6+w(1)],L=[-10-sw*22+w(2)*.6,40+m*3-lift+w(3)*.5];
+ const g=ctx.createLinearGradient(-30,-12,10,26);g.addColorStop(0,"#7a2fd0");g.addColorStop(1,"#2b1480");
  ctx.save();ctx.shadowBlur=0;ctx.fillStyle=g;ctx.strokeStyle="#ffd25a";ctx.lineWidth=2.4;ctx.lineJoin="round";ctx.lineCap="round";
- // a swallow-tailed mantle: wide at the shoulders, two points at the hem with a soft notch between them
- ctx.beginPath();ctx.moveTo(-9,-13);ctx.bezierCurveTo(-22-sw*8,-16+w(6)*.5,tip[0]+12,tip[1]-8,tip[0],tip[1]);
- ctx.quadraticCurveTo(tip[0]+4,(tip[1]+notch[1])/2+4,notch[0],notch[1]);
- ctx.quadraticCurveTo(lo[0]+2,(lo[1]+notch[1])/2-2,lo[0],lo[1]);
- ctx.quadraticCurveTo(-4,lo[1]+1,12,17);
- ctx.bezierCurveTo(18,4,14,-8,9,-13);ctx.closePath();ctx.fill();ctx.stroke();
- // five stars in an even 2-1-2 pattern; each is pulled toward the middle of the visible cape until it sits fully inside the mantle and clear of the body
- const M=ctx.getTransform(),inside=(x,y)=>{for(const[dx,dy]of[[0,0],[4,0],[-4,0],[0,4],[0,-4]]){const p=M.transformPoint(new DOMPoint(x+dx,y+dy));if(!ctx.isPointInPath(p.x,p.y))return false}return (x/25)**2+(y/28)**2>1};
- const mid=[(tip[0]+lo[0]+notch[0])/3-3,(tip[1]+lo[1]+notch[1])/3],at=(u,v)=>{const ax=sh[0]+(tip[0]-sh[0])*u,ay=sh[1]+(tip[1]-sh[1])*u,bx=sh[0]+(lo[0]-sh[0])*u,by=sh[1]+(lo[1]-sh[1])*u;return[ax+(bx-ax)*v,ay+(by-ay)*v]};
- const stars=[];for(const[u,v]of[[.5,.2],[.5,.8],[.74,.5],[.92,.18],[.92,.82]]){const p=at(u,v);let a=0,b=1;if(inside(p[0],p[1]))a=1;else for(let n=0;n<9;n++){const h=(a+b)/2;if(inside(mid[0]+(p[0]-mid[0])*h,mid[1]+(p[1]-mid[1])*h))a=h;else b=h}stars.push([mid[0]+(p[0]-mid[0])*a,mid[1]+(p[1]-mid[1])*a])}
- ctx.strokeStyle="#6f9bff99";ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-10,-8);ctx.quadraticCurveTo(tip[0]*.45,tip[1]-3,tip[0]+8,tip[1]+3);ctx.stroke();
- ctx.fillStyle="#fff2b0";for(const[x,y]of stars){const r=2.4;ctx.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,rr=k%2?r*.4:r*1.7;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();ctx.fill()}
+ ctx.beginPath();ctx.moveTo(-9,-13);ctx.bezierCurveTo(-24-sw*10,-18,T[0]+14,T[1]-10,T[0],T[1]);
+ {let px=T[0],py=T[1];const dx=L[0]-T[0],dy=L[1]-T[1],ln=Math.hypot(dx,dy)||1;for(let i=1;i<=4;i++){const u=i/4,x=T[0]+dx*u,y=T[1]+dy*u,o=(i%2?1:-1)*4.2*(.7+m*.5);ctx.quadraticCurveTo((px+x)/2+(-dy/ln)*o+Math.sin(t*.02+i),(py+y)/2+(dx/ln)*o,x,y);px=x;py=y}}
+ ctx.quadraticCurveTo(-4,L[1]+1,12,17);ctx.bezierCurveTo(18,4,14,-8,9,-13);ctx.closePath();ctx.fill();ctx.stroke();
+ // five stars spread over the visible mantle. Each is tested against the real outline (and the body) every frame and pulled inwards until it is fully inside, so none can ever sit outside the cape.
+ const M=ctx.getTransform(),inside=(x,y)=>{for(const[dx,dy]of[[0,0],[3,0],[-3,0],[0,3],[0,-3]]){const p=M.transformPoint(new DOMPoint(x+dx,y+dy));if(!ctx.isPointInPath(p.x,p.y))return false}return (x/24.5)**2+(y/27.5)**2>1};
+ const Pa=[-24,-8],Pb=[-18,22],bil=(u,v)=>{const ax=Pa[0]+(T[0]-Pa[0])*u,ay=Pa[1]+(T[1]-Pa[1])*u,bx=Pb[0]+(L[0]-Pb[0])*u,by=Pb[1]+(L[1]-Pb[1])*u;return[ax+(bx-ax)*v,ay+(by-ay)*v]};
+ ctx.fillStyle="#fff2b0";const placed=[];
+ for(const[u,v]of[[.32,.12],[.32,.86],[.58,.5],[.82,.16],[.82,.84]]){const p=bil(u,v);let hit=null;
+  for(const r of STAR_RINGS){for(let q=0;q<12&&!hit;q++){const an=q*Math.PI/6+r,x=p[0]+Math.cos(an)*r,y=p[1]+Math.sin(an)*r;if(inside(x,y)&&placed.every(o=>Math.hypot(o[0]-x,o[1]-y)>=9))hit=[x,y]}if(hit)break}
+  if(hit)placed.push(hit)}
+ // drawing a star replaces the current path, so every test above is finished before the first one is drawn
+ for(const[x,y]of placed){ctx.beginPath();for(let i=0;i<8;i++){const an=i*Math.PI/4,rr=i%2?.96:4.1;ctx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}ctx.closePath();ctx.fill()}
  ctx.restore()}
 function drawHero(){let x=player.x-camera,y=player.y;ctx.save();if(player.hurt>0&&Math.floor(player.hurt/130)%2)ctx.globalAlpha=.15;ctx.translate(x,y);ctx.scale(player.face,1);let bob=Math.sin(worldTime*.012)*2;ctx.translate(0,bob);ctx.shadowColor="#fff0a5";ctx.shadowBlur=GLOW*(18);
  // cape first, behind everything
@@ -938,10 +940,10 @@ function drawHero(){let x=player.x-camera,y=player.y;ctx.save();if(player.hurt>0
  // crown: gold band with three pearl-tipped points and three gems, symmetric
  ctx.save();ctx.translate(0,-14);ctx.scale(1.1,1.1);ctx.translate(0,20);
  {const tg=ctx.createLinearGradient(0,-40,0,-17);tg.addColorStop(0,"#fff4b0");tg.addColorStop(.6,"#ffd24f");tg.addColorStop(1,"#d9951f");ctx.fillStyle=tg;ctx.strokeStyle="#fff6ce";ctx.lineWidth=1.4;ctx.lineJoin="round";
- ctx.beginPath();ctx.moveTo(-21.5,-16);ctx.lineTo(-23,-31);ctx.lineTo(-12,-25);ctx.lineTo(0,-36);ctx.lineTo(12,-25);ctx.lineTo(23,-31);ctx.lineTo(21.5,-16);ctx.quadraticCurveTo(0,-13,-21.5,-16);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.strokeStyle="#c98a1c";ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(-21,-20.5);ctx.quadraticCurveTo(0,-17.5,21,-20.5);ctx.stroke();
- ctx.fillStyle="#fff";for(const[x,y]of[[-23,-31.5],[0,-36.5],[23,-31.5]]){ctx.beginPath();ctx.arc(x,y,1.9,0,7);ctx.fill()}
- ctx.fillStyle="#8dfaff";ctx.beginPath();ctx.arc(0,-24,2.6,0,7);ctx.fill();ctx.fillStyle="#ff9bd8";for(const sd of[-1,1]){ctx.beginPath();ctx.arc(sd*13.5,-19.4,1.7,0,7);ctx.fill()}}
+ ctx.beginPath();ctx.moveTo(-18.4,-12);ctx.lineTo(-19.5,-31);ctx.lineTo(-10.5,-25);ctx.lineTo(0,-36);ctx.lineTo(10.5,-25);ctx.lineTo(19.5,-31);ctx.lineTo(18.4,-12);ctx.quadraticCurveTo(0,-10,-18.4,-12);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle="#c98a1c";ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(-18,-19);ctx.quadraticCurveTo(0,-16.5,18,-19);ctx.stroke();
+ ctx.fillStyle="#fff";for(const[x,y]of[[-19.5,-31.5],[0,-36.5],[19.5,-31.5]]){ctx.beginPath();ctx.arc(x,y,1.9,0,7);ctx.fill()}
+ ctx.fillStyle="#8dfaff";ctx.beginPath();ctx.arc(0,-24,2.6,0,7);ctx.fill();ctx.fillStyle="#ff9bd8";for(const sd of[-1,1]){ctx.beginPath();ctx.arc(sd*11.5,-17.4,1.7,0,7);ctx.fill()}}
  ctx.restore()
  ctx.restore()}
 function drawHeart(){if(!heart||heart.got)return;const x=heart.x-camera,y=heart.y+Math.sin(worldTime*.004)*5;if(x<-40||x>W+40)return;const k=1+Math.max(0,Math.sin(worldTime*.008))*.14;ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.shadowColor="#ff4f86";ctx.shadowBlur=GLOW*(22);ctx.fillStyle="#ff4f7b";ctx.strokeStyle="#fff";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,15);ctx.bezierCurveTo(-30,-4,-14,-26,0,-10);ctx.bezierCurveTo(14,-26,30,-4,0,15);ctx.fill();ctx.stroke();ctx.restore()}
