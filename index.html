@@ -698,18 +698,17 @@ function endTune(now){musicDue=now+330;const st=musicStep%8,bar=Math.floor(music
  if(bar===7&&st===7||bar===11&&st===7)sweep(300,1400,.6,"sine",.01);
  if(bar===15&&st===4)["D6","A6","D7"].forEach((x,k)=>tone(pf(x),.5,"sine",.005,k*.12))}
 // Golden ending, only for a run with all ten eggs: a marching fanfare in G major. The hook climbs the G chord like the egg chime, bells and plucks above a drumbeat, and a brassy layer joins in the second half. 16 bars.
-const GOLD_MEL=["G5 . B5 . D6 . G6 .","D6 . B5 . G5 . B5 .","C6 . E6 . G6 . E6 .","F#6 . A5 . D6 . F#6 .","E6 . B5 . G5 . B5 E6","G5 . C6 . E6 . G6 .","A6 . F#6 . D6 . A5 .","B5 . D6 . G6 . . .","C6 E6 G6 E6 C7 . G6 E6","D6 F#6 A6 F#6 D6 . A5 .","B5 D6 F#6 D6 B6 . F#6 .","G6 B5 E6 B5 G6 . E6 .","E6 . G6 . C7 . G6 E6","D6 . F#6 . A6 . F#6 D6","G6 . B6 . D7 . B6 G6","A5 . D6 . F#6 . A6 ."].map(b=>b.split(" "));
-const GOLD_CH=["G","G","C","D","Em","C","D","G","C","D","Bm","Em","C","D","G","D"];
-const GOLD_BASS={G:["G2","D3"],C:["C3","G3"],D:["D3","A3"],Em:["E3","B3"],Bm:["B2","F#3"]};
-const GOLD_ARP={G:["G4","B4","D5","B4"],C:["C5","E5","G5","E5"],D:["D5","F#5","A5","F#5"],Em:["G4","B4","E5","B4"],Bm:["B4","D5","F#5","D5"]};
-function goldTune(now){musicDue=now+230;const st=musicStep%8,bar=Math.floor(musicStep/8)%16,pass=Math.floor(musicStep/128)%2,n=GOLD_MEL[bar][st],c=GOLD_CH[bar],bs=GOLD_BASS[c];musicStep++;
- if(n!=="."){const f=pf(n);tone(f,.42,"triangle",.013);tone(f*2,.22,"sine",.0035);if(bar>=8||pass)tone(f,.3,"square",.0035)}
- if(st%2===1)tone(pf(GOLD_ARP[c][st>>1]),.16,"sine",.0055);
- if(st===0||st===4){tone(pf(bs[st?1:0]),.34,"triangle",.017);sweep(120,44,.2,"sine",.06)}
- if(st===2||st===6){tone(pf(bs[0])*2,.18,"triangle",.008);noise(.09,2800,.03)}
- if(st%2===1)noise(.025,8200,.004);
- if(bar%8===7&&st>=4)sweep(150,55,.12,"sine",.04);
- if(bar===0&&st===0&&musicStep>8)noise(.5,5000,.02)}
+const GOLD_MEL=["G5 . B5 A5 B5 . D6 .","F#6 . E6 D6 A5 . D6 .","E6 . G6 F#6 E6 . B5 .","C6 . E6 D6 C6 . G5 .","B5 . D6 . G6 . F#6 G6","A6 . F#6 . D6 . F#6 .","E6 . D6 C6 E6 . G6 .","A6 . F#6 . D6 . A5 ."].map(b=>b.split(" "));
+const GOLD_CH=["G","D","Em","C","G","D","C","D"];
+const GOLD_BASS={G:["G2","D3"],C:["C3","G3"],D:["D3","A3"],Em:["E2","B2"]};
+const GOLD_PAD={G:["G4","B4","D5"],C:["C4","E4","G4"],D:["D4","F#4","A4"],Em:["E4","G4","B4"]};
+// Every melody note on a strong beat is a tone of the bar's chord; only the short offbeat notes pass between them, so nothing clashes.
+function goldTune(now){musicDue=now+230;const st=musicStep%8,bar=Math.floor(musicStep/8)%8,pass=Math.floor(musicStep/64)%2,n=GOLD_MEL[bar][st],c=GOLD_CH[bar],bs=GOLD_BASS[c];musicStep++;
+ if(n!=="."){const f=pf(n);tone(f,.3,"triangle",.016);if(pass)tone(f*2,.2,"sine",.005)}
+ if(st===0)GOLD_PAD[c].forEach(x=>tone(pf(x),1.6,"sine",.0055));
+ if(st===0||st===4){tone(pf(bs[st?1:0]),.4,"triangle",.02);sweep(120,44,.2,"sine",.06)}
+ if(st===2||st===6)noise(.09,2800,.03);
+ if(st%2===1)noise(.02,8200,.004)}
 function musicTick(){inMusic=true;try{musicTickInner()}finally{inMusic=false}}
 function musicTickInner(){const menu=menuMusic&&!active;if(!sound||(!menu&&(!active||paused)))return;if(menu){const t=performance.now();if(t>=musicDue)(menuMusic==="gold"?goldTune:menuMusic==="end"?endTune:menuTune)(t);return}if(boss){const now=performance.now();if(now>=musicDue)bossMusic(now);return}const S=SCORES[levels[level].chapterIndex];if(S){const t=performance.now();if(t>=musicDue)S(t);return}const T=TUNES[levels[level].chapterIndex]||TUNES[0],now=performance.now();if(now<musicDue)return;musicDue=now+T.ms;const f=T.n[musicStep%T.n.length];tone(f,.34,T.w||"sine",T.v||.009);if(T.drum){if(musicStep%2===0)sweep(130,45,.18,"sine",.05);else noise(.04,8000,.012)}if(musicStep%3===0)tone(f/2,.42,"triangle",.008);musicStep++}
 let menuMusic=false;
@@ -963,7 +962,7 @@ function drawEffect(p){const x=p.x-camera,a=Math.max(0,Math.min(1,p.life/(p.ring
  else{ctx.fillStyle=p.color;if(!p.soft){ctx.shadowColor=p.color;ctx.shadowBlur=GLOW*(10)}ctx.beginPath();ctx.arc(x,p.y,p.r,0,7);ctx.fill()}
  ctx.globalAlpha=1;ctx.shadowBlur=0}
 // ---- THE HOLLOW STAR: the shadow that swallowed the star. Three phases, each asks for something different.
-const BOSS_HITS=[16,16,20];
+const BOSS_HITS=[20,20,25];
 function starShape(c,x,y,r,col,rot=0){c.fillStyle=col;c.beginPath();for(let i=0;i<8;i++){const a=rot+i*Math.PI/4-Math.PI/2,q=i%2?r*.42:r;c[i?"lineTo":"moveTo"](x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fill()}
 function bsfx(k){if(!sound)return;
  if(k==="orb")sweep(240,120,.16,"sawtooth",.014);
@@ -1177,7 +1176,7 @@ function emblemSVG(cls,style,u,pieces){const g=(x)=>x.split("#eg2").join("#eg2"+
 function finaleScene(done){const all=eggs.size>=EGG_LEVELS;
  const sh=Array.from({length:SHARDS_NEEDED},(_,i)=>{const a=i*2.399,r=62+(i%3)*10;return '<path class="sh" style="--k:'+i+';--dx:'+(Math.cos(a)*r).toFixed(0)+'px;--dy:'+(Math.sin(a)*r).toFixed(0)+'px" fill="'+(i%2?'#ffb42e':'#ffe27a')+'" stroke="#fff" stroke-width=".5" d="M47.8 54 L50 50.6 L52.2 54 L50 57.4 Z"/>'}).join("");
  const spk='<g class="orb">'+Array.from({length:8},(_,i)=>{const a=i*Math.PI/4+Math.PI/8,x=50+Math.cos(a)*57,y=54+Math.sin(a)*57;return '<path fill="'+(i%2?'#fff':'#ffe27a')+'" d="M'+x.toFixed(1)+' '+(y-4).toFixed(1)+' L'+(x+1.1).toFixed(1)+' '+(y-1.1).toFixed(1)+' L'+(x+4).toFixed(1)+' '+y.toFixed(1)+' L'+(x+1.1).toFixed(1)+' '+(y+1.1).toFixed(1)+' L'+x.toFixed(1)+' '+(y+4).toFixed(1)+' L'+(x-1.1).toFixed(1)+' '+(y+1.1).toFixed(1)+' L'+(x-4).toFixed(1)+' '+y.toFixed(1)+' L'+(x-1.1).toFixed(1)+' '+(y-1.1).toFixed(1)+'Z"/>'}).join("")+'</g>';
- const eggsOrb=all?Array.from({length:EGG_LEVELS},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/EGG_LEVELS,x=50+Math.cos(a)*69,y=54+Math.sin(a)*69,d=(a*180/Math.PI+90).toFixed(1);return '<g class="eg" style="--k:'+i+'" transform="translate('+x.toFixed(2)+' '+y.toFixed(2)+') rotate('+d+')"><ellipse rx="3.3" ry="4.4" fill="#ffd04a" stroke="#fff" stroke-width=".9"/><ellipse cx="-1" cy="-1.5" rx="1" ry="1.5" fill="#fffbe0"/></g>'}).join(""):'';
+ const eggsOrb=all?Array.from({length:EGG_LEVELS},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/EGG_LEVELS,x=50+Math.cos(a)*86,y=54+Math.sin(a)*86,d=(a*180/Math.PI+90).toFixed(1),c=EGG_COL[i%EGG_COL.length];return '<g class="eg" style="--k:'+i+'" transform="translate('+x.toFixed(2)+' '+y.toFixed(2)+') rotate('+d+')"><ellipse rx="4.2" ry="5.6" fill="'+c[1]+'" stroke="#fff" stroke-width=".9"/><path d="M-4 .5L-2 -1.2L0 .8L2 -1.2L4 .5" fill="none" stroke="'+c[2]+'" stroke-width=".9"/><ellipse cx="-1.4" cy="-2.2" rx="1.1" ry="1.7" fill="'+c[0]+'"/></g>'}).join(""):'';
  const el=document.createElement("div");el.id="finale";
  el.innerHTML=emblemSVG('emblem fe','','f',true).replace('</svg>',sh+spk+eggsOrb+'</svg>')+'<div class="skip">TAP TO CONTINUE</div><div class="flash"></div>'+[0,1,2].map(k=>'<i class="rg" style="--k:'+k+'"></i>').join("")+Array.from({length:26},(_,i)=>'<i class="cf" style="left:'+((i*37+11)%100)+'%;width:'+(7+i%4*3)+'px;height:'+(7+i%4*3)+'px;background:'+["#ffe27a","#fff3c8","#ffb42e","#ffffff"][i%4]+';animation-duration:'+(3.6+i%5*.7)+'s;animation-delay:'+(2.3+i*.12).toFixed(2)+'s"></i>').join("");
  document.body.appendChild(el);const panel=$("#overlay .panel"),em=panel&&panel.querySelector(".emblem"),svg=el.querySelector("svg");let fin=false;
