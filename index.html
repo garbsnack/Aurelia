@@ -446,7 +446,7 @@ const baseHp=t=>t===4?20:t===5?2:t===0?2:t===2?3:t===1?(level>=13?4:3):6;
 const hpFor=(t,tough)=>{const b=baseHp(t);return tough&&(t===1||t===3)&&level>=5?Math.max(b,dmgOf(level)+1):b};
 const FLY_HP=t=>t===0?1:t===2?3:level>=5?Math.max(t===1?4:6,dmgOf(level)+1):(t===1?4:6);
 const FLAG_LEVELS=[2,6,10,14,18,22],BOUNCE=48,clashGems=fl=>fl.some(e=>gems.some(g=>Math.hypot(g.x-e.baseX,g.y-e.baseY)<85));
-const flyer=(x,y,range)=>{const t=level>=8&&level<16?2:0;return{x,y,baseX:x,baseY:y,range,phase:0,hp:FLY_HP(t),armored:false,canStomp:t===0||t===2,speed:.0016,dead:false,type:t,flying:true,fixed:true}};
+const flyer=(x,y,range)=>{const t=level>=8?2:0;return{x,y,baseX:x,baseY:y,range,phase:0,hp:FLY_HP(t),armored:false,canStomp:t===0||t===2,speed:.0016,dead:false,type:t,flying:true,fixed:true}};
 // Gaps wide enough for a flag, hardest first.
 function hardGaps(){const out=[];for(let i=2;i<platforms.length-2;i++){const q=platforms[i-1],f=platforms[i],gap=f.x-(q.x+q.w);if(gap>=150)out.push({i,q,f,gap,x:q.x+q.w+gap/2,top:Math.min(q.y,f.y),low:Math.max(q.y,f.y),sc:hardness(i)})}return out.sort((a,b)=>b.sc-a.sc)}
 // Sky: the flag sits at the top of the screen; flyers are stacked up to it, each within reach of a bounce from the one below.
