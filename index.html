@@ -473,7 +473,7 @@ function placeExtras(){egg=null;flag=null;const jumps=gearFor(level).jumps,used=
  if(HEART_LEVELS.includes(level)&&!hearts.has(level)){const L=levels[level];let best=null;for(let i=2;i<platforms.length-3;i++){const a=platforms[i],b=platforms[i+1],gap=b.x-(a.x+a.w);if(gap<105)continue;const x=a.x+a.w+gap/2,sc=Math.abs(x/L.length-.55)+(apart(x)?0:1);if(!best||sc<best.sc)best={a,b,x,sc}}
   if(best){const top=Math.max(best.a.y,best.b.y);heart={x:best.x,y:Math.min(top+JUMP_TOP[jumps]-60,H-25),got:false}}}
  if(heart){const clash=()=>!free(heart.x,heart.y)||[flag,egg].some(o=>o&&Math.hypot(o.x-heart.x,o.y-heart.y)<120)||enemies.some(e=>!e.dead&&Math.abs(e.baseX-heart.x)<(e.range||0)+90&&Math.abs((e.baseY??e.y)-heart.y)<110);const from=heart.x;for(let d=40;clash()&&d<=600;d+=40){heart.x=from+d;if(clash())heart.x=from-d}}
- enemies=enemies.filter(e=>e.fixed||![...gems,heart,egg,flag].some(o=>o&&Math.abs(e.baseX-o.x)<(e.range||0)+40&&Math.abs((e.baseY??e.y)-o.y)<80));
+ enemies=enemies.filter(e=>e.fixed||![...gems,heart,egg,flag].some(o=>o&&Math.abs(e.baseX-o.x)<(e.range||0)+(e.flying?40:26)&&Math.abs((e.baseY??e.y)-o.y)<80));
  if(homeLevel>=0){gems.forEach(g=>g.got=true);shards=SHARDS_NEEDED}}
 function updateExtras(){const near=(o,r)=>o&&Math.hypot(player.x-o.x,player.y-o.y)<r;
  if(egg&&near(egg,egg.shell?44:34)&&(egg.shell?player.dash>0:upgrades.jumps>=egg.need)){eggs.add(level);lives=Math.min(MAX_LIVES,lives+1);addBurst(egg.x,egg.y,"#ffe27a",44);stars(egg.x,egg.y,"#fff6b0",14);ring(egg.x,egg.y,"#ffe27a",110,6);ring(egg.x,egg.y,"#ffffff",60,4);const all=eggs.size===EGG_LEVELS;if(!all)sfx("egg");if(all){stars(egg.x,egg.y,"#ffe27a",26);ring(egg.x,egg.y,"#ffb42e",170,8)}egg=null;updateHud();if(all)eggFinale();else eggToast(eggs.size)}
@@ -537,7 +537,7 @@ function addAirGhost(a,b){const gs=a.x+a.w,gw=b.x-gs;if(b.glide||gw<105)return f
 const arm=new Set(armoredAt.filter(i=>i>=1&&i<platforms.length-1&&!(level===0&&i<2)));
 for(const i of [...arm].sort((a,b)=>a-b)){const p=platforms[i],add=Math.max(0,230-p.w);p.w+=add;for(let j=i+1;j<platforms.length;j++)platforms[j].x+=add}
 // Placement: a shuffled bag of kinds so no platform holds twins and neighbours differ, a varied spot on every platform, never on a shard and always leaving the landing edge clear.
-const SH=SHARD_TABLE[level]||[],onShard=(x,y,rg)=>{for(let k=0;k<SH.length;k+=2)if(Math.abs(SH[k]-x)<rg+28&&Math.abs(SH[k+1]-y)<80)return true;return false};
+const SH=SHARD_TABLE[level]||[],onShard=(x,y,rg)=>{for(let k=0;k<SH.length;k+=2)if(Math.abs(SH[k]-x)<rg+26&&Math.abs(SH[k+1]-y)<80)return true;return false};
 const room=(p,t,rg)=>{const cx=p.x+p.w*t;return cx-rg-26>=p.x+56&&cx+rg+26<=p.x+p.w-18&&!onShard(cx,p.y-39,rg)};
 let bag=[],prev=-1;
 const fillBag=()=>{bag=pool.filter(t=>t!==4);for(let k=bag.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[bag[k],bag[j]]=[bag[j],bag[k]]}};
@@ -547,7 +547,6 @@ const ember=level>=12&&level<16,fuller=level<12||(level>=16&&level<20),toughP=Ma
 const bigAt=level>=11&&level<20?Math.round(d*3):0;let extraArm=0;
 for(let i=1;i<platforms.length-1;i++){
  const p=platforms[i];
- if(level===0&&i<2)continue;
  if(arm.has(i)){addEnemy(p,.62,4,Math.min(34,p.w*.12));prev=4;continue}
  if(intro!==undefined){addEnemy(p,.64,intro,Math.min(46,p.w*.18));prev=intro;intro=undefined;continue}
  if(level>=20){ // the last chapter: Voidlings only, the second one hovers over the gap
@@ -556,7 +555,7 @@ for(let i=1;i<platforms.length-1;i++){
  if(extraArm<bigAt&&p.w>=190&&i>=3&&i%2===0&&room(p,.6,14)){addEnemy(p,.6,4,14);extraArm++;prev=4;continue}
  if(r()<emptyP&&i>2)continue;
  const rg=Math.round(14+r()*8);
- const kindA=pick(prev),pair=pool.filter(t=>t!==4).length>1&&p.w>=(fuller?180:215)&&r()<pairP;
+ const kindA=pick(prev),pair=pool.filter(t=>t!==4).length>1&&p.w>=(fuller?180:215)&&r()<(i<=3?Math.max(pairP,.9):pairP);
  if(pair){const kindB=pick(kindA),ra=fuller?8:Math.min(16,rg),both=!(kindA===0||kindA===2)&&!(kindB===0||kindB===2),ta=fuller?(56+ra+26)/p.w+.01:.4,tb=fuller?(p.w-18-ra-26)/p.w-.01:.78;
   if(kindB!==kindA&&!both&&(tb-ta)*p.w>=50&&room(p,ta,ra)&&room(p,tb,ra)){const flip=r()<.5;addEnemy(p,ta,flip?kindA:kindB,ra,r()<toughP);addEnemy(p,tb,flip?kindB:kindA,ra,r()<toughP);prev=flip?kindB:kindA;continue}
   bag.unshift(kindB)}
