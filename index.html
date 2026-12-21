@@ -363,8 +363,8 @@ const chapters=[
  {chapter:"THE STARFALL RIFT",names:["Void Shore","Shattered Orbit","Event Horizon","The Hollow Star"],sky1:"#6b2cff",sky2:"#02000d",sun:"#d8c2ff",ground:"#5b3fa8",seed:79}
 ];
 const levels=chapters.flatMap((ch,ci)=>ch.names.map((name,j)=>({name,chapter:ch.chapter,chapterIndex:ci,stage:j+1,baseLength:3300+ci*250+j*110,length:3300+ci*250+j*110,sky1:ch.sky1,sky2:ch.sky2,sun:ch.sun,ground:ch.ground,seed:ch.seed+j*13,difficulty:Math.round((ci*4+j+1)*1.45)})));
-let player, platforms, gems, enemies, portal, upgrades={jumps:1,spell:0,dash:0,wings:0},lives=3;
-let glideHeld=false,dashReady=true;
+let player, platforms, gems, enemies, portal, upgrades={jumps:1,spell:0,dash:0,chain:0},lives=3;
+let dashReady=true;
 const CHAIN_SPEED=[1,1.18,1.28,1.38],CHAIN_MS=2400,DASH_MS=220,DASH_CD=1000,DASH_V=.95;
 const WORLD_H=540,STEP=1000/120,VIEW_TOP=140,VIEW_H=750;
 const TOUCH=matchMedia("(pointer:coarse)").matches,GLOW=TOUCH?0:1,FX=TOUCH?.55:1;if(TOUCH)document.documentElement.classList.add("touch");addEventListener("keydown",e=>{if(e.key&&e.key.length<=6&&!e.isTrusted===false)document.documentElement.classList.add("kbd")},{once:true});
@@ -386,9 +386,9 @@ let assisted=false,revivedLevel=-1,adOpen=false,lastBreak=-1e9;
 // Ads. AD_CLIENT is the AdSense publisher id once Google has approved the game; AD_TEST shows labelled stand-ins until then.
 const AD_CLIENT="",AD_TEST=true;
 // Same thresholds as the upgrade rewards in nextLevel().
-function gearFor(i){return{jumps:i>=7?3:i>=1?2:1,spell:i>=16?3:i>=13?2:i>=5?1:0,dash:i>=11?1:0,wings:i>=18?1:0}}
+function gearFor(i){return{jumps:i>=7?3:i>=1?2:1,spell:i>=16?3:i>=13?2:i>=5?1:0,dash:i>=11?1:0,chain:i>=18?1:0}}
 // Longest horizontal gap the hero can clear, simulated with the real physics. rise>0 means the landing is higher.
-function jumpReach(jumps,rise,glide){let y=0,vy=-.82,x=0,used=1;for(let t=0;t<6000;t+=STEP){const g=glide&&used>=jumps&&vy>0;if(g)vy=Math.min(vy,.28);vy+=(g?.00065:.0024)*STEP;y+=vy*STEP;x+=.264*STEP;if(vy>=0&&used<jumps){vy=-.78;used++}if(vy>0&&y>=-rise)break}return x+26}
+function jumpReach(jumps,rise){let y=0,vy=-.82,x=0,used=1;for(let t=0;t<6000;t+=STEP){vy+=.0024*STEP;y+=vy*STEP;x+=.264*STEP;if(vy>=0&&used<jumps){vy=-.78;used++}if(vy>0&&y>=-rise)break}return x+26}
 const HEART_LEVELS=[2,5,8,11,14,17,19,22];
 let heart=null,boss=null;
 // 18 shards per level, planned along a real route: every shard lies on a simulated run of the game's own physics (walk, single, double and
@@ -447,14 +447,14 @@ const flyer=(x,y,range)=>{const t=level<8?0:2;return{x,y,baseX:x,baseY:y,range,p
 function hardGaps(){const out=[];for(let i=2;i<platforms.length-2;i++){const q=platforms[i-1],f=platforms[i],gap=f.x-(q.x+q.w);if(gap>=150)out.push({i,q,f,gap,x:q.x+q.w+gap/2,top:Math.min(q.y,f.y),low:Math.max(q.y,f.y),sc:hardness(i)})}return out.sort((a,b)=>b.sc-a.sc)}
 // Sky: the flag sits at the top of the screen; flyers are stacked up to it, each within reach of a bounce from the one below.
 function skyFlag(ok){const J=gearFor(level).jumps,R=JUMP_TOP[J]+BOUNCE;for(const g of hardGaps()){const a=g.top-112,fy=-118,n=Math.max(1,Math.ceil((a-fy)/(R*.8))),step=(a-fy)/n;if(a-fy>R*.8*4||g.top-a>JUMP_TOP[J]*.85)continue;const fl=[];for(let k=0;k<n;k++)fl.push(flyer(g.x+(k%2?(k%4===1?1:-1)*80:0),a-k*step,26));const fx=fl[n-1].baseX;if(!ok(fx,fy)||clashGems(fl))continue;return{x:fx,y:fy,base:g.f,keep:true,fly:fl}}return null}
-// Deep: the flag hangs far below the platforms, as deep as the gear can still climb out of, with a flying guard above it that must be shot first. Three jumps or wings reach the very bottom.
+// Deep: the flag hangs far below the platforms, as deep as the gear can still climb out of, with a flying guard above it that must be shot first. Three jumps reach the very bottom.
 function deepFlag(ok){const J=gearFor(level).jumps,gt=level<20?1:3;
- for(const g of hardGaps()){const fy=Math.min(565,Math.round(g.top-34+JUMP_TOP[J]*.8-35)),rise=fy+35-(g.top-34);if(fy<g.low+60||rise>JUMP_TOP[J]*.9||!(jumpReach(J,rise,false)>0)||g.gap/2>jumpReach(J,rise,false)*.8||!ok(g.x,fy))continue;const gd=[{x:g.x,y:fy-135,baseX:g.x,baseY:fy-135,range:32,phase:0,hp:FLY_HP(gt),armored:false,canStomp:false,speed:.0016,dead:false,type:gt,flying:true,fixed:true}];if(clashGems(gd))continue;return{x:g.x,y:fy,base:g.f,keep:true,fly:gd}}return null}
+ for(const g of hardGaps()){const fy=Math.min(565,Math.round(g.top-34+JUMP_TOP[J]*.8-35)),rise=fy+35-(g.top-34);if(fy<g.low+60||rise>JUMP_TOP[J]*.9||!(jumpReach(J,rise)>0)||g.gap/2>jumpReach(J,rise)*.8||!ok(g.x,fy))continue;const gd=[{x:g.x,y:fy-135,baseX:g.x,baseY:fy-135,range:32,phase:0,hp:FLY_HP(gt),armored:false,canStomp:false,speed:.0016,dead:false,type:gt,flying:true,fixed:true}];if(clashGems(gd))continue;return{x:g.x,y:fy,base:g.f,keep:true,fly:gd}}return null}
 // Golden eggs on levels 1 to 7 hide high in the sky or as deep in the abyss as the next jump upgrade can still climb out of (1 = deep, 0 = sky).
 const EGG_PLAN=[1,1,0,1,1,0,1];
 // A level without wide gaps (the first one) uses its widest ordinary gaps for the abyss egg.
 function eggGaps(){const h=hardGaps();if(h.length)return h;const out=[];for(let i=2;i<platforms.length-2;i++){const q=platforms[i-1],f=platforms[i],gap=f.x-(q.x+q.w);if(gap>=90)out.push({i,q,f,gap,x:q.x+q.w+gap/2,top:Math.min(q.y,f.y),low:Math.max(q.y,f.y),sc:hardness(i)})}return out.sort((a,b)=>b.sc-a.sc)}
-function deepEgg(ok,J){let best=null;if(J>=3)return null;for(const g of eggGaps()){const fy=Math.min(585,Math.round(g.top-69+JUMP_TOP[J]*.88)),rise=fy+35-(g.top-34),reach=jumpReach(J,rise,false);if(fy<g.low+70||rise>JUMP_TOP[J]*.9||!(reach>0)||g.gap/2>reach*.8||rise<=JUMP_TOP[J-1]+10||!ok(g.x,fy))continue;if(!best||fy>best.y)best={x:g.x,y:fy,base:g.f}}return best}
+function deepEgg(ok,J){let best=null;if(J>=3)return null;for(const g of eggGaps()){const fy=Math.min(585,Math.round(g.top-69+JUMP_TOP[J]*.88)),rise=fy+35-(g.top-34),reach=jumpReach(J,rise);if(fy<g.low+70||rise>JUMP_TOP[J]*.9||!(reach>0)||g.gap/2>reach*.8||rise<=JUMP_TOP[J-1]+10||!ok(g.x,fy))continue;if(!best||fy>best.y)best={x:g.x,y:fy,base:g.f}}return best}
 // Nothing on a level may overlap anything else: shards, hearts, eggs, checkpoints and monsters keep their distance.
 const clearNear=x=>{enemies=enemies.filter(e=>Math.abs(e.baseX-x)>=(e.range||0)+160)};
 function placeExtras(){egg=null;flag=null;const jumps=gearFor(level).jumps,used=[],free=(x,y)=>!gems.some(g=>Math.hypot(g.x-x,g.y-y)<90),apart=(x,y)=>used.every(u=>Math.abs(u-x)>420)&&free(x,y);
@@ -507,8 +507,8 @@ for(let i=0;i<=count;i++){
  const last=i===count;
  const step=level===0?20:28+52*d;
  let y=Math.max(H*.54,Math.min(H*.72,prevY+(r()*2-1)*step));
- const glideGap=gear.wings&&!last&&(i===3||i===count-2);
- let gap=glideGap?jumpReach(gear.jumps,prevY-y,false)*1.08:jumpReach(gear.jumps,prevY-y,false)*(share-.04+r()*.06);
+ const glideGap=gear.chain&&!last&&(i===3||i===count-2);
+ let gap=glideGap?jumpReach(gear.jumps,prevY-y)*1.08:jumpReach(gear.jumps,prevY-y)*(share-.04+r()*.06);
  x+=gap;
  const w=last?520:Math.max(d>=.75?190:150,Math.round(300-165*d+r()*24-12));
  platforms.push({x,y,w,h:last?190:170,glide:glideGap});
@@ -895,8 +895,6 @@ function drawCape(cx,cy,t){
 function drawHero(){let x=player.x-camera,y=player.y;ctx.save();if(player.hurt>0&&Math.floor(player.hurt/130)%2)ctx.globalAlpha=.15;ctx.translate(x,y);ctx.scale(player.face,1);let bob=Math.sin(worldTime*.012)*2;ctx.translate(0,bob);ctx.shadowColor="#fff0a5";ctx.shadowBlur=GLOW*(18);
  // cape first, behind everything
  drawCape((player.cx||0)*player.face,player.cy||0,worldTime);
- // wings: mirrored pair, cyan fading to pink, with veins and a light flutter
- if(upgrades.wings){const fl=Math.sin(worldTime*.014)*.06;for(const sd of[-1,1]){ctx.save();ctx.scale(sd,1);ctx.translate(12,-6);ctx.rotate(.55+fl);const wg=ctx.createLinearGradient(0,-20,0,18);wg.addColorStop(0,"#b6f8ff");wg.addColorStop(1,"#ffbdea");ctx.fillStyle=wg;ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,11,19,0,0,7);ctx.fill();ctx.stroke();ctx.strokeStyle="#ffffffaa";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(0,13);ctx.moveTo(0,-3);ctx.lineTo(-6,-9);ctx.moveTo(0,-3);ctx.lineTo(6,-9);ctx.moveTo(0,5);ctx.lineTo(-6,0);ctx.moveTo(0,5);ctx.lineTo(6,0);ctx.stroke();ctx.restore()}}
  // body
  let gr=ctx.createRadialGradient(-7,-14,2,0,0,29);gr.addColorStop(0,"#fff");gr.addColorStop(.5,"#ffe0f4");gr.addColorStop(1,"#d98de8");
  ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(0,0,22,25,0,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();ctx.shadowBlur=0;
@@ -945,7 +943,7 @@ function dash(){
  dashReady=false;player.dashWait=DASH_CD;player.dash=DASH_MS;player.inv=Math.max(player.inv,DASH_MS+500);player.trail=[];updateHud();sfx("dash");ring(player.x,player.y,"#ffb02e",90,7);dust(player.x-player.face*16,player.y,14,-player.face);
 }
 // Every monster taken feeds the chain. Three links and you plow straight through them.
-function addChain(n){const was=player.chain;if(n>1)player.stomped=true;player.chain=Math.max(was,Math.min(player.stomped?3:2,was+1));player.boost=player.chain>=3?1500:CHAIN_MS;if(player.chain>was){const c=player.chain;sweep(330+220*c,620+380*c,.16,"triangle",.055);if(c===3){sweep(660,1320,.22,"sine",.045,.07);sweep(990,1980,.24,"sine",.035,.14)}ring(player.x,player.y,player.chain===3?"#ff6fd8":"#ffe35c",70+player.chain*20,4+player.chain)}}
+function addChain(n){const was=player.chain;if(n>1)player.stomped=true;player.chain=Math.max(was,Math.min(player.stomped||upgrades.chain?3:2,was+1));player.boost=player.chain>=3?(upgrades.chain?4000:1500):CHAIN_MS;if(player.chain>was){const c=player.chain;sweep(330+220*c,620+380*c,.16,"triangle",.055);if(c===3){sweep(660,1320,.22,"sine",.045,.07);sweep(990,1980,.24,"sine",.035,.14)}ring(player.x,player.y,player.chain===3?"#ff6fd8":"#ffe35c",70+player.chain*20,4+player.chain)}}
 function kill(e,n){e.dead=true;score+=100;addBurst(e.x,e.y,"#f4a8ff",30);addBurst(e.x,e.y,"#fff0a0",18);stars(e.x,e.y,"#fff6b0",9);monsterSound(e,n===2?"stomp":"die");if(n)addChain(n)}
 function throughPlatform(g){return platforms.some(p=>{const a=player.y-p.y,b=g.y-p.y;if(a*b>=0)return false;const x=player.x+(g.x-player.x)*(a/(a-b));return x>p.x&&x<p.x+p.w})}
 function lifeLost(){player.chain=0;player.stomped=false;player.boost=0;player.dash=0;player.trail=[];sfx("lost");player.hurt=1500;ring(player.x,player.y,"#ff4f7d",110,6);addBurst(player.x,player.y,"#ff4f7d",26);const c=$("#lives").parentNode,v=$("#hurtfx");for(const el of [c,v]){el.classList.remove("go");void el.offsetWidth;el.classList.add("go")}}
@@ -1007,7 +1005,7 @@ function bossNext(){const b=boss;if(b.ph>=3)for(const o of b.orbs.slice(0,16))st
  b.ph++;b.hits=BOSS_HITS[b.ph-1];b.s="shift";b.st=0;b.shield=true;b.cast=0;bsfx("phase");sweep(160,30,1,"sine",.12);ring(b.x,b.y,"#ffffff",b.r*2.4,6);ring(b.x,b.y,"#ffe27a",b.r*3.2,4);stars(b.x,b.y,"#ffe27a",16);
  heart={x:b.wd/2,y:H*.71-44,got:false}}
 function bossBolt(b){const m=boss;if(!m||b.bh||m.ph<1||m.ph>3)return;if(Math.hypot(b.x-m.x,b.y-m.y)>=m.r+(b.radius||9)+4)return;b.bh=true;
- if(m.shield){m.sf=220;bsfx("ping");addBurst(b.x,b.y,"#9ff3ff",10);b.hit=true}else{bossDamage(1);if(!b.pierce)b.hit=true}}
+ if(m.shield){m.sf=220;bsfx("ping");addBurst(b.x,b.y,"#9ff3ff",10);b.hit=true}else{bossDamage(1);if(upgrades.chain)addChain(1);if(!b.pierce)b.hit=true}}
 function bossOrb(x,y,a,v,life=4600){boss.orbs.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life,ph:Math.random()*6})}
 function bossVolley(){const b=boss;b.vol++;bsfx("orb");
  if(b.vol%3===0){const n=16,off=Math.random()*6.28;for(let i=0;i<n;i++)bossOrb(b.x,b.y,off+i*6.2832/n,.2)}
@@ -1116,8 +1114,8 @@ function drawVoidling(e){const x=e.x-camera,y=e.y+Math.sin(worldTime*.004+e.phas
  for(let i=0;i<3;i++){const aa=t*.9+i*2.1;disc(ctx,Math.cos(aa)*30,Math.sin(aa)*18-4,2.2,"#d9c4ff")}
  ctx.restore()}
 
-function update(dt){if(!dashReady&&(player.dashWait-=dt)<=0){dashReady=true;updateHud()}if(player.dying>0){player.dying-=dt;stepEffects(dt);if(player.dying<=0)respawn(player.safe);return}if((player.queued||holding("spell"))&&player.spell<=0)cast();if(player.ground&&platforms.some(f=>player.x>f.x+30&&player.x<f.x+f.w-30))player.safe={x:player.x,y:player.y};let L=levels[level],prevPlayerY=player.y,dir=(keys.r?1:0)-(keys.l?1:0);player.vx+=(dir*.48-player.vx)*Math.min(1,dt*.012);if(dir)player.face=dir;player.x+=player.dash>0?player.face*DASH_V*dt:player.vx*dt*.55*CHAIN_SPEED[player.chain];if(player.boost>0){player.boost-=dt;if(player.boost<=0){player.chain--;if(player.chain>0)player.boost=CHAIN_MS;else player.stomped=false}if(Math.random()<.25)particles.push({x:player.x-player.face*20,y:player.y+8,vx:-player.face*2,vy:0,life:22,color:"#8ff6ff",r:3})}player.x=Math.max(20,Math.min(L.length-20,player.x));if(upgrades.wings&&glideHeld&&!player.ground&&player.jumps>=upgrades.jumps&&player.vy>0)player.vy=Math.min(player.vy,.28);
-player.vy+=(upgrades.wings&&glideHeld&&!player.ground&&player.jumps>=upgrades.jumps ? .00065 : .0024)*dt;
+function update(dt){if(!dashReady&&(player.dashWait-=dt)<=0){dashReady=true;updateHud()}if(player.dying>0){player.dying-=dt;stepEffects(dt);if(player.dying<=0)respawn(player.safe);return}if((player.queued||holding("spell"))&&player.spell<=0)cast();if(player.ground&&platforms.some(f=>player.x>f.x+30&&player.x<f.x+f.w-30))player.safe={x:player.x,y:player.y};let L=levels[level],prevPlayerY=player.y,dir=(keys.r?1:0)-(keys.l?1:0);player.vx+=(dir*.48-player.vx)*Math.min(1,dt*.012);if(dir)player.face=dir;player.x+=player.dash>0?player.face*DASH_V*dt:player.vx*dt*.55*CHAIN_SPEED[player.chain];if(player.boost>0){player.boost-=dt;if(player.boost<=0){player.chain--;if(player.chain>0)player.boost=CHAIN_MS;else player.stomped=false}if(Math.random()<.25)particles.push({x:player.x-player.face*20,y:player.y+8,vx:-player.face*2,vy:0,life:22,color:"#8ff6ff",r:3})}player.x=Math.max(20,Math.min(L.length-20,player.x));
+player.vy+=.0024*dt;
 if(player.dash>0){player.dash-=dt;player.vy=0}
 player.y+=player.vy*dt;
 // Preserve the actual in-air landing state before platform collision can zero vy or snap y.
@@ -1224,7 +1222,7 @@ function retryBoss(){const keepLives=Math.max(1,checkpoint.lives||1);level=BOSS_
 // The checkpoint may lie in an earlier level or chapter: the run goes back there and the shards behind the flag count as taken.
 function retryCheckpoint(){document.body.classList.remove("inrun");if(boss){retryBoss();return}lives=Math.max(1,checkpoint.lives||1);checkpoint.used=true;bossBar();acc=0;active=true;paused=false;for(const k in prog)if(+k>=checkpoint.level)delete prog[k];if(checkpoint.hearts)hearts=new Set(checkpoint.hearts);if(checkpoint.eggs)eggs=new Set(checkpoint.eggs);level=checkpoint.level;homeLevel=-1;initLevel();let n=0;gems.forEach(g=>{if(g.x<checkpoint.x){g.got=true;n++}});shards=n;respawn(checkpoint);updateHud();$("#overlay").classList.add("hidden");last=performance.now();startMusic();scheduleLoop()}
 // An unlocked upgrade gets its own popup before the level starts. The run clock stands still while it is open.
-function upgradePopup(r){active=false;glideHeld=false;document.body.classList.add("inrun");sfx("upgrade");render();const o=$("#overlay");
+function upgradePopup(r){active=false;document.body.classList.add("inrun");sfx("upgrade");render();const o=$("#overlay");
  o.innerHTML='<div class="panel"><div class="orn" aria-hidden="true"><i></i><b>'+r.icon+'</b><i></i></div><div class="logo">'+r.title+'</div><div class="kicker">UPGRADE UNLOCKED</div><p>'+r.hint+'</p><button class="primary" id="upgradeGo"><span>START LEVEL '+(level+1)+'</span><small class="button-key">PRESS ENTER</small></button></div>';
  o.classList.remove("hidden");$("#upgradeGo").onclick=()=>{sfx("click");document.body.classList.remove("inrun");o.classList.add("hidden");o.innerHTML="";acc=0;last=performance.now();active=true;scheduleLoop()}}
 function nextLevel(){
@@ -1239,11 +1237,11 @@ function nextLevel(){
  if(level===11 && !upgrades.dash){upgrades.dash=1;reward={icon:"»",title:"DASH",hint:"Press C or tap DASH to smash through armor."}}
  if(level===13 && upgrades.spell<2){upgrades.spell=2;reward={icon:"✧",title:"PIERCING LIGHT",hint:"Blasts hit harder and pierce through monsters."}}
  if(level===16 && upgrades.spell<3){upgrades.spell=3;reward={icon:"✧",title:"ARCANE LIGHT",hint:"Any unarmored monster falls in one blast."}}
- if(level===18 && !upgrades.wings){upgrades.wings=1;reward={icon:"✧",title:"PHOENIX WINGS",hint:"Hold jump while falling to glide."}}
+ if(level===18 && !upgrades.chain){upgrades.chain=1;reward={icon:"✧",title:"STAR CHAIN",hint:"Every kill feeds the chain, full speed lasts longer and each blast on the boss adds a link."}}
  updateHud();player.vx=speed;
  if(reward)upgradePopup(reward)
 }
-function startGame(){document.body.classList.remove("inrun");for(const k in prog)delete prog[k];assisted=false;revivedLevel=-1;homeLevel=-1;eggs=new Set();hearts=new Set();checkpoint=null;runStartedAt=performance.now();runPausedAt=0;runPausedTotal=0;runFinishedAt=0;level=0;shards=0;score=0;upgrades={jumps:1,spell:0,dash:0,wings:0};lives=3;acc=0;runTime=0;splits=[];delta='';initLevel();showRecords();updateHud();$("#overlay").classList.remove("reward-overlay");active=true;paused=false;$("#overlay").classList.add("hidden");last=performance.now();try{sfx("click");startMusic()}catch(error){console.warn("AMELYNE sound disabled:",error)}scheduleLoop()}
+function startGame(){document.body.classList.remove("inrun");for(const k in prog)delete prog[k];assisted=false;revivedLevel=-1;homeLevel=-1;eggs=new Set();hearts=new Set();checkpoint=null;runStartedAt=performance.now();runPausedAt=0;runPausedTotal=0;runFinishedAt=0;level=0;shards=0;score=0;upgrades={jumps:1,spell:0,dash:0,chain:0};lives=3;acc=0;runTime=0;splits=[];delta='';initLevel();showRecords();updateHud();$("#overlay").classList.remove("reward-overlay");active=true;paused=false;$("#overlay").classList.add("hidden");last=performance.now();try{sfx("click");startMusic()}catch(error){console.warn("AMELYNE sound disabled:",error)}scheduleLoop()}
 // Two-way thumb rocker. Keep contact while sliding left/right between halves.
 const directionPad=$("#directionPad"),leftKey=$("#left"),rightKey=$("#right");
 // Detach controls from every layout container; inline viewport anchoring avoids inherited layout rules.
@@ -1279,10 +1277,10 @@ directionPad.addEventListener("pointermove",e=>{
 const fingers=new Map(),ACTIONS={jump,spell:cast,dash};
 function buttonAt(x,y){let best=null,dist=26;for(const el of rightActions.children){const r=el.getBoundingClientRect();if(!r.width||!ACTIONS[el.id])continue;const d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(d<dist){dist=d;best=el}}return best}
 function holding(id){for(const el of fingers.values())if(el&&el.id===id)return true;return false}
-function moveFinger(e,el){if(fingers.get(e.pointerId)===el)return;fingers.set(e.pointerId,el);glideHeld=holding("jump");if(el)ACTIONS[el.id]()}
+function moveFinger(e,el){if(fingers.get(e.pointerId)===el)return;fingers.set(e.pointerId,el);if(el)ACTIONS[el.id]()}
 addEventListener("pointerdown",e=>{if(!$("#overlay").classList.contains("hidden"))return;const b=e.target.closest&&e.target.closest("button");if(b&&b.parentNode!==rightActions)return;const el=buttonAt(e.clientX,e.clientY);if(!el)return;e.preventDefault();e.stopPropagation();fingers.delete(e.pointerId);moveFinger(e,el)},{capture:true,passive:false});
 addEventListener("pointermove",e=>{if(!fingers.has(e.pointerId))return;const el=buttonAt(e.clientX,e.clientY);if(el)moveFinger(e,el)},{passive:true});
-for(const type of["pointerup","pointercancel"])addEventListener(type,e=>{if(fingers.delete(e.pointerId))glideHeld=holding("jump")},{capture:true});
+for(const type of["pointerup","pointercancel"])addEventListener(type,e=>{fingers.delete(e.pointerId)},{capture:true});
 $("#jump").addEventListener("click",e=>{if(e.detail===0)jump()});
 $("#spell").addEventListener("click",e=>{if(e.detail===0)cast()});
 $("#dash")?.addEventListener("click",e=>{if(e.detail===0)dash()});
@@ -1303,7 +1301,7 @@ addEventListener("keydown",e=>{if(adOpen)return;
    return;
  }
  // Space is always the jump key, even if a touch-control button has focus.
- if(k===" "||k==="arrowup"||k==="w"){e.preventDefault();glideHeld=true;if(!e.repeat)jump();return}
+ if(k===" "||k==="arrowup"||k==="w"){e.preventDefault();if(!e.repeat)jump();return}
  if(["arrowleft","arrowright","arrowdown"].includes(k))e.preventDefault();
  if(k==="arrowleft"||k==="a")kb.l=true;
  if(k==="arrowright"||k==="d")kb.r=true;
@@ -1323,8 +1321,8 @@ addEventListener("keydown",e=>{if(adOpen)return;
    const label=$("#soundlabel");if(label)label.textContent="SOUND: "+(sound?"ON":"OFF");
  }
 });
-addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k==="arrowleft"||k==="a")kb.l=false;if(k==="arrowright"||k==="d")kb.r=false;if(k===" "||k==="arrowup"||k==="w")glideHeld=false});
-window.addEventListener("blur",()=>{fingers.clear();kb.l=kb.r=false;clearDirection();glideHeld=false});
+addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k==="arrowleft"||k==="a")kb.l=false;if(k==="arrowright"||k==="d")kb.r=false;});
+window.addEventListener("blur",()=>{fingers.clear();kb.l=kb.r=false;clearDirection()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&active&&!paused)$("#pause").click()});
 requestAnimationFrame(()=>$("#start")?.focus({preventScroll:true}));
 $("#start").onclick=startGame;function setPauseIcon(p){const e=$("#pause span");if(e.classList.contains("play")===p)return;e.textContent=p?"":"Ⅱ";e.classList.toggle("play",p)}
