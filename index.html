@@ -565,7 +565,7 @@ for(let i=1;i<platforms.length-1;i++){
  addEnemy(p,t,kindA,rg,r()<toughP);prev=kindA}
 const moved=platforms[platforms.length-1].x+430-portalX;L.length+=moved;
 // Airborne sentries over gaps, more often later on. Never over a gap that needs gliding.
-const every=level<2||level>=20?0:d<.5&&!fuller?3:2;
+const every=level>=20?0:level<1?3:d<.5&&!fuller?3:2;
 for(let i=1;every&&i<platforms.length-1;i++){
  if(i%every)continue;
  const a=platforms[i],b=platforms[i+1];if(b.glide)continue;
@@ -573,6 +573,9 @@ for(let i=1;every&&i<platforms.length-1;i++){
  const baseX=gapStart+gapWidth*.5,baseY=Math.min(a.y,b.y)-112+30*d,type=level>=8&&level<12?[0,2][(i/every)%2]:level>=12&&level<16?[2,3,0][(i/every)%3]:level>=16&&level<20?[0,1,3][(i/every)%3]:FLY_TYPE(level);
  enemies.push({x:baseX,y:baseY,baseX,baseY,range:Math.min(40,gapWidth*.14),phase:r()*6,hp:FLY_HP(type),armored:false,canStomp:type===0||type===2,speed,dead:false,type,flying:true});
 }
+// The meadow has one kind of monster, so a few more hover high over the platforms instead of sharing them.
+for(let i=2;level<4&&i<platforms.length-2;i+=2){const p=platforms[i],baseX=p.x+p.w/2,baseY=p.y-150;if(gems.some(g=>Math.hypot(g.x-baseX,g.y-baseY)<62)||enemies.some(e=>e.flying&&Math.abs(e.baseX-baseX)<110))continue;
+ enemies.push({x:baseX,y:baseY,baseX,baseY,range:36,phase:r()*6,hp:FLY_HP(0),armored:false,canStomp:true,speed,dead:false,type:0,flying:true})}
 heart=null;
 portal={x:portalX+moved,y:platforms[platforms.length-1].y-48,open:false,warned:false};
 worldTime=0;placeShards(r);placeExtras();{const pg=prog[level];if(pg&&homeLevel<0){shards=0;gems.forEach((g,i)=>{g.got=!!pg[i];if(g.got)shards++})}}warmSlabs();
