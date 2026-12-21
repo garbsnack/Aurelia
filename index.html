@@ -452,7 +452,7 @@ function deepFlag(ok){const J=gearFor(level).jumps,gt=level<20?1:3;
 const EGG_PLAN=[1,1,0,1,1,0,1];
 // A level without wide gaps (the first one) uses its widest ordinary gaps for the abyss egg.
 function eggGaps(){const h=hardGaps();if(h.length)return h;const out=[];for(let i=2;i<platforms.length-2;i++){const q=platforms[i-1],f=platforms[i],gap=f.x-(q.x+q.w);if(gap>=90)out.push({i,q,f,gap,x:q.x+q.w+gap/2,top:Math.min(q.y,f.y),low:Math.max(q.y,f.y),sc:hardness(i)})}return out.sort((a,b)=>b.sc-a.sc)}
-function deepEgg(ok,J){let best=null;for(const g of eggGaps()){const fy=Math.min(560,Math.round(g.top-69+JUMP_TOP[J]*.88)),rise=fy+35-(g.top-34),reach=jumpReach(J,rise,false);if(fy<g.low+70||rise>JUMP_TOP[J]*.9||!(reach>0)||g.gap/2>reach*.8||!ok(g.x,fy))continue;if(!best||fy>best.y)best={x:g.x,y:fy,base:g.f}}return best}
+function deepEgg(ok,J){let best=null;for(const g of eggGaps()){const fy=Math.min(585,Math.round(g.top-69+JUMP_TOP[J]*.88)),rise=fy+35-(g.top-34),reach=jumpReach(J,rise,false);if(fy<g.low+70||rise>JUMP_TOP[J]*.9||!(reach>0)||g.gap/2>reach*.8||rise<=JUMP_TOP[J-1]+10||!ok(g.x,fy))continue;if(!best||fy>best.y)best={x:g.x,y:fy,base:g.f}}return best}
 // Nothing on a level may overlap anything else: shards, hearts, eggs, checkpoints and monsters keep their distance.
 const clearNear=x=>{enemies=enemies.filter(e=>Math.abs(e.baseX-x)>=(e.range||0)+160)};
 function placeExtras(){egg=null;flag=null;const jumps=gearFor(level).jumps,used=[],free=(x,y)=>!gems.some(g=>Math.hypot(g.x-x,g.y-y)<90),apart=(x,y)=>used.every(u=>Math.abs(u-x)>420)&&free(x,y);
@@ -879,17 +879,17 @@ function drawThorn(e,x,y){const t=worldTime*.006+e.phase,blue=e.type===1;
  ctx.restore()}
 // Hero: round and white with a small gold crown, no ears. A shimmering blue cape trails behind her, swinging out the other way when she turns and lifting when she falls.
 // The face follows what she is doing: bright when jumping, fierce when firing or dashing, determined when running, wincing when hurt, wide-eyed when falling.
-// The cape of the cover: deep blue with a gold hem and gold stars. Standing it hangs short behind the body; running it streams out and flutters.
+// The cape of the cover: deep blue, gold hem, gold stars. It always sweeps back from the shoulders; the faster she runs the longer and livelier it gets.
 function drawCape(cx,cy,t){
- const m=Math.min(1,Math.abs(cx)),sh=cx*38,fl=m*8+1.2,lift=cy*8,w=k=>Math.sin(t*.022+k*1.7)*fl;
- const L=[-25-m*10+sh+w(0),19+m*10-lift+w(1)],T1=[-13+sh*1.12+w(2),25+m*14-lift+w(3)],T2=[13+sh*1.04+w(4),25+m*14-lift+w(5)],R=[25+m*2+sh*.9+w(6),19+m*10-lift+w(7)];
- const g=ctx.createLinearGradient(0,-12,0,30);g.addColorStop(0,"#2d4fcf");g.addColorStop(1,"#17207a");
- ctx.save();ctx.shadowBlur=0;ctx.fillStyle=g;ctx.strokeStyle="#ffd25a";ctx.lineWidth=2.2;ctx.lineJoin="round";ctx.lineCap="round";
- ctx.beginPath();ctx.moveTo(-9,-12);ctx.bezierCurveTo(-21,-6,-25+sh*.6,6,L[0],L[1]);
- ctx.quadraticCurveTo((L[0]+T1[0])/2,L[1]+6+w(8)*.5,T1[0],T1[1]);ctx.quadraticCurveTo((T1[0]+T2[0])/2,T1[1]-4+w(9)*.5,T2[0],T2[1]);ctx.quadraticCurveTo((T2[0]+R[0])/2,R[1]+6+w(10)*.5,R[0],R[1]);
- ctx.bezierCurveTo(25+sh*.6,6,21,-6,9,-12);ctx.closePath();ctx.fill();ctx.stroke();
- // gold stars on the cloth
- ctx.fillStyle="#fff2b0";for(const[x,y,r]of[[-15,12,2.4],[14,16,2],[-3,21,1.8],[-22,17,1.5],[6,8,1.4]]){const k=1,X=x+sh*(y/30)*1.05,Y=y+m*y*.3-lift*(y/30);ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.4:r*1.7*k;ctx.lineTo(X+Math.cos(a)*rr,Y+Math.sin(a)*rr)}ctx.closePath();ctx.fill()}
+ const m=Math.min(1,Math.abs(cx)),sw=.32+m*.68,fl=1.6+m*6,lift=cy*7,w=k=>Math.sin(t*.02+k*1.7)*fl;
+ const tip=[-26-sw*46+w(0),4+m*6-lift*.6+w(1)*1.2],lo=[-14-sw*18+w(2)*.6,22+m*5-lift+w(3)*.5],mid=[0,21-lift*.4+w(4)*.3],rt=[15,15];
+ const g=ctx.createLinearGradient(-30,-12,10,26);g.addColorStop(0,"#2d56d6");g.addColorStop(1,"#18237f");
+ ctx.save();ctx.shadowBlur=0;ctx.fillStyle=g;ctx.strokeStyle="#ffd25a";ctx.lineWidth=2.4;ctx.lineJoin="round";ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(-8,-13);ctx.bezierCurveTo(-20-sw*10,-17+w(6)*.5,tip[0]+14,tip[1]-8,tip[0],tip[1]);
+ ctx.bezierCurveTo(tip[0]+10,tip[1]+16,lo[0]-6,lo[1]-3+w(7)*.6,lo[0],lo[1]);ctx.quadraticCurveTo(-6,mid[1]+3,mid[0],mid[1]);ctx.quadraticCurveTo(14,mid[1]+1,rt[0],rt[1]);
+ ctx.bezierCurveTo(18,2,14,-8,8,-13);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle="#6f9bff99";ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-10,-8);ctx.quadraticCurveTo(tip[0]*.45,tip[1]-3,tip[0]+8,tip[1]+3);ctx.stroke();
+ ctx.fillStyle="#fff2b0";for(const[x,y,r]of[[-14-sw*14,8,2.3],[-8-sw*26,14,1.8],[-24-sw*8,0,1.6],[-4,18,1.8]]){ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.4:r*1.7;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();ctx.fill()}
  ctx.restore()}
 function drawHero(){let x=player.x-camera,y=player.y;ctx.save();if(player.hurt>0&&Math.floor(player.hurt/130)%2)ctx.globalAlpha=.15;ctx.translate(x,y);ctx.scale(player.face,1);let bob=Math.sin(worldTime*.012)*2;ctx.translate(0,bob);ctx.shadowColor="#fff0a5";ctx.shadowBlur=GLOW*(18);
  // cape first, behind everything
@@ -905,10 +905,14 @@ function drawHero(){let x=player.x-camera,y=player.y;ctx.save();if(player.hurt>0
  // eyes (mirrored highlights) and a small smile
  for(const sd of[-1,1]){ctx.fillStyle="#281247";ctx.beginPath();ctx.ellipse(sd*8,-2,3.6,5.6,0,0,7);ctx.fill();ctx.fillStyle="#6b46c8";ctx.beginPath();ctx.ellipse(sd*8,1.5,2.4,2.4,0,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(sd*8-.8,-4.2,1.5,0,7);ctx.fill();ctx.beginPath();ctx.arc(sd*8+1,0,.8,0,7);ctx.fill()}
  ctx.strokeStyle="#7d376f";ctx.lineWidth=1.6;ctx.lineCap="round";ctx.beginPath();ctx.arc(0,6.5,4.6,.2,Math.PI-.2);ctx.stroke();
- // gold tiara, enlarged around its base
- ctx.save();ctx.translate(0,-20);ctx.scale(1.5,1.5);ctx.translate(0,20);
- {const tg=ctx.createLinearGradient(0,-40,0,-20);tg.addColorStop(0,"#fff2a8");tg.addColorStop(1,"#f2b73a");ctx.fillStyle=tg;ctx.strokeStyle="#fff6ce";ctx.lineWidth=1.5;ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(-13,-21);ctx.lineTo(-11,-33);ctx.lineTo(-5,-27);ctx.lineTo(0,-39);ctx.lineTo(5,-27);ctx.lineTo(11,-33);ctx.lineTo(13,-21);ctx.quadraticCurveTo(0,-18,-13,-21);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle="#8dfaff";ctx.beginPath();ctx.arc(0,-27,2.8,0,7);ctx.fill();ctx.fillStyle="#ff9bd8";for(const sd of[-1,1]){ctx.beginPath();ctx.arc(sd*8,-24.5,1.8,0,7);ctx.fill()}}ctx.restore()
+ // crown: gold band with three pearl-tipped points and three gems, symmetric
+ ctx.save();ctx.translate(0,-20);ctx.scale(1.28,1.28);ctx.translate(0,20);
+ {const tg=ctx.createLinearGradient(0,-40,0,-17);tg.addColorStop(0,"#fff4b0");tg.addColorStop(.6,"#ffd24f");tg.addColorStop(1,"#d9951f");ctx.fillStyle=tg;ctx.strokeStyle="#fff6ce";ctx.lineWidth=1.4;ctx.lineJoin="round";
+ ctx.beginPath();ctx.moveTo(-13,-17);ctx.lineTo(-14,-33);ctx.lineTo(-7,-26);ctx.lineTo(0,-37);ctx.lineTo(7,-26);ctx.lineTo(14,-33);ctx.lineTo(13,-17);ctx.quadraticCurveTo(0,-14.5,-13,-17);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeStyle="#c98a1c";ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(-12.6,-21.5);ctx.quadraticCurveTo(0,-19,12.6,-21.5);ctx.stroke();
+ ctx.fillStyle="#fff";for(const[x,y]of[[-14,-33.5],[0,-37.5],[14,-33.5]]){ctx.beginPath();ctx.arc(x,y,1.9,0,7);ctx.fill()}
+ ctx.fillStyle="#8dfaff";ctx.beginPath();ctx.arc(0,-24,2.6,0,7);ctx.fill();ctx.fillStyle="#ff9bd8";for(const sd of[-1,1]){ctx.beginPath();ctx.arc(sd*8,-20.6,1.6,0,7);ctx.fill()}}
+ ctx.restore()
  ctx.restore()}
 function drawHeart(){if(!heart||heart.got)return;const x=heart.x-camera,y=heart.y+Math.sin(worldTime*.004)*5;if(x<-40||x>W+40)return;const k=1+Math.max(0,Math.sin(worldTime*.008))*.14;ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.shadowColor="#ff4f86";ctx.shadowBlur=GLOW*(22);ctx.fillStyle="#ff4f7b";ctx.strokeStyle="#fff";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,15);ctx.bezierCurveTo(-30,-4,-14,-26,0,-10);ctx.bezierCurveTo(14,-26,30,-4,0,15);ctx.fill();ctx.stroke();ctx.restore()}
 // Closed: a dull gate with shut blades. With every shard the blades swirl open and the gate lights up.
