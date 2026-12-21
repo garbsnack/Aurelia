@@ -519,7 +519,7 @@ const portalX=finalPlatform.x+430;
 L.length=finalPlatform.x+545;
 gems=[];enemies=[];
 // Monsters: each kind is met alone the first time, then mixed. 0 purple, 1 blue, 2 fire, 3 green, 4 armored.
-const pool=level<4?[0]:level<7?[1]:level<9?[1,2]:level>=20?[5]:level>=12&&level<16?[2,2,2,3]:[1,2,3];
+const pool=level<4?[0]:level<7?[1]:level<9?[1,2]:level>=20?[5]:level>=16?[2,3,3]:level>=12?[2,2,2,3]:[1,1,2,3];
 // The realm that introduces a monster opens with one of it, alone.
 let intro={4:1,7:2,9:3,20:5}[level];
 const armoredAt=level>=20?Array.from({length:count},(_,i)=>i).filter(i=>i%3===1):level<11?[]:level<13?[3]:level<17?[2,count-2]:[2,Math.floor(count/2)+1,count-1];
@@ -539,7 +539,7 @@ let bag=[],prev=-1;
 const fillBag=()=>{bag=pool.filter(t=>t!==4);for(let k=bag.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[bag[k],bag[j]]=[bag[j],bag[k]]}};
 const pick=avoid=>{if(!bag.length)fillBag();let k=bag.findIndex(t=>t!==avoid||(t===2&&ember));if(k<0)k=0;return bag.splice(k,1)[0]};
 const spots=[.5,.58,.66,.74,.82,.42,.62,.7,.54,.78],mid=i=>spots[(i*3+level)%spots.length];
-const ember=level>=12&&level<16,toughP=Math.min(.85,.25+.6*d),emptyP=ember?0:Math.max(0,.3-.5*d),pairP=ember?.75:d<.3?0:Math.min(.7,.15+.6*d);
+const ember=level>=12&&level<16,toughP=Math.min(.85,.25+.6*d),emptyP=ember?.1:Math.max(0,.3-.5*d),pairP=ember?.5:d<.3?0:Math.min(.7,.15+.6*d);
 const bigAt=level>=11&&level<20?Math.round(d*3):0;let extraArm=0;
 for(let i=1;i<platforms.length-1;i++){
  const p=platforms[i];
@@ -566,7 +566,7 @@ for(let i=1;every&&i<platforms.length-1;i++){
  if(i%every)continue;
  const a=platforms[i],b=platforms[i+1];if(b.glide)continue;
  const gapStart=a.x+a.w,gapWidth=b.x-gapStart;if(gapWidth<105)continue;
- const baseX=gapStart+gapWidth*.5,baseY=Math.min(a.y,b.y)-112+30*d,type=level>=12&&level<16&&(i/every)%3===2?3:FLY_TYPE(level);
+ const baseX=gapStart+gapWidth*.5,baseY=Math.min(a.y,b.y)-112+30*d,type=level>=12&&level<16&&(i/every)%3===2?3:level>=16&&level<20&&(i/every)%2===0?2:FLY_TYPE(level);
  enemies.push({x:baseX,y:baseY,baseX,baseY,range:Math.min(40,gapWidth*.14),phase:r()*6,hp:FLY_HP(type),armored:false,canStomp:type===0||type===2,speed,dead:false,type,flying:true});
 }
 heart=null;
