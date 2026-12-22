@@ -616,8 +616,8 @@ if(incoming>jumpReach(gear.jumps,a.y-p.y)*.95||outgoing>jumpReach(gear.jumps,p.y
 p.x=lo;p.w=hi-lo;
 }
 // Fill only genuinely empty ground platforms, preserving all original enemies and protected extras.
-if(level<20){const kinds=level<4?[0]:level<8?[1,0]:level<12?[2,3]:level<16?[2,3]:[1,3,2];let added=0;
-for(let i=1;i<platforms.length-1&&added<2;i++){const p=platforms[i];if(p.w<180||enemies.some(e=>!e.flying&&e.baseX>=p.x&&e.baseX<=p.x+p.w))continue;
+{const kinds=level<4?[0]:level<8?[1,0]:level<12?[2,3]:level<16?[2,3]:[1,3,2];let added=0;
+for(let i=1;i<platforms.length-1&&added<4;i++){const p=platforms[i];if(p.w<180||enemies.some(e=>!e.flying&&e.baseX>=p.x&&e.baseX<=p.x+p.w))continue;
 const type=kinds[(i+level)%kinds.length],range=14;for(const f of [.68,.52,.78]){const x=p.x+p.w*f,y=p.y-39;if(x-range<p.x+56||x+range>p.x+p.w-30)continue;if([egg,flag,heart].some(o=>o&&Math.abs(o.x-x)<220))continue;if(gems.some(g=>Math.abs(g.x-x)<range+40&&Math.abs(g.y-y)<85))continue;if(enemies.some(e=>Math.abs(e.baseX-x)<(e.range||0)+range+85&&Math.abs(e.y-y)<100))continue;
 addEnemy(p,f,type,range,false);added++;break;}}
 }
@@ -632,7 +632,7 @@ let done=false;
 for(const g of candidates){if(done)break;const gi=gems.indexOf(g);
 for(const f of [.15,.20,.25,.30,.35,.40,.45,.50,.55,.60,.65,.70,.75]){if(done)break;const x=edge+gap*f;
 if(x<=gems[gi-1].x+35||x>=gems[gi+1].x-35)continue;
-for(const y of [Math.min(465,Math.max(a.y,b.y)+65),Math.max(a.y,b.y)+40]){
+for(const y of [...(level>=15&&moved%2===0?[Math.min(520,Math.max(a.y,b.y)+125),Math.min(495,Math.max(a.y,b.y)+95)]:[]),Math.min(465,Math.max(a.y,b.y)+65),Math.max(a.y,b.y)+40]){
 if([egg,flag,heart].some(o=>o&&Math.hypot(o.x-x,o.y-y)<220)||gems.some(o=>o!==g&&Math.hypot(o.x-x,o.y-y)<85))continue;
 let viable=true;
 for(const mult of [1,gear.chain?1.54:1.38]){let success=false;
@@ -1031,10 +1031,10 @@ function jump(){if(!active||paused||player.dying>0)return;if(player.jumps>=upgra
 function cast(){if(!active||paused||player.dying>0)return;if(player.spell>0){player.queued=true;return}player.queued=false;const cooldown=[220,190,170,150][Math.min(3,upgrades.spell)];player.spell=cooldown;sfx("fire");visualFx("collect");const radius=upgrades.spell>=3?24:upgrades.spell>=2?15:upgrades.spell>=1?13:9;bolts.push({tier:Math.min(3,upgrades.spell),x:player.x+player.face*24,y:player.y-2,life:420+upgrades.spell*90,dir:player.face,damage:[2,3,4,6][Math.min(3,upgrades.spell)],pierce:upgrades.spell>=2,radius,speed:.9+upgrades.spell*.22});addBurst(player.x+player.face*20,player.y,BOLT_COL[Math.min(3,upgrades.spell)][3],6+Math.min(3,upgrades.spell)*2)}
 function dash(){
  if(!active||paused||player.dying>0||!upgrades.dash||!dashReady)return;
- dashReady=false;player.dashWait=DASH_CD;player.dash=DASH_MS;player.inv=Math.max(player.inv,DASH_MS+500);player.trail=[];updateHud();sfx("dash");ring(player.x,player.y,"#ffb02e",90,7);dust(player.x-player.face*16,player.y,14,-player.face);
+ dashReady=false;player.dashWait=DASH_CD;player.dash=DASH_MS;player.dashChainAwarded=false;player.inv=Math.max(player.inv,DASH_MS+500);player.trail=[];updateHud();sfx("dash");ring(player.x,player.y,"#ffb02e",90,7);dust(player.x-player.face*16,player.y,14,-player.face);
 }
 // Every monster taken feeds the chain. Three links and you plow straight through them.
-function addChain(n){const was=player.chain;const unlocked=level>=18&&!!upgrades.chain;if(n===2||n===3)player.stomped=true;if(!unlocked&&n!==2&&n!==3){if(was>=3)return;player.chain=Math.min(2,was+1);player.stomped=false}else{player.chain=(n===2||n===3)?(unlocked?5:3):Math.min(unlocked?5:3,was+1)}player.boost=upgrades.chain?CHAIN_MS_UP:player.chain>=3?1500:CHAIN_MS;if(player.chain>was){const c=player.chain;sweep(330+220*c,620+380*c,.16,"triangle",.055);if(c>=3){sweep(660,1320,.22,"sine",.045,.07);sweep(990,1980,.24,"sine",.035,.14)}ring(player.x,player.y,player.chain>=3?"#ff6fd8":"#ffe35c",70+player.chain*20,4+player.chain)}}
+function addChain(n){const was=player.chain;const unlocked=level>=18&&!!upgrades.chain;if(n===3){if(player.dashChainAwarded)return;player.dashChainAwarded=true;player.stomped=true}if(n===2)player.stomped=true;if(!unlocked&&n!==2&&n!==3){if(was>=3)return;player.chain=Math.min(2,was+1);player.stomped=false}else{player.chain=n===2?(unlocked?5:3):Math.min(unlocked?5:3,was+1)}player.boost=upgrades.chain?CHAIN_MS_UP:player.chain>=3?1500:CHAIN_MS;if(player.chain>was){const c=player.chain;sweep(330+220*c,620+380*c,.16,"triangle",.055);if(c>=3){sweep(660,1320,.22,"sine",.045,.07);sweep(990,1980,.24,"sine",.035,.14)}ring(player.x,player.y,player.chain>=3?"#ff6fd8":"#ffe35c",70+player.chain*20,4+player.chain)}}
 function kill(e,n){e.dead=true;score+=100;addBurst(e.x,e.y,"#f4a8ff",30);addBurst(e.x,e.y,"#fff0a0",18);stars(e.x,e.y,"#fff6b0",9);monsterSound(e,n===2?"stomp":"die");if(n)addChain(n)}
 function throughPlatform(g){return platforms.some(p=>{const a=player.y-p.y,b=g.y-p.y;if(a*b>=0)return false;const x=player.x+(g.x-player.x)*(a/(a-b));return x>p.x&&x<p.x+p.w})}
 function lifeLost(){player.chain=0;player.stomped=false;player.boost=0;player.dash=0;player.trail=[];sfx("lost");player.hurt=1500;ring(player.x,player.y,"#ff4f7d",110,6);addBurst(player.x,player.y,"#ff4f7d",26);const c=$("#lives").parentNode,v=$("#hurtfx");for(const el of [c,v]){el.classList.remove("go");void el.offsetWidth;el.classList.add("go")}}
@@ -1051,7 +1051,7 @@ function drawEffect(p){const x=p.x-camera,a=Math.max(0,Math.min(1,p.life/(p.ring
  else{ctx.fillStyle=p.color;if(!p.soft){ctx.shadowColor=p.color;ctx.shadowBlur=GLOW*(10)}ctx.beginPath();ctx.arc(x,p.y,p.r,0,7);ctx.fill()}
  ctx.globalAlpha=1;ctx.shadowBlur=0}
 // ---- THE HOLLOW STAR: the shadow that swallowed the star. Three phases, each asks for something different.
-const BOSS_HITS=[20,20,25];
+const BOSS_HITS=[20,20,40];
 function starShape(c,x,y,r,col,rot=0){c.fillStyle=col;c.beginPath();for(let i=0;i<8;i++){const a=rot+i*Math.PI/4-Math.PI/2,q=i%2?r*.42:r;c[i?"lineTo":"moveTo"](x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fill()}
 function bsfx(k){if(!sound)return;
  if(k==="orb")sweep(240,120,.16,"sawtooth",.014);
@@ -1090,13 +1090,13 @@ function initBoss(L){
  boss={wd:Wd,x:Wd/2,y:-150,r:74,ph:0,hits:BOSS_HITS[0],t:0,s:"intro",st:0,shield:true,hurt:0,sf:0,cast:0,fire:900,vol:0,a:0,nova:3000,slams:0,orbs:[],waves:[],beams:[],dieT:0,total:BOSS_HITS.reduce((a,c)=>a+c,0)};
  $("#leveltag").style.display="none";bossBar();updateHud()}
 function bossHurt(){if(player.inv>0||player.dash>0||player.dying>0||!active)return false;player.vy=-.22;player.ground=false;player.inv=900;player.vx=-player.face*.24;lives--;updateHud();lifeLost();if(lives<=0){end(false);return true}addBurst(player.x,player.y,"#ff6fba",16);return true}
-function bossDamage(n){const b=boss;if(b.shield||b.ph<1||b.ph>3||b.hits<=0)return;const floor=b.ph===3?(!b.rn?14:b.rn===1?6:0):0;b.hits=Math.max(floor,b.hits-n);b.hurt=140;bsfx("hit");addBurst(b.x,b.y,"#ffe27a",18);ring(b.x,b.y,"#ffe27a",b.r*1.5,5);if(b.hits<=0)bossNext();bossBar()}
+function bossDamage(n){const b=boss;if((b.shield&&b.s!=="rune")||b.ph<1||b.ph>3||b.hits<=0)return;const floor=b.ph===3&&(b.rn||0)<2?1:b.s==="rune"?1:0;b.hits=Math.max(floor,b.hits-(b.s==="rune"?n*.5:n));b.hurt=140;bsfx("hit");addBurst(b.x,b.y,"#ffe27a",18);ring(b.x,b.y,"#ffe27a",b.r*1.5,5);if(b.hits<=0)bossNext();bossBar()}
 function bossNext(){const b=boss;if(b.ph>=3)for(const o of b.orbs.slice(0,16))stars(o.x,o.y,"#ffe27a",2);b.orbs=[];b.waves=[];b.beams=[];b.vol=0;
  if(b.ph>=3){b.ph=4;b.s="die";b.st=0;b.shield=true;bsfx("die");showPerk('<div class="perk-t">THE HOLLOW STAR FALLS</div><div class="perk-s">THE STAR RETURNS TO THE SKY</div>');return}
  b.ph++;b.hits=BOSS_HITS[b.ph-1];b.s="shift";b.st=0;b.shield=true;b.cast=0;bsfx("phase");sweep(160,30,1,"sine",.12);ring(b.x,b.y,"#ffffff",b.r*2.4,6);ring(b.x,b.y,"#ffe27a",b.r*3.2,4);stars(b.x,b.y,"#ffe27a",16);
  heart={x:b.wd/2,y:H*.71-44,got:false}}
 function bossBolt(b){const m=boss;if(!m||b.bh||m.ph<1||m.ph>3)return;if(Math.hypot(b.x-m.x,b.y-m.y)>=m.r+(b.radius||9)+4)return;b.bh=true;
- if(m.shield){m.sf=220;bsfx("ping");addBurst(b.x,b.y,"#9ff3ff",10);b.hit=true}else{bossDamage(1);if(upgrades.chain)addChain(1);if(!b.pierce)b.hit=true}}
+ if(m.shield&&m.s!=="rune"){m.sf=220;bsfx("ping");addBurst(b.x,b.y,"#9ff3ff",10);b.hit=true}else{bossDamage(1);if(upgrades.chain)addChain(1);if(!b.pierce)b.hit=true}}
 function bossOrb(x,y,a,v,life=4600){boss.orbs.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life,ph:Math.random()*6})}
 function bossVolley(){const b=boss;b.vol++;bsfx("orb");
  if(b.vol%3===0){const n=16,off=Math.random()*6.28;for(let i=0;i<n;i++)bossOrb(b.x,b.y,off+i*6.2832/n,.2)}
@@ -1118,7 +1118,7 @@ function updateBoss(dt){const b=boss,Wd=b.wd,fy=H*.71,fl=fy-12;b.t+=dt;if(b.hurt
   b.boomT=(b.boomT||0)-dt;if(b.st<2700&&b.boomT<=0){b.boomT=190-Math.min(110,b.st/25);const a=Math.random()*6.28,r=b.r*Math.random()*.95,ex=b.x+Math.cos(a)*r,ey=b.y+Math.sin(a)*r;ring(ex,ey,Math.random()<.5?"#ffe27a":"#ffffff",80+Math.random()*80,4);addBurst(ex,ey,"#ffe27a",10);bsfx("boom")}
   if(!b.climax&&b.st>2400){b.climax=1;bsfx("climax");ring(b.x,b.y,"#ffffff",460,9,70);ring(b.x,b.y,"#ffe27a",660,7,85);ring(b.x,b.y,"#ff9bf0",860,5,100);stars(b.x,b.y,"#ffe27a",28);stars(b.x,b.y,"#ffffff",18);addBurst(b.x,b.y,"#fff6c0",44)}
   if(b.st>=4400){active=false;split(levels.length);end(true);return}}
- if(b.s==="p3"&&((!b.rn&&b.hits<=14)||(b.rn===1&&b.hits<=6)))startRunes();
+ if(b.s==="p3"&&((!b.rn&&b.hits<=28)||(b.rn===1&&b.hits<=14)))startRunes();
  else if(b.s==="rune"){b.st+=dt;b.x=Wd/2+Math.sin(b.t*.0005)*Wd*.28;b.y=ease(b.y,bob(H*.30,H*.17,1.1),.02);
   b.fire-=dt;if(b.fire<=0){b.fire=300;b.a+=.31;bossOrb(b.x,b.y,b.a,.2,3600)}
   b.nova-=dt;if(b.nova<=0){b.nova=4600;bossBeams([player.x],900)}
@@ -1160,7 +1160,7 @@ function drawBoss(){const b=boss;if(!b)return;const t=b.t,ph=b.ph,R=b.r,fl=H*.71
  for(const w of b.waves){const wx=w.x-camera;ctx.save();ctx.translate(wx,fl);ctx.scale(w.dir,1);ctx.shadowColor="#b66bff";ctx.shadowBlur=GLOW*14;ctx.fillStyle="#7a2bffd9";ctx.beginPath();ctx.moveTo(-30,0);ctx.quadraticCurveTo(-12,-12,8,-48);ctx.quadraticCurveTo(26,-18,34,0);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.fillStyle="#f3deff";ctx.beginPath();ctx.moveTo(-14,0);ctx.quadraticCurveTo(-2,-8,8,-32);ctx.quadraticCurveTo(16,-12,18,0);ctx.closePath();ctx.fill();ctx.restore()}
  // void orbs
  const spr=orbSprite();for(const o of b.orbs){const ox=o.x-camera;if(ox<-30||ox>W+30)continue;const r=21+Math.sin(t*.02+o.ph)*2;ctx.drawImage(spr,ox-r,o.y-r,r*2,r*2)}
- bossAura(b,x,y);if(dieF>=1){bossStar(b,x,y);return}
+ bossAura(b,x,y-(b.s==="die"?Math.max(0,Math.min(1,(b.st-1800)/1800))*90:0));if(dieF>=1){bossStar(b,x,y);return}
  const pc=ph>=3?["#ffffff","#6fe8ff","#2a0a4a"]:ph===2?["#ffb0c8","#ff3d7a","#3a0620"]:["#c8a6ff","#8a4cff","#1a0840"];
  ctx.save();ctx.translate(x,y);ctx.globalAlpha=1-dieF;if(b.s==="die")ctx.translate(Math.sin(t*.09)*3,Math.cos(t*.11)*3);
  const pulse=b.hurt>0?1.05:1;ctx.scale(pulse,pulse);
@@ -1307,7 +1307,7 @@ function offerReward(id,label,ok0,name){let t0=performance.now();
  if(AD_TEST)add(()=>{$("#"+id).remove();t0=performance.now();testAd(label,5,ok0)})}
 function offerRevive(){offerReward("revive","WATCH AD · CONTINUE HERE",revive,"continue-here")}
 window.__amState=()=>active&&!paused&&!adOpen;
-function revive(){document.body.classList.remove("inrun");bossBar();const spot=player.safe||{x:100,y:H*.71-34};revivedLevel=level;assisted=true;lives=1;Object.assign(player,{x:spot.x,y:spot.y,vx:0,vy:0,jumps:0,air:0,dying:0,inv:2500,hurt:1500,chain:0,stomped:false,boost:0,dash:0,trail:[]});enemies.forEach(e=>{if(Math.abs(e.x-spot.x)<230)e.dead=true});bolts=[];eshots=[];dashReady=true;camera=Math.max(0,Math.min(levels[level].length-W,spot.x-W*.38));acc=0;updateHud();showRecords();$("#overlay").classList.add("hidden");active=true;paused=false;last=performance.now();startMusic();ring(player.x,player.y,"#a4faff",90,5);sfx("respawn");scheduleLoop()}
+function revive(){resetRunInput();document.body.classList.remove("inrun");bossBar();const spot=player.safe||{x:100,y:H*.71-34};revivedLevel=level;assisted=true;lives=1;Object.assign(player,{x:spot.x,y:spot.y,vx:0,vy:0,jumps:0,air:0,dying:0,inv:2500,hurt:1500,chain:0,stomped:false,boost:0,dash:0,trail:[]});enemies.forEach(e=>{if(Math.abs(e.x-spot.x)<230)e.dead=true});bolts=[];eshots=[];dashReady=true;camera=Math.max(0,Math.min(levels[level].length-W,spot.x-W*.38));acc=0;updateHud();showRecords();$("#overlay").classList.add("hidden");active=true;paused=false;last=performance.now();startMusic();ring(player.x,player.y,"#a4faff",90,5);sfx("respawn");scheduleLoop()}
 const cpHere=()=>!!checkpoint&&!checkpoint.used;
 // Lost the fight: back to the last platform of the level before it. The shards still count, and the boss is whole again.
 function retryBoss(){const keepLives=Math.max(1,checkpoint.lives||1);level=BOSS_LEVEL-1;upgrades=gearFor(level);lives=keepLives;initLevel();lives=keepLives;gems.forEach(g=>g.got=true);shards=SHARDS_NEEDED;const f=platforms[platforms.length-1];Object.assign(player,{x:f.x+70,y:f.y-34,vx:0,vy:0,jumps:0,air:0,dying:0,ground:true,safe:{x:f.x+70,y:f.y-34},inv:1500,hurt:1500});checkpoint={level,x:player.x,y:player.y,lives:keepLives,used:true};enemies.forEach(e=>{if(Math.abs(e.x-player.x)<260)e.dead=true});camera=Math.max(0,Math.min(levels[level].length-W,player.x-W*.38));acc=0;updateHud();$("#overlay").classList.add("hidden");active=true;paused=false;last=performance.now();startMusic();scheduleLoop()}
@@ -1367,6 +1367,8 @@ directionPad.addEventListener("pointermove",e=>{
  if(e.pointerId===directionPointer)clearDirection();
 }));
 const fingers=new Map(),ACTIONS={jump,spell:cast,dash};
+function resetRunInput(){clearDirection();fingers.clear();for(const k of Object.keys(keys))keys[k]=false;}
+addEventListener("blur",resetRunInput);document.addEventListener("visibilitychange",()=>{if(document.hidden)resetRunInput()});
 function buttonAt(x,y){let best=null,dist=26;for(const el of rightActions.children){const r=el.getBoundingClientRect();if(!r.width||!ACTIONS[el.id])continue;const d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(d<dist){dist=d;best=el}}return best}
 function holding(id){for(const el of fingers.values())if(el&&el.id===id)return true;return false}
 function moveFinger(e,el){if(fingers.get(e.pointerId)===el)return;fingers.set(e.pointerId,el);if(el)ACTIONS[el.id]()}
