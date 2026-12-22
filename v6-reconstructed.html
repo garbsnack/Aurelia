@@ -544,18 +544,6 @@ for(let i=0;i<=count;i++){
  platforms.push({x,y,w,h:last?190:170,glide:glideGap});
  prevY=y;x+=w;
 }
-// Authored challenge slots by level (zero-based platform index).
-const routeSlots=[[],[],[],[],[],[],[],[2],[3],[2,5],[3,6],[2,5],[3,6],[2,5],[3,7],[2,6],[3,7],[2,5,8],[3,6],[2,5,8],[3,7],[2,6,9],[3,6,9]];
-const challengeSlots=routeSlots[level]||[];
-for(let k=0;k<challengeSlots.length;k++){const i=challengeSlots[k],p=platforms[i],a=platforms[i-1];if(!p||!a||i>=platforms.length-1)continue;
- const dashGate=gear.dash&&((k+level)%2===0),rise=dashGate?45:Math.min(295,275+level);
- const targetY=Math.max(-65,a.y-rise),dy=targetY-p.y;p.y=targetY;
- const reach=jumpReach(gear.jumps,a.y-p.y),maxSpeed=gear.chain?1.54:1.38;
-// Include full-speed travel and landing tolerance; dash adds 209 units even from base speed.
-const gap=dashGate?Math.min((reach-26)*maxSpeed+42,(reach-26)+209-18):reach*.62;
- const dx=a.x+a.w+gap-p.x;for(let j=i;j<platforms.length;j++)platforms[j].x+=dx;
- p.glide=dashGate;p.routeGate=dashGate?"dash":"triple";
-}
 const finalPlatform=platforms[platforms.length-1];
 const portalX=finalPlatform.x+430;
 L.length=finalPlatform.x+545;
@@ -575,14 +563,7 @@ function addAirGhost(a,b){const gs=a.x+a.w,gw=b.x-gs;if(b.glide||gw<105)return f
 const arm=new Set(armoredAt.filter(i=>i>=1&&i<platforms.length-1&&!(level===0&&i<2)));
 for(const i of [...arm].sort((a,b)=>a-b)){const p=platforms[i],add=Math.max(0,230-p.w);p.w+=add;for(let j=i+1;j<platforms.length;j++)platforms[j].x+=add}
 // Placement: a shuffled bag of kinds so no platform holds twins and neighbours differ, a varied spot on every platform, never on a shard and always leaving the landing edge clear.
-const routeShards=[];
-if(level>=2){const n=platforms.length-1;for(let j=0;j<18;j++){const u=(j+.65)/18*n,i=Math.min(n-1,Math.floor(u)),a=platforms[i],b=platforms[i+1],f=u-i;const gap=b.x-a.x-a.w;let x,y;
- if(b.routeGate){const t=.25+.5*f;x=a.x+a.w+gap*t;y=a.y+(b.y-a.y)*t-65;}
- else if((j+level)%4===0&&gap>110){x=a.x+a.w+gap*.5;y=Math.min(a.y,b.y)-(gear.jumps===3?200:gear.jumps===2?125:70);}
- else if((j+level)%4===1){x=a.x+a.w*(.35+.4*f);y=a.y-55;}
- else {x=a.x+a.w+gap*(.2+.6*f);y=Math.min(a.y,b.y)-55-35*Math.sin(f*Math.PI);}
- routeShards.push(Math.round(x),Math.round(y));}}
-const SH=routeShards.length?routeShards:SHARD_TABLE[level]||[],onShard=(x,y,rg)=>{for(let k=0;k<SH.length;k+=2)if(Math.abs(SH[k]-x)<rg+26&&Math.abs(SH[k+1]-y)<80)return true;return false};
+const SH=SHARD_TABLE[level]||[],onShard=(x,y,rg)=>{for(let k=0;k<SH.length;k+=2)if(Math.abs(SH[k]-x)<rg+26&&Math.abs(SH[k+1]-y)<80)return true;return false};
 const room=(p,t,rg)=>{const cx=p.x+p.w*t;return cx-rg-26>=p.x+56&&cx+rg+26<=p.x+p.w-18&&!onShard(cx,p.y-39,rg)};
 let bag=[],prev=-1;
 const fillBag=()=>{bag=pool.filter(t=>t!==4);for(let k=bag.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[bag[k],bag[j]]=[bag[j],bag[k]]}};
@@ -617,32 +598,9 @@ for(let i=1;every&&i<platforms.length-1;i++){
  const baseX=gapStart+gapWidth*.5,baseY=Math.min(a.y,b.y)-112+30*d,type=level>=8&&level<12?(level<10?0:[0,2][(i/every)%2]):level>=12&&level<16?[2,3,2][(i/every)%3]:level>=16&&level<20?[2,1,3][(i/every)%3]:FLY_TYPE(level);
  enemies.push({x:baseX,y:baseY,baseX,baseY,range:Math.min(40,gapWidth*.14),phase:r()*6,hp:FLY_HP(type),armored:false,canStomp:type===0||type===2,speed,dead:false,type,flying:true});
 }
-// Preserve original spawn counts and random sequence; substitute only after placement.
-for(const e of enemies){if(level>=8&&level<12&&e.type===0){e.type=2;e.canStomp=true}if(level>=16&&level<20&&e.type===2){e.type=1;e.canStomp=false}if(e.flying&&e.type===2){e.y=e.baseY=Math.min(e.baseY,...platforms.filter(p=>Math.abs(p.x+p.w/2-e.x)<p.w/2+300).map(p=>p.y-95))}e.hp=e.maxhp=baseHp(e.type);e.tough=false;}
-if(level===14){const fires=enemies.filter(e=>e.type===2),greens=enemies.filter(e=>e.type===3);const pairs=fires.flatMap(f=>greens.filter(g=>g.y<f.y-20).map(g=>({f,g,dist:Math.abs(f.x-g.x)+Math.abs(f.y-g.y)*.3}))).sort((a,b)=>a.dist-b.dist);if(pairs.length){const {f,g}=pairs[0];f.type=3;g.type=2;for(const e of [f,g]){e.hp=e.maxhp=baseHp(e.type);e.canStomp=e.type===2;e.tough=false;}}}
-for(const e of enemies)if(e.type===2)e.canStomp=true;
 heart=null;
 portal={x:portalX+moved,y:platforms[platforms.length-1].y-48,open:false,warned:false};
-worldTime=0;placeShards(r);if(routeShards.length){gems.forEach((g,i)=>{g.x=routeShards[i*2];g.y=routeShards[i*2+1]})}placeExtras();
-
- // Refine existing patrols first; only add ordinary moving enemies in genuinely empty gaps.
- {const clear=(x,y,skip,range=16)=>!enemies.some(e=>e!==skip&&Math.abs(e.baseX-x)<(e.range||0)+range+85&&Math.abs((e.baseY??e.y)-y)<100)&&![...gems,heart,egg,flag].some(o=>o&&Math.abs(o.x-x)<range+40&&Math.abs(o.y-y)<80);
- const stompable=e=>e.canStomp&&!e.armored&&!e.fixed&&e.type!==5;
- for(let i=1;i<platforms.length-1;i++){const p=platforms[i],q=platforms[i+1];if(p.glide||q.glide)continue;
- const local=enemies.filter(e=>stompable(e)&&!e.flying&&e.baseX>=p.x&&e.baseX<=p.x+p.w);
- if(local.length===1){const e=local[0],range=e.range||14,lo=p.x+56+range,hi=p.x+p.w-30-range;
- if(hi>lo){const x=Math.max(lo,Math.min(hi,p.x+p.w*.67));if(clear(x,e.y,e,range)){e.x=e.baseX=e.cx=x;}}}
- const gap=q.x-p.x-p.w;if(gap<125)continue;
- const gx=p.x+p.w+gap*.5,gy=Math.min(p.y,q.y)-100;
- const air=enemies.filter(e=>stompable(e)&&e.flying&&e.baseX>p.x+p.w&&e.baseX<q.x);
- if(air.length===1){const e=air[0],range=Math.min(e.range||16,22);if(clear(gx,gy,e,range)){e.x=e.baseX=gx;e.y=e.baseY=gy;e.range=range;}continue}
- if(air.length||level>=20||i%3!==level%3||gap<165||!local.length)continue;
- if(enemies.some(e=>Math.abs(e.baseX-gx)<175))continue;
- const type=level<8?0:2,range=18;if(!clear(gx,gy,null,range))continue;
- const hp=baseHp(type);enemies.push({x:gx,y:gy,baseX:gx,baseY:gy,range,phase:r()*6,hp,maxhp:hp,armored:false,canStomp:true,speed:.0014+.003*d,dead:false,type,flying:true});
- }
- }
- {const pg=prog[level];if(pg&&homeLevel<0){shards=0;gems.forEach((g,i)=>{g.got=!!pg[i];if(g.got)shards++})}}warmSlabs();
+worldTime=0;placeShards(r);placeExtras();{const pg=prog[level];if(pg&&homeLevel<0){shards=0;gems.forEach((g,i)=>{g.got=!!pg[i];if(g.got)shards++})}}warmSlabs();
 $("#leveltag").textContent=`LEVEL ${level+1}`;
 
 updateHud()}
