@@ -1347,7 +1347,14 @@ function retryBoss(){const keepLives=Math.max(1,checkpoint.lives||1);level=BOSS_
 // The checkpoint may lie in an earlier level or chapter: the run goes back there and the shards behind the flag count as taken.
 function retryCheckpoint(){document.body.classList.remove("inrun");if(boss){retryBoss();return}lives=Math.max(1,checkpoint.lives||1);checkpoint.used=true;bossBar();acc=0;active=true;paused=false;for(const k in prog)if(+k>=checkpoint.level)delete prog[k];if(checkpoint.hearts)hearts=new Set(checkpoint.hearts);if(checkpoint.eggs)eggs=new Set(checkpoint.eggs);level=checkpoint.level;homeLevel=-1;initLevel();let n=0;gems.forEach(g=>{if(g.x<checkpoint.x){g.got=true;n++}});shards=n;respawn(checkpoint);updateHud();$("#overlay").classList.add("hidden");last=performance.now();startMusic();scheduleLoop()}
 // An unlocked upgrade gets its own popup before the level starts. The run clock stands still while it is open.
-function upgradePopup(r){active=false;document.body.classList.add("inrun");sfx("upgrade");render();const o=$("#overlay");
+function upgradePopup(r){
+ sfx("upgrade");
+ // Keep a held run uninterrupted across the portal, including touch controls.
+ if(keys.r&&!keys.l){
+  showPerk('<div class="perk-t">'+r.icon+' '+r.title+'</div><div class="perk-s">'+r.hint+'</div>');
+  return;
+ }
+ active=false;document.body.classList.add("inrun");render();const o=$("#overlay");
  o.innerHTML='<div class="panel"><div class="orn" aria-hidden="true"><i></i><b>'+r.icon+'</b><i></i></div><div class="logo">'+r.title+'</div><div class="kicker">UPGRADE UNLOCKED</div><p>'+r.hint+'</p><button class="primary" id="upgradeGo"><span>START LEVEL '+(level+1)+'</span><small class="button-key">PRESS SPACE</small></button></div>';
  o.classList.remove("hidden");$("#upgradeGo").onclick=()=>{sfx("click");document.body.classList.remove("inrun");o.classList.add("hidden");o.innerHTML="";acc=0;last=performance.now();active=true;scheduleLoop()}}
 function nextLevel(){
