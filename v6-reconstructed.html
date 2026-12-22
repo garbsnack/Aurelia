@@ -1275,7 +1275,7 @@ function nextLevel(){
  let cleared=level+1,speed=player.vx;split(cleared);saveProg();level++;shards=0;initLevel();restore();
  let reward=null;
  if(level===1 && upgrades.jumps<2){upgrades.jumps=2;reward={icon:"✦",title:"DOUBLE JUMP",hint:"Jump again in mid-air."}}
- if(level===5 && upgrades.spell<1){upgrades.spell=1;reward={icon:"✧",title:"QUICK LIGHT",hint:"Fire: "+(TOUCH?"tap FIRE":"ENTER")+"."}}
+ if(level===5 && upgrades.spell<1){upgrades.spell=1;reward={icon:"✧",title:"QUICK LIGHT",hint:TOUCH?"Tap FIRE to launch light bolts.":"Press ENTER to launch light bolts."}}
  if(level===7 && upgrades.jumps<3){upgrades.jumps=3;reward={icon:"✧",title:"TRIPLE JUMP",hint:"Jump a third time in mid-air."}}
  if(level===11 && !upgrades.dash){upgrades.dash=1;reward={icon:"»",title:"DASH",hint:(TOUCH?"Tap DASH":"Press SHIFT")+" to smash through armor."}}
  if(level===13 && upgrades.spell<2){upgrades.spell=2;reward={icon:"✧",title:"PIERCING LIGHT",hint:"Blasts hit harder and pierce through monsters."}}
