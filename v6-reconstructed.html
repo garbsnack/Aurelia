@@ -458,14 +458,14 @@ const VOID_STAGE=[{vis:1500,hid:1000,nb:0},{vis:1300,hid:800,nb:1},{vis:1100,hid
 // Flying monsters grow more dangerous chapter by chapter: purple, fire, blue, green. Purple walkers belong to chapter 1 and purple flyers to chapter 2 only.
 // Chance of two monsters on one platform per level (tuned so the number of monsters climbs steadily).
 const PAIRS=[0,0,0,0,.8,.6,0,0,.2,.5,0,.2,.6,.6,.6,.6,0,0,.6,0,.6,.6,.6,.6];
-const FLY_TYPE=lv=>lv<8?1:lv<16?2:3;
+const FLY_TYPE=lv=>lv<8?0:lv<16?2:3;
 // The flying guard of a checkpoint follows its realm and never shows up before its kind has been met on the ground.
 const GUARD=lv=>lv<4?0:lv<8?1:lv<12?3:lv<16?2:lv<20?1:3;
 // Light blast damage of the current gear. Monsters that cannot be stomped are given one hit more than that, so a blast never wipes out a whole row in one go.
 const dmgOf=lv=>[2,3,4,6][Math.min(3,gearFor(lv).spell)];
 const baseHp=t=>t===4?20:t===5?2:t===0?2:t===2?3:t===1?(level>=13?4:3):6;
-const hpFor=(t,tough)=>baseHp(t);
-const FLY_HP=t=>baseHp(t);
+const hpFor=(t,tough)=>{const b=baseHp(t);return tough&&(t===1||t===3)&&level>=5?Math.max(b,dmgOf(level)+1):b};
+const FLY_HP=t=>t===0?1:t===2?3:level>=5?Math.max(t===1?4:6,dmgOf(level)+1):(t===1?4:6);
 const FLAG_LEVELS=[2,6,10,14,18,22],BOUNCE=48,clashGems=fl=>fl.some(e=>gems.some(g=>Math.hypot(g.x-e.baseX,g.y-e.baseY)<85));
 const flyer=(x,y,range)=>{const t=level>=8?2:0;return{x,y,baseX:x,baseY:y,range,phase:0,hp:FLY_HP(t),armored:false,canStomp:t===0||t===2,speed:.0016,dead:false,type:t,flying:true,fixed:true}};
 // Gaps wide enough for a flag, hardest first.
@@ -544,7 +544,7 @@ const portalX=finalPlatform.x+430;
 L.length=finalPlatform.x+545;
 gems=[];enemies=[];
 // Monsters follow the realm: meadow purple, moon vale frost blue with purple, comet garden fire and thorn, ember mountains fire, dreamdrift soft purple with frost and thorn, the rift voidlings. Each kind is met alone the first time. 0 purple, 1 blue, 2 fire, 3 green, 4 armored.
-const pool=level<4?[0]:level<8?[0,1,1]:level>=20?[5]:level>=16?[3,3,1,3]:level>=12?[2,2,3,3,2]:[2,3,3,0];
+const pool=level<4?[0]:level<8?[0,0,1]:level>=20?[5]:level>=16?[2,2,1,3]:level>=12?[2,2,3,3,2]:[2,3,3,0];
 // The realm that introduces a monster opens with one of it, alone.
 let intro={4:1,8:2,9:3,20:5}[level];
 const armoredAt=level>=20?Array.from({length:count},(_,i)=>i).filter(i=>i%3===1):level<11?[]:level<13?[3]:level<17?[2,count-2]:[2,Math.floor(count/2)+1,count-1];
@@ -581,7 +581,7 @@ for(let i=1;i<platforms.length-1;i++){
   if(kindB!==kindA&&!both&&(tb-ta)*p.w>=50&&room(p,ta,ra)&&room(p,tb,ra)){const flip=r()<.5;addEnemy(p,ta,flip?kindA:kindB,ra,r()<toughP);addEnemy(p,tb,flip?kindB:kindA,ra,r()<toughP);prev=flip?kindB:kindA;continue}
   bag.unshift(kindB)}
  let t=mid(i),tries=0;while(!room(p,t,rg)&&tries<spots.length){t=spots[(spots.indexOf(t)+1)%spots.length];tries++}
- if(!room(p,t,rg)){const safe=[.68,.56,.78,.5].find(q=>p.w*q>=65&&p.w*(1-q)>=40);if(safe===undefined){bag.unshift(kindA);continue}t=safe;addEnemy(p,t,kindA,Math.min(8,rg),false);prev=kindA;continue}
+ if(!room(p,t,rg)){bag.unshift(kindA);continue}
  addEnemy(p,t,kindA,rg,r()<toughP);prev=kindA}
 const moved=platforms[platforms.length-1].x+430-portalX;L.length+=moved;
 // Airborne sentries over gaps, more often later on. Never over a gap that needs gliding.
@@ -590,13 +590,14 @@ for(let i=1;every&&i<platforms.length-1;i++){
  if(i%every)continue;
  const a=platforms[i],b=platforms[i+1];if(b.glide)continue;
  const gapStart=a.x+a.w,gapWidth=b.x-gapStart;if(gapWidth<105)continue;
- const baseX=gapStart+gapWidth*.5,baseY=Math.min(a.y,b.y)-65,type=level>=8&&level<12?(level<10?1:[1,3][(i/every)%2]):level>=12&&level<16?[2,3,2][(i/every)%3]:level>=16&&level<20?[3,1,3][(i/every)%3]:FLY_TYPE(level);
+ const baseX=gapStart+gapWidth*.5,baseY=Math.min(a.y,b.y)-112+30*d,type=level>=8&&level<12?(level<10?0:[0,2][(i/every)%2]):level>=12&&level<16?[2,3,2][(i/every)%3]:level>=16&&level<20?[2,1,3][(i/every)%3]:FLY_TYPE(level);
  enemies.push({x:baseX,y:baseY,baseX,baseY,range:Math.min(40,gapWidth*.14),phase:r()*6,hp:FLY_HP(type),armored:false,canStomp:type===0||type===2,speed,dead:false,type,flying:true});
 }
-if(level===14){const fire=enemies.find(e=>e.type===2&&e.flying),thorn=enemies.find(e=>e.type===1&&!e.flying);if(fire&&thorn){fire.type=1;fire.hp=fire.maxhp=baseHp(1);fire.canStomp=false;thorn.type=2;thorn.hp=thorn.maxhp=baseHp(2);thorn.canStomp=true}}
+// Preserve original spawn counts and random sequence; substitute only after placement.
+for(const e of enemies){if(level>=8&&level<12&&e.type===0){e.type=2;e.canStomp=true}if(level>=16&&level<20&&e.type===2){e.type=1;e.canStomp=false}if(e.flying&&e.type===2){e.y=e.baseY=Math.min(e.baseY,...platforms.filter(p=>Math.abs(p.x+p.w/2-e.x)<p.w/2+300).map(p=>p.y-95))}e.hp=e.maxhp=baseHp(e.type);e.tough=false;}
 heart=null;
 portal={x:portalX+moved,y:platforms[platforms.length-1].y-48,open:false,warned:false};
-worldTime=0;placeShards(r);refineShardRoute();placeExtras();{const pg=prog[level];if(pg&&homeLevel<0){shards=0;gems.forEach((g,i)=>{g.got=!!pg[i];if(g.got)shards++})}}warmSlabs();
+worldTime=0;placeShards(r);placeExtras();{const pg=prog[level];if(pg&&homeLevel<0){shards=0;gems.forEach((g,i)=>{g.got=!!pg[i];if(g.got)shards++})}}warmSlabs();
 $("#leveltag").textContent=`LEVEL ${level+1}`;
 
 updateHud()}
