@@ -605,22 +605,25 @@ for(const e of enemies)if(e.type===2)e.canStomp=true;
 heart=null;
 portal={x:portalX+moved,y:platforms[platforms.length-1].y-48,open:false,warned:false};
 worldTime=0;placeShards(r);placeExtras();
- // Stomp routes: deterministic landing targets, without changing terrain or existing enemy HP.
- {const type=level<8?0:2, vx=.264*1.38, bounce=.48, gravity=.0024;
- const occupied=(x,y)=>enemies.some(e=>Math.abs(e.baseX-x)<(e.range||0)+76&&Math.abs((e.baseY??e.y)-y)<75)||[...gems,heart,egg,flag].some(o=>o&&Math.abs(o.x-x)<55&&Math.abs(o.y-y)<65);
- const addRelay=(x,y)=>{if(occupied(x,y))return false;const hp=baseHp(type);enemies.push({x,y,baseX:x,baseY:y,range:0,phase:0,hp,maxhp:hp,armored:false,canStomp:true,speed:0,dead:false,type,flying:true,fixed:true,relay:true});return true};
- const maxExtra=Math.ceil(platforms.length*(level<4?.45:.85));let added=0;
- for(let i=1;i<platforms.length-1&&added<maxExtra;i++){const a=platforms[i],b=platforms[i+1];if(b.glide)continue;
- const gap=b.x-a.x-a.w;if(gap<85)continue;
- const source=enemies.filter(e=>e.canStomp&&!e.armored&&!e.fixed&&e.type!==5&&e.baseX>=a.x&&e.baseX<=a.x+a.w).sort((u,v)=>v.baseX-u.baseX)[0];
- const startX=source?source.baseX:a.x+a.w-35,startY=source?(source.baseY??source.y):a.y-39;
- // Descending half of a stomp bounce, with a follow-up jump available for wider gaps.
- const t=360, targetX=startX+vx*t,targetY=startY-bounce*t+gravity*t*t/2;
- const x=Math.max(a.x+a.w+20,Math.min(b.x-20,targetX)),y=Math.min(Math.max(a.y,b.y)-55,Math.max(Math.min(a.y,b.y)-155,targetY));
- if(x>a.x+a.w&&x<b.x&&Math.abs(x-startX)<220&&addRelay(x,y))added++;
- else if(gap>=150&&addRelay(a.x+a.w+gap*.5,Math.min(a.y,b.y)-85))added++;
+
+ // Refine existing patrols first; only add ordinary moving enemies in genuinely empty gaps.
+ {const clear=(x,y,skip,range=16)=>!enemies.some(e=>e!==skip&&Math.abs(e.baseX-x)<(e.range||0)+range+85&&Math.abs((e.baseY??e.y)-y)<100)&&![...gems,heart,egg,flag].some(o=>o&&Math.abs(o.x-x)<range+40&&Math.abs(o.y-y)<80);
+ const stompable=e=>e.canStomp&&!e.armored&&!e.fixed&&e.type!==5;
+ for(let i=1;i<platforms.length-1;i++){const p=platforms[i],q=platforms[i+1];if(p.glide||q.glide)continue;
+ const local=enemies.filter(e=>stompable(e)&&!e.flying&&e.baseX>=p.x&&e.baseX<=p.x+p.w);
+ if(local.length===1){const e=local[0],range=e.range||14,lo=p.x+56+range,hi=p.x+p.w-30-range;
+ if(hi>lo){const x=Math.max(lo,Math.min(hi,p.x+p.w*.67));if(clear(x,e.y,e,range)){e.x=e.baseX=e.cx=x;}}}
+ const gap=q.x-p.x-p.w;if(gap<125)continue;
+ const gx=p.x+p.w+gap*.5,gy=Math.min(p.y,q.y)-100;
+ const air=enemies.filter(e=>stompable(e)&&e.flying&&e.baseX>p.x+p.w&&e.baseX<q.x);
+ if(air.length===1){const e=air[0],range=Math.min(e.range||16,22);if(clear(gx,gy,e,range)){e.x=e.baseX=gx;e.y=e.baseY=gy;e.range=range;}continue}
+ if(air.length||level>=20||i%3!==level%3||gap<165||!local.length)continue;
+ if(enemies.some(e=>Math.abs(e.baseX-gx)<175))continue;
+ const type=level<8?0:2,range=18;if(!clear(gx,gy,null,range))continue;
+ const hp=baseHp(type);enemies.push({x:gx,y:gy,baseX:gx,baseY:gy,range,phase:r()*6,hp,maxhp:hp,armored:false,canStomp:true,speed:.0014+.003*d,dead:false,type,flying:true});
  }
- }{const pg=prog[level];if(pg&&homeLevel<0){shards=0;gems.forEach((g,i)=>{g.got=!!pg[i];if(g.got)shards++})}}warmSlabs();
+ }
+ {const pg=prog[level];if(pg&&homeLevel<0){shards=0;gems.forEach((g,i)=>{g.got=!!pg[i];if(g.got)shards++})}}warmSlabs();
 $("#leveltag").textContent=`LEVEL ${level+1}`;
 
 updateHud()}
