@@ -444,16 +444,11 @@ const SHARD_TABLE=[[319,292,471,315,701,325,834,235,989,333,1124,268,1282,321,15
 [428,100,963,101,1452,244,1838,197,2369,59,2779,107,3297,160,3793,121,4178,160,4708,58,5058,57,5563,91,6104,147,6472,198,7005,43,7370,188,7868,256,8394,339]];
 function placeShards(r){const t=SHARD_TABLE[level]||[];gems=[];for(let i=0;i<t.length;i+=2)gems.push({x:t[i],y:t[i+1],got:false,phase:r()*6,kind:(i>>1)%3})}
 function refineShardRoute(){const last=platforms[platforms.length-1],end=last.x+110;const tail=gems.filter(g=>g.x>end);for(const g of tail){const candidates=platforms.slice(1,-1).map(p=>({p,x:p.x+p.w*.48})).filter(c=>gems.every(h=>h===g||Math.abs(h.x-c.x)>65));if(candidates.length){const c=candidates[(level+gems.indexOf(g))%candidates.length];g.x=c.x;g.y=c.p.y-38}}gems.sort((a,b)=>a.x-b.x);}
-// Extras: a golden egg that needs a later upgrade, an optional hard-to-reach checkpoint and the gate back to earlier levels.
-function topNear(x,reach=430){return Math.min(...platforms.filter(f=>f.x<x+reach&&f.x+f.w>x-reach).map(f=>f.y))}
+// Optional routes and checkpoints.
 // How demanding the approach to platform i is: wide gap for this gear, glide gap, climb, narrow landing and monsters on the way.
 function hardness(i){const f=platforms[i],q=platforms[i-1],reach=jumpReach(gearFor(level).jumps,q.y-f.y,false);let h=(f.x-(q.x+q.w))/reach*4+(f.glide?2:0)+Math.max(0,q.y-f.y)/60+(f.w<190?1:0);
  enemies.forEach(e=>{if(!e.dead&&e.baseX>q.x-60&&e.baseX<f.x+f.w)h+=e.type===5?2.5:e.armored?2.2:e.flying?1.2:1});return h}
-function spotAbove(part,rise,ok,span=.2,local=false,hard=false){const L=levels[level];let best=null;platforms.forEach((f,i)=>{const cx=f.x+f.w/2;if(i<2||i>platforms.length-3||Math.abs(cx/L.length-part)>span)return;
- // Slide along the platform to dodge shards and other extras.
- let spot=null;for(let d=0;d<=f.w/2-30&&!spot;d+=40)for(const sx of d?[d,-d]:[0]){const x=cx+sx,y=(local?f.y:topNear(x))-18-rise;if(y>=-118&&(!ok||ok(x,y))){spot={x,y};break}}
- if(!spot)return;const off=Math.abs(cx/L.length-part),sc=hard?hardness(i):0;if(!best||(hard?sc>best.sc||sc===best.sc&&off<best.off:off<best.off))best={x:spot.x,y:spot.y,off,sc,base:f}});return best}
-const nearStomp=(x,e)=>e.canStomp&&Math.abs(e.baseX-x)<e.range+300,stompFree=x=>!enemies.some(e=>nearStomp(x,e)),clearStompers=x=>{enemies=enemies.filter(e=>!nearStomp(x,e))};
+const clearStompers=x=>{enemies=enemies.filter(e=>!e.canStomp||Math.abs(e.baseX-x)>=e.range+300)};
 const EGG_COL=[["#ffd3e8","#ff4f9a","#ffffff"],["#ffe2a8","#ff8a1f","#fff3c4"],["#fff6a8","#f2c400","#ff7a2a"],["#d6ffb0","#4fc83a","#ffffff"],["#b6ffe6","#14b890","#e8fff6"],["#b8f0ff","#1ba8e6","#ffffff"],["#c4d2ff","#4466f0","#ffe27a"],["#e6c8ff","#9a45e8","#ffffff"],["#ffc0c0","#e63a3a","#fff0b0"],["#e8e8f0","#7a809c","#ffd25a"]];
 const EGG_LEVELS=10,JUMP_TOP=[0,140,267,394];
 // Checkpoint plan: x position as a share of the level. Odd levels put the flag in the sky at the top of the reach of that level's gear, even levels down in the abyss between two platforms.
@@ -480,34 +475,73 @@ function skyFlag(ok){const J=gearFor(level).jumps,R=JUMP_TOP[J]+BOUNCE;for(const
 // Deep: the flag hangs far below the platforms, as deep as the gear can still climb out of, with a flying guard above it that must be shot first. Three jumps reach the very bottom.
 function deepFlag(ok){const J=gearFor(level).jumps,gt=GUARD(level);
  for(const g of hardGaps()){const fy=Math.min(565,Math.round(g.top-34+JUMP_TOP[J]*.8-35)),rise=fy+35-(g.top-34);if(fy<g.low+60||rise>JUMP_TOP[J]*.9||!(jumpReach(J,rise)>0)||g.gap/2>jumpReach(J,rise)*.8||!ok(g.x,fy))continue;const gd=[{x:g.x,y:fy-135,baseX:g.x,baseY:fy-135,range:32,phase:0,hp:FLY_HP(gt),armored:false,canStomp:false,speed:.0016,dead:false,type:gt,flying:true,fixed:true}];if(clashGems(gd))continue;return{x:g.x,y:fy,base:g.f,keep:true,fly:gd}}return null}
-// Golden eggs on levels 1 to 7 hide high in the sky or as deep in the abyss as the next jump upgrade can still climb out of (1 = deep, 0 = sky).
-const EGG_PLAN=[1,1,0,1,1,0,1];
-// A level without wide gaps (the first one) uses its widest ordinary gaps for the abyss egg.
-function eggGaps(){const h=hardGaps();if(h.length)return h;const out=[];for(let i=2;i<platforms.length-2;i++){const q=platforms[i-1],f=platforms[i],gap=f.x-(q.x+q.w);if(gap>=90)out.push({i,q,f,gap,x:q.x+q.w+gap/2,top:Math.min(q.y,f.y),low:Math.max(q.y,f.y),sc:hardness(i)})}return out.sort((a,b)=>b.sc-a.sc)}
-function deepEgg(ok,J){let best=null;if(J>=3)return null;for(const g of eggGaps()){const fy=Math.min(585,Math.round(g.top-69+JUMP_TOP[J]*.88)),rise=fy+35-(g.top-34),reach=jumpReach(J,rise);if(fy<g.low+70||rise>JUMP_TOP[J]*.9||!(reach>0)||g.gap/2>reach*.8||rise<=JUMP_TOP[J-1]+10||!ok(g.x,fy))continue;if(!best||fy>best.y)best={x:g.x,y:fy,base:g.f}}return best}
-// Nothing on a level may overlap anything else: shards, hearts, eggs, checkpoints and monsters keep their distance.
+// One-based stages. A gold ring marks each required stomp or armor break.
+// Landing resets the sequence. The hexagonal shell needs a dash.
+const hunts={
+ 2:{x:2010,y:47,hint:"DOUBLE JUMP"},
+ 4:{x:3010,y:-108,guards:[[2770,164],[2885,22]],hint:"TWO STOMPS"},
+ 6:{x:862,y:560,hint:"DIVE · JUMP TWICE"},
+ 8:{x:3150,y:-82,hint:"TRIPLE JUMP"},
+ 10:{x:1195,y:-110,guards:[[985,164]],hint:"SAVE THE FLYER · STOMP"},
+ 12:{x:2120,y:536,shell:true,guards:[[1980,536,4]],hint:"DASH THROUGH BOTH"},
+ 15:{x:3460,y:552,shell:true,hint:"DASH UNDER THE LEDGE"},
+ 18:{x:2410,y:-109,shell:true,guards:[[2110,95]],hint:"STOMP · JUMP · DASH"},
+ 21:{x:5700,y:-115,shell:true,guards:[[5905,145,5]],hint:"STOMP THE GHOST · DASH LEFT"},
+ 23:{x:6970,y:112,shell:true,guards:[[6780,555]],hint:"DIVE · STOMP · CLIMB · DASH"}
+};
+function placeHunt(){
+ const h=hunts[level+1];
+ egg=h&&!eggs.has(level)?{...h,step:0}:null;
+ if(!egg)return;
+ (h.guards||[]).forEach(([x,y,type=0],i)=>{
+  const e={...flyer(x,y,18),type,hp:1,maxhp:1,armored:type===4,canStomp:type!==4,guard:i};
+  if(type===5)Object.assign(e,{ph:0,pt:1200,vis:1000,hid:850,nb:0,at:0,sides:[x,x+65]});
+  enemies.push(e);
+ });
+}
+function resetHunt(){
+ if(!egg?.guards)return;
+ egg.step=0;
+ for(const e of enemies)if(e.guard!=null&&e.dead){e.dead=false;e.hp=1}
+}
+function drawHunt(){
+ const x=egg.x-camera,y=egg.y;
+ if(x< -450||x>W+450)return;
+ ctx.save();ctx.shadowBlur=0;ctx.lineWidth=2;ctx.strokeStyle="#ffe27a";
+ for(const e of enemies)if(e.guard!=null&&!e.dead){
+  ctx.globalAlpha=e.guard===egg.step?1:.4;
+  ctx.beginPath();ctx.arc(e.x-camera,e.y,32,0,Math.PI*2);ctx.stroke();
+ }
+ ctx.globalAlpha=1;ctx.font="800 13px 'Exo 2',sans-serif";ctx.textAlign="center";
+ const label=egg.hint,ty=y+(y<0?45:-38),w=ctx.measureText(label).width+18;
+ ctx.fillStyle="#130c32db";ctx.fillRect(x-w/2,ty-15,w,21);
+ ctx.fillStyle="#ffe78a";ctx.fillText(label,x,ty);ctx.restore();
+}
 const clearNear=x=>{enemies=enemies.filter(e=>Math.abs(e.baseX-x)>=(e.range||0)+160)};
-function placeExtras(){egg=null;flag=null;const jumps=gearFor(level).jumps,used=[],free=(x,y)=>!gems.some(g=>Math.hypot(g.x-x,g.y-y)<90),apart=(x,y)=>used.every(u=>Math.abs(u-x)>420)&&free(x,y);
+function placeExtras(){flag=null;let reserved=null;const jumps=gearFor(level).jumps,used=[],free=(x,y)=>!gems.some(g=>Math.hypot(g.x-x,g.y-y)<90),apart=(x,y)=>used.every(u=>Math.abs(u-x)>420)&&free(x,y);
  if(FLAG_LEVELS.includes(level)){const s=(FLAG_LEVELS.indexOf(level)%2?deepFlag:skyFlag)(apart);
   if(s){s.fly.forEach(e=>{enemies=enemies.filter(o=>o.flying?Math.abs(o.baseX-e.baseX)>120||Math.abs(o.baseY-e.baseY)>90:true);enemies.push(e)});used.push(s.x);flag={x:s.x,y:s.y,spawn:{x:s.base.x+s.base.w/2,y:s.base.y-34},got:!!checkpoint&&checkpoint.level===level}}}
- if(level<EGG_LEVELS&&!eggs.has(level)){if(level<7){const need=jumps+1,rise=(JUMP_TOP[jumps]+JUMP_TOP[need])/2+34,part=[.34,.58,.44,.7,.5,.3,.62][level];
-   // No monster that could be bounced on stands anywhere near, so the egg really needs the upgrade.
-   if(EGG_PLAN[level]){const d=deepEgg(apart,need);if(d){egg={x:d.x,y:d.y,need,deep:true};clearNear(d.x);clearStompers(d.x);used.push(d.x)}}
-   if(!egg){const s=spotAbove(part,rise,apart)||spotAbove(part,rise,apart,.45)||spotAbove(part,rise,apart,1)||spotAbove(part,rise,free,1);if(s){egg={x:s.x,y:s.y,need};clearNear(s.x);clearStompers(s.x);used.push(s.x)}}}
-  if(!egg){for(let i=Math.max(2,Math.floor(platforms.length*.34));i<platforms.length-2&&!egg;i++){const f=platforms[i],x=f.x+f.w/2,y=f.y-72;if(apart(x,y))egg={x,y,shell:true}}}
-  if(!egg){const f=platforms[Math.max(2,Math.floor(platforms.length*.34))];egg={x:f.x+f.w/2,y:f.y-72,shell:true}}}
+ // Keep the original clearings so patrols, hearts and deep shard routes stay deterministic.
+ const clearing=[[1965,545],[2006,-20],[1531,-36],[2890,-26],[1971,-3],[1098,-6],[2815,-71],[1734,289],[1737,317],[1737,272]][level];
+ if(clearing){
+  const [x,y]=clearing;reserved={x,y};
+  if(level<7){clearNear(x);clearStompers(x)}
+ }
  if(HEART_LEVELS.includes(level)&&!hearts.has(level)){const L=levels[level];let best=null;for(let i=2;i<platforms.length-3;i++){const a=platforms[i],b=platforms[i+1],gap=b.x-(a.x+a.w);if(gap<105)continue;const x=a.x+a.w+gap/2,sc=Math.abs(x/L.length-.55)+(apart(x)?0:1);if(!best||sc<best.sc)best={a,b,x,sc}}
   if(best){const top=Math.max(best.a.y,best.b.y);heart={x:best.x,y:Math.min(top+JUMP_TOP[jumps]-60,H-25),got:false}}}
- if(heart){const clash=()=>!free(heart.x,heart.y)||[flag,egg].some(o=>o&&Math.hypot(o.x-heart.x,o.y-heart.y)<120)||enemies.some(e=>!e.dead&&Math.abs(e.baseX-heart.x)<(e.range||0)+90&&Math.abs((e.baseY??e.y)-heart.y)<110);const from=heart.x;for(let d=40;clash()&&d<=600;d+=40){heart.x=from+d;if(clash())heart.x=from-d}}
- enemies=enemies.filter(e=>e.fixed||![...gems,heart,egg,flag].some(o=>o&&Math.abs(e.baseX-o.x)<(e.range||0)+(e.flying?40:26)&&Math.abs((e.baseY??e.y)-o.y)<80));
- if(homeLevel>=0){gems.forEach(g=>g.got=true);shards=SHARDS_NEEDED}}
+ if(heart){const clash=()=>!free(heart.x,heart.y)||[flag,reserved].some(o=>o&&Math.hypot(o.x-heart.x,o.y-heart.y)<120)||enemies.some(e=>!e.dead&&Math.abs(e.baseX-heart.x)<(e.range||0)+90&&Math.abs((e.baseY??e.y)-heart.y)<110);const from=heart.x;for(let d=40;clash()&&d<=600;d+=40){heart.x=from+d;if(clash())heart.x=from-d}}
+ enemies=enemies.filter(e=>e.fixed||![...gems,heart,reserved,flag].some(o=>o&&Math.abs(e.baseX-o.x)<(e.range||0)+(e.flying?40:26)&&Math.abs((e.baseY??e.y)-o.y)<80));
+ if(homeLevel>=0){gems.forEach(g=>g.got=true);shards=SHARDS_NEEDED}
+ return reserved;
+}
 function updateExtras(){const near=(o,r)=>o&&Math.hypot(player.x-o.x,player.y-o.y)<r;
- if(egg&&near(egg,egg.shell?44:34)&&(egg.shell?player.dash>0:upgrades.jumps>=egg.need)){eggs.add(level);lives=Math.min(MAX_LIVES,lives+1);addBurst(egg.x,egg.y,"#ffe27a",44);stars(egg.x,egg.y,"#fff6b0",14);ring(egg.x,egg.y,"#ffe27a",110,6);ring(egg.x,egg.y,"#ffffff",60,4);const all=eggs.size===EGG_LEVELS;if(!all)sfx("egg");if(all){stars(egg.x,egg.y,"#ffe27a",26);ring(egg.x,egg.y,"#ffb42e",170,8)}egg=null;updateHud();if(all)eggFinale();else eggToast(eggs.size)}
+ if(player.ground&&egg?.guards)resetHunt();
+ if(egg&&egg.step===(egg.guards?.length||0)&&near(egg,24)&&(!egg.shell||player.dash>0)){eggs.add(level);lives=Math.min(MAX_LIVES,lives+1);addBurst(egg.x,egg.y,"#ffe27a",44);stars(egg.x,egg.y,"#fff6b0",14);ring(egg.x,egg.y,"#ffe27a",110,6);ring(egg.x,egg.y,"#ffffff",60,4);const all=eggs.size===EGG_LEVELS;if(!all)sfx("egg");if(all){stars(egg.x,egg.y,"#ffe27a",26);ring(egg.x,egg.y,"#ffb42e",170,8)}egg=null;updateHud();if(all)eggFinale();else eggToast(eggs.size)}
  if(flag&&!flag.got&&near(flag,36)){flag.got=true;checkpoint={level,x:flag.spawn.x,y:flag.spawn.y,lives,used:false,hearts:new Set(hearts),eggs:new Set(eggs)};ring(flag.x,flag.y,"#7dffb0",110,6);stars(flag.x,flag.y,"#d8ffe6",12);sfx("open")}
  if(level>0&&keys.l&&player.x<=40&&!boss&&!(player.dying>0)){homeLevel=homeLevel<0?level:homeLevel;travel(level-1)}}
 // All ten golden eggs: its own screen, drifting eggs inside the panel only, then the run goes on.
 function showPerk(html,cls){const p=document.createElement("div");p.id="perk";if(cls)p.className=cls;p.innerHTML=html;$("#perk")?.remove();document.body.appendChild(p);setTimeout(()=>p.remove(),4800)}
-function eggToast(n){$("#eggtoast")?.remove();const t=document.createElement("div");t.id="eggtoast";t.innerHTML="<i></i>EASTER EGG "+n+"/"+EGG_LEVELS;t.firstChild.style.background="radial-gradient(circle at 35% 30%,"+EGG_COL[level%EGG_COL.length][0]+","+EGG_COL[level%EGG_COL.length][1]+")";document.body.appendChild(t);setTimeout(()=>t.remove(),2500)}
+function eggToast(n){$("#eggtoast")?.remove();const t=document.createElement("div");t.id="eggtoast";t.innerHTML="<i></i>EASTER EGG "+n+"/"+EGG_LEVELS;t.firstChild.style.background="radial-gradient(circle at 35% 30%,"+EGG_COL[Object.keys(hunts).indexOf(String(level+1))][0]+","+EGG_COL[Object.keys(hunts).indexOf(String(level+1))][1]+")";document.body.appendChild(t);setTimeout(()=>t.remove(),2500)}
 function eggFinale(){$("#eggtoast")?.remove();sfx("eggs");const sp=[[8,12],[92,18],[16,78],[84,74],[50,4],[3,50],[97,52]].map((q,k)=>'<b style="--k:'+k+';left:'+q[0]+'%;top:'+q[1]+'%"></b>').join("");showPerk('<div class="egg-row">'+Array.from({length:EGG_LEVELS},(_,k)=>'<i style="--k:'+k+'"></i>').join("")+'</div><div class="perk-t">ALL 10 EASTER EGGS!</div><div class="perk-s">LEGENDARY COLLECTOR</div>'+sp,"eggs")}
 function travel(to){const back=to<level,vx=player.vx;saveProg();level=to;if(level>=homeLevel)homeLevel=-1;shards=0;initLevel();if(back){const f=platforms[platforms.length-1];player.x=Math.max(f.x+30,portal.x-170);player.y=f.y-34;player.safe={x:player.x,y:player.y};player.face=-1;camera=Math.max(0,player.x-W*.4)}player.vx=vx;updateHud();showRecords();sfx("open");ring(player.x,player.y,"#9fd8ff",100,6)}
 function drawExtras(){const t=worldTime;ctx.save();
@@ -521,7 +555,7 @@ function drawExtras(){const t=worldTime;ctx.save();
   const rg=ctx.createLinearGradient(-20,-36,20,36);rg.addColorStop(0,"#ffffff");rg.addColorStop(.45,"#9cf8ff");rg.addColorStop(1,"#a57aff");ctx.strokeStyle=rg;ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(0,0,19,37,0,0,7);ctx.stroke();
   ctx.fillStyle="#fff";for(let i=0;i<6;i++){const q=t*.003+i*1.047;ctx.beginPath();ctx.arc(Math.cos(q)*26,Math.sin(q)*44,1.8+Math.sin(q*3),0,7);ctx.fill()}
   ctx.restore()}}
- if(egg){const x=egg.x-camera,y=egg.y+Math.sin(t*.005)*4,c=EGG_COL[level%EGG_COL.length];ctx.shadowColor=c[1];ctx.shadowBlur=GLOW*18;const g=ctx.createRadialGradient(x-5,y-8,2,x,y,20);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,13,17,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.save();ctx.clip();ctx.strokeStyle=c[2];ctx.fillStyle=c[2];ctx.lineWidth=3;const pt=level%3;if(pt===0){ctx.beginPath();ctx.moveTo(x-14,y+1);for(let k=1;k<=7;k++)ctx.lineTo(x-14+k*4,y+(k%2?-4:3));ctx.stroke()}else if(pt===1){for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(x-14,y+k*7);ctx.lineTo(x+14,y+k*7);ctx.stroke()}}else{for(const q of[[-6,-8],[5,-6],[-4,3],[6,5],[0,11]]){ctx.beginPath();ctx.arc(x+q[0],y+q[1],2.2,0,Math.PI*2);ctx.fill()}}ctx.fillStyle="#ffffff55";ctx.beginPath();ctx.ellipse(x-5,y-9,3,5,-.5,0,Math.PI*2);ctx.fill();ctx.restore();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,13,17,0,0,Math.PI*2);ctx.stroke();
+ if(egg){drawHunt();const x=egg.x-camera,y=egg.y+Math.sin(t*.005)*4,c=EGG_COL[Object.keys(hunts).indexOf(String(level+1))];ctx.shadowColor=c[1];ctx.shadowBlur=GLOW*18;const g=ctx.createRadialGradient(x-5,y-8,2,x,y,20);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,13,17,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.save();ctx.clip();ctx.strokeStyle=c[2];ctx.fillStyle=c[2];ctx.lineWidth=3;const pt=level%3;if(pt===0){ctx.beginPath();ctx.moveTo(x-14,y+1);for(let k=1;k<=7;k++)ctx.lineTo(x-14+k*4,y+(k%2?-4:3));ctx.stroke()}else if(pt===1){for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(x-14,y+k*7);ctx.lineTo(x+14,y+k*7);ctx.stroke()}}else{for(const q of[[-6,-8],[5,-6],[-4,3],[6,5],[0,11]]){ctx.beginPath();ctx.arc(x+q[0],y+q[1],2.2,0,Math.PI*2);ctx.fill()}}ctx.fillStyle="#ffffff55";ctx.beginPath();ctx.ellipse(x-5,y-9,3,5,-.5,0,Math.PI*2);ctx.fill();ctx.restore();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,13,17,0,0,Math.PI*2);ctx.stroke();
   ctx.globalAlpha=1;if(egg.shell){ctx.fillStyle="#bfe9ff40";ctx.strokeStyle="#e8fbff";ctx.lineWidth=2.5;ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;ctx[i?"lineTo":"moveTo"](x+Math.cos(a)*28,y+Math.sin(a)*28)}ctx.closePath();ctx.fill();ctx.stroke()}}
  if(flag){const x=flag.x-camera,y=flag.y;ctx.shadowColor=flag.got?"#4dff9a":"#ffffff";ctx.shadowBlur=GLOW*(flag.got?18:8);ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-9,y-18);ctx.lineTo(x-9,y+18);ctx.stroke();ctx.fillStyle=flag.got?"#4dff9a":"#c9c4e8";ctx.beginPath();ctx.moveTo(x-9,y-18);ctx.quadraticCurveTo(x+4,y-20+Math.sin(t*.008)*3,x+16,y-10);ctx.lineTo(x-9,y-2);ctx.closePath();ctx.fill();ctx.stroke()}
  ctx.restore()}
@@ -600,13 +634,13 @@ for(let i=1;every&&i<platforms.length-1;i++){
 }
 heart=null;
 portal={x:portalX+moved,y:platforms[platforms.length-1].y-48,open:false,warned:false};
-worldTime=0;placeShards(r);placeExtras();
+worldTime=0;placeShards(r);const reserved=placeExtras();
 // Preserve generated patrols and optional-object positions. Normalize ordinary enemy HP only after generation so the seeded layout is unchanged.
 for(const e of enemies){e.hp=e.maxhp=baseHp(e.type);e.tough=false;if(e.type===2)e.canStomp=true;}
 // Selected late-game platforms: trim only unused edges, after all original objects exist.
 const precisionPlatforms={11:[2,5],12:[3,6],13:[2,6],14:[3,7],15:[2,5],16:[3,7],17:[2,6],18:[3,7],19:[2,6],20:[3,7],21:[2,6],22:[3,8]};
 for(const k of precisionPlatforms[level]||[]){const p=platforms[k],a=platforms[k-1],b=platforms[k+1];if(!p||!a||!b||p.glide||b.glide)continue;
-if([flag,egg,heart].some(o=>o&&Math.abs(o.x-(p.x+p.w/2))<p.w/2+240))continue;
+if([flag,reserved,heart].some(o=>o&&Math.abs(o.x-(p.x+p.w/2))<p.w/2+240))continue;
 const left=p.x,right=p.x+p.w;let lo=left+32,hi=right-32;
 for(const e of enemies){if(e.flying||e.baseX<left||e.baseX>right)continue;lo=Math.min(lo,e.baseX-(e.range||0)-35);hi=Math.max(hi,e.baseX+(e.range||0)+35);}
 for(const g of gems){if(g.x>=left&&g.x<=right&&Math.abs(g.y-p.y)<100){lo=Math.min(lo,g.x-28);hi=Math.max(hi,g.x+28);}}
@@ -618,7 +652,7 @@ p.x=lo;p.w=hi-lo;
 // Fill only genuinely empty ground platforms, preserving all original enemies and protected extras.
 {const kinds=level<4?[0]:level<8?[1,0]:level<12?[2,3]:level<16?[2,3]:[1,3,2];let added=0;
 for(let i=1;i<platforms.length-1&&added<4;i++){const p=platforms[i];if(p.w<180||enemies.some(e=>!e.flying&&e.baseX>=p.x&&e.baseX<=p.x+p.w))continue;
-const type=kinds[(i+level)%kinds.length],range=14;for(const f of [.68,.52,.78]){const x=p.x+p.w*f,y=p.y-39;if(x-range<p.x+56||x+range>p.x+p.w-30)continue;if([egg,flag,heart].some(o=>o&&Math.abs(o.x-x)<220))continue;if(gems.some(g=>Math.abs(g.x-x)<range+40&&Math.abs(g.y-y)<85))continue;if(enemies.some(e=>Math.abs(e.baseX-x)<(e.range||0)+range+85&&Math.abs(e.y-y)<100))continue;
+const type=kinds[(i+level)%kinds.length],range=14;for(const f of [.68,.52,.78]){const x=p.x+p.w*f,y=p.y-39;if(x-range<p.x+56||x+range>p.x+p.w-30)continue;if([reserved,flag,heart].some(o=>o&&Math.abs(o.x-x)<220))continue;if(gems.some(g=>Math.abs(g.x-x)<range+40&&Math.abs(g.y-y)<85))continue;if(enemies.some(e=>Math.abs(e.baseX-x)<(e.range||0)+range+85&&Math.abs(e.y-y)<100))continue;
 addEnemy(p,f,type,range,false);added++;break;}}
 }
 // Give sparse stretches a moving patrol, keeping the landing and collectible routes clear.
@@ -630,7 +664,7 @@ if([1,3,11,13,15,16,17,18,19].includes(level)){
   for(const f of [.64,.79,.48,.34,.55,.72,.85,.39]){
    const x=p.x+p.w*f;
    if(x-range<p.x+55||x+range>p.x+p.w-30)continue;
-   if([egg,flag,heart].some(o=>o&&Math.abs(o.x-x)<260))continue;
+   if([reserved,flag,heart].some(o=>o&&Math.abs(o.x-x)<260))continue;
    if(gems.some(g=>Math.abs(g.x-x)<range+28&&Math.abs(g.y-y)<80))continue;
    if(enemies.some(e=>Math.abs(e.baseX-x)<(e.range||0)+range+62&&Math.abs(e.y-y)<85))continue;
    addEnemy(p,f,level<4?0:budget===2?2:3,range,false);
@@ -642,7 +676,7 @@ if([1,3,11,13,15,16,17,18,19].includes(level)){
    const next=platforms[i+1];
    if(!i||!next||next.glide)continue;
    const gap=next.x-p.x-p.w,x=next.x-gap/2,y=Math.min(p.y,next.y)-115;
-   if(gap<95||[egg,flag,heart].some(o=>o&&Math.abs(o.x-x)<260))continue;
+   if(gap<95||[reserved,flag,heart].some(o=>o&&Math.abs(o.x-x)<260))continue;
    if(gems.some(g=>Math.abs(g.x-x)<68&&Math.abs(g.y-y)<85))continue;
    if(enemies.some(e=>Math.abs(e.baseX-x)<(e.range||0)+120))continue;
    const type=level<4?0:level===11?2:3;
@@ -663,7 +697,7 @@ for(const g of candidates){if(done)break;const gi=gems.indexOf(g);
 for(const f of (level>=15&&moved%2===0?[.35,.30,.25,.20,.15,.40,.45,.50,.55,.60,.65,.70,.75]:[.15,.20,.25,.30,.35,.40,.45,.50,.55,.60,.65,.70,.75])){if(done)break;const x=edge+gap*f;
 if(x<=gems[gi-1].x+35||x>=gems[gi+1].x-35)continue;
 for(const y of [...(level>=15&&moved%2===0?[Math.min(480,Math.max(a.y,b.y)+85),Math.min(470,Math.max(a.y,b.y)+75)]:[]),Math.min(465,Math.max(a.y,b.y)+65),Math.max(a.y,b.y)+40]){
-if([egg,flag,heart].some(o=>o&&Math.hypot(o.x-x,o.y-y)<220)||gems.some(o=>o!==g&&Math.hypot(o.x-x,o.y-y)<85))continue;
+if([reserved,flag,heart].some(o=>o&&Math.hypot(o.x-x,o.y-y)<220)||gems.some(o=>o!==g&&Math.hypot(o.x-x,o.y-y)<85))continue;
 let viable=true;
 for(const mult of [1,gear.chain?1.54:1.38]){let success=false;
 for(const brake of [0,12,24,36,48]){if(success)break;
@@ -681,8 +715,9 @@ if(!viable)continue;g.x=x;g.y=y;g.deep=true;moved++;done=true;break;}
 }}
 }}
 // Level 8: one individually positioned high shard on the triple-jump arc. Keep all original patrols and optional objects.
-if(level===7&&gems[6]&&(!egg||Math.hypot(egg.x-1994,egg.y-15)>120)&&(!flag||Math.hypot(flag.x-1994,flag.y-15)>120)&&(!heart||Math.hypot(heart.x-1994,heart.y-15)>120)){gems[6].x=1994;gems[6].y=15;}
+if(level===7&&gems[6]&&(!reserved||Math.hypot(reserved.x-1994,reserved.y-15)>120)&&(!flag||Math.hypot(flag.x-1994,flag.y-15)>120)&&(!heart||Math.hypot(heart.x-1994,heart.y-15)>120)){gems[6].x=1994;gems[6].y=15;}
 
+placeHunt();
 {const pg=prog[level];if(pg&&homeLevel<0){shards=0;gems.forEach((g,i)=>{g.got=!!pg[i];if(g.got)shards++})}}warmSlabs();
 $("#leveltag").textContent=`LEVEL ${level+1}`;
 
@@ -1065,9 +1100,14 @@ function dash(){
 }
 // Every monster taken feeds the chain. Three links and you plow straight through them.
 function addChain(n){const was=player.chain;const unlocked=level>=18&&!!upgrades.chain;if(n===3){if(player.dashChainAwarded)return;player.dashChainAwarded=true;player.stomped=true}if(n===2)player.stomped=true;if(!unlocked&&n!==2&&n!==3){if(was>=3)return;player.chain=Math.min(2,was+1);player.stomped=false}else{player.chain=n===2?(unlocked?5:3):Math.min(unlocked?5:3,was+1)}player.boost=upgrades.chain?CHAIN_MS_UP:player.chain>=3?1500:CHAIN_MS;if(player.chain>was){const c=player.chain;sweep(330+220*c,620+380*c,.16,"triangle",.055);if(c>=3){sweep(660,1320,.22,"sine",.045,.07);sweep(990,1980,.24,"sine",.035,.14)}ring(player.x,player.y,player.chain>=3?"#ff6fd8":"#ffe35c",70+player.chain*20,4+player.chain)}}
-function kill(e,n){e.dead=true;score+=100;addBurst(e.x,e.y,"#f4a8ff",30);addBurst(e.x,e.y,"#fff0a0",18);stars(e.x,e.y,"#fff6b0",9);monsterSound(e,n===2?"stomp":"die");if(n)addChain(n)}
+function kill(e,n){
+ if(e.guard!=null&&egg){
+  if(e.guard===egg.step&&n===(e.armored?3:2))egg.step++;
+  e.dead=true;addBurst(e.x,e.y,"#ffe27a",15);return;
+ }
+ e.dead=true;score+=100;addBurst(e.x,e.y,"#f4a8ff",30);addBurst(e.x,e.y,"#fff0a0",18);stars(e.x,e.y,"#fff6b0",9);monsterSound(e,n===2?"stomp":"die");if(n)addChain(n)}
 function throughPlatform(g){return platforms.some(p=>{const a=player.y-p.y,b=g.y-p.y;if(a*b>=0)return false;const x=player.x+(g.x-player.x)*(a/(a-b));return x>p.x&&x<p.x+p.w})}
-function lifeLost(){player.chain=0;player.stomped=false;player.boost=0;player.dash=0;player.trail=[];sfx("lost");player.hurt=1500;ring(player.x,player.y,"#ff4f7d",110,6);addBurst(player.x,player.y,"#ff4f7d",26);const c=$("#lives").parentNode,v=$("#hurtfx");for(const el of [c,v]){el.classList.remove("go");void el.offsetWidth;el.classList.add("go")}}
+function lifeLost(){resetHunt();player.chain=0;player.stomped=false;player.boost=0;player.dash=0;player.trail=[];sfx("lost");player.hurt=1500;ring(player.x,player.y,"#ff4f7d",110,6);addBurst(player.x,player.y,"#ff4f7d",26);const c=$("#lives").parentNode,v=$("#hurtfx");for(const el of [c,v]){el.classList.remove("go");void el.offsetWidth;el.classList.add("go")}}
 function respawn(spot){if(lives<=0){end(false);return}eshots=[];if(boss){boss.orbs=[];boss.beams=[];boss.waves=[]}const at=spot||{x:100,y:H*.71-34};player.x=at.x;player.y=at.y;player.safe={x:at.x,y:at.y};player.vx=0;player.vy=0;player.dying=0;player.ground=true;player.jumps=0;player.air=0;player.inv=1500;player.hurt=1500;enemies.forEach(e=>{if(Math.abs(e.x-at.x)<230)e.dead=true});camera=0;camera=Math.max(0,Math.min(levels[level].length-W,at.x-W*.35));ring(player.x,player.y,"#a4faff",80,4);sfx("respawn")}
 function ring(x,y,color,size,width,life=26){particles.push({ring:size,w:width,x,y,vx:0,vy:0,life,max:life,color,r:0})}
 function dust(x,y,n,dir){for(let i=0;i<n;i++){const d=dir||(i%2?1:-1);particles.push({soft:true,x:x+d*6,y,vx:d*(.6+Math.random()*2),vy:-Math.random()*1.2,life:18+Math.random()*14,color:"#eafcff",r:2+Math.random()*3})}}
