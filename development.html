@@ -622,27 +622,31 @@ const type=kinds[(i+level)%kinds.length],range=14;for(const f of [.68,.52,.78]){
 addEnemy(p,f,type,range,false);added++;break;}}
 }
 // Individually selected abyss-route candidates. Never remove an enemy or relocate an optional object.
-const abyssPlan={7:[9],8:[7],9:[11],10:[8],11:[10],12:[7],13:[11],14:[9],15:[12],16:[8],17:[10],18:[7],19:[11],20:[9],21:[12],22:[8]};
-for(const index of abyssPlan[level]||[]){const g=gems[index];if(!g)continue;
-const gaps=platforms.slice(0,-1).map((a,i)=>({a,b:platforms[i+1]})).filter(({a,b})=>g.x>a.x+a.w&&g.x<b.x&&b.x-a.x-a.w>=150);
-if(!gaps.length)continue;const {a,b}=gaps[0],x=g.x,y=Math.min(465,Math.max(a.y,b.y)+65);
-if([egg,flag,heart].some(o=>o&&Math.hypot(o.x-x,o.y-y)<220))continue;
-if(gems.some(o=>o!==g&&Math.hypot(o.x-x,o.y-y)<100))continue;
-// Check a falling approach and a three-jump recovery at the actual physics step, including maximum chain speed.
-const speeds=[1,gear.chain?1.54:1.38];let viable=true;
-for(const multiplier of speeds){let success=false;const v=.264*multiplier;
-for(let start=a.x+a.w-5;start<=a.x+a.w+20&&!success;start+=5){let px=start,py=a.y-34,vy=0,used=0,got=false;
-for(let t=0;t<300;t++){
-const blocked=platforms.some(p=>{const dy=py-p.y,gy=y-p.y;if(dy*gy>=0)return false;const ix=px+(x-px)*dy/(dy-gy);return ix>p.x&&ix<p.x+p.w});
-if(!got&&!blocked&&Math.hypot(px-x,py-y)<40)got=true;
-if(got&&used<gear.jumps&&(used===0||vy>=0))vy=used++===0?-.82:-.78;
-const old=py;vy+=.0024*STEP;py+=vy*STEP;px+=v*STEP;
-const landing=vy>=0&&platforms.find(p=>px+13>p.x&&px-13<p.x+p.w&&old<=p.y-33.5&&py>=p.y-34);
-if(landing){if(got&&landing===b)success=true;break;}
-if(py>H+65||px>b.x+b.w+13)break;}}
+// Search actual generated gaps for recoverable deep shards, preserving all enemies and extras.
+if(level>=7){
+let moved=0;const target=level>=18?3:2;
+for(let k=1;k<platforms.length-1&&moved<target;k++){
+const a=platforms[k],b=platforms[k+1],edge=a.x+a.w,gap=b.x-edge;if(gap<150)continue;
+const candidates=gems.filter((g,i)=>i>0&&i<gems.length-1&&!g.deep&&g.x>edge-100&&g.x<b.x+100).sort((u,v)=>Math.abs(u.x-edge-gap*.4)-Math.abs(v.x-edge-gap*.4));
+let done=false;
+for(const g of candidates){if(done)break;const gi=gems.indexOf(g);
+for(const f of [.30,.40,.50,.60]){if(done)break;const x=edge+gap*f;
+if(x<=gems[gi-1].x+35||x>=gems[gi+1].x-35)continue;
+for(const y of [Math.min(465,Math.max(a.y,b.y)+65),Math.max(a.y,b.y)+40]){
+if([egg,flag,heart].some(o=>o&&Math.hypot(o.x-x,o.y-y)<220)||gems.some(o=>o!==g&&Math.hypot(o.x-x,o.y-y)<85))continue;
+let viable=true;
+for(const mult of [1,gear.chain?1.54:1.38]){let success=false;
+for(let delay=0;delay<=16&&!success;delay+=2){let px=edge+14,py=a.y-34,vy=0,used=0,got=false,wait=0;
+for(let t=0;t<320;t++){
+if(Math.hypot(px-x,py-y)<40)got=true;
+if(got&&used<gear.jumps&&(used===0?wait++>=delay:vy>=0))vy=used++===0?-.82:-.78;
+const old=py;vy+=.0024*STEP;py+=vy*STEP;px+=.264*mult*STEP;
+const land=vy>=0&&platforms.find(p=>px+13>p.x&&px-13<p.x+p.w&&old<=p.y-34&&py>=p.y-34);
+if(land){success=got&&land===b;break;}if(py>H+65||px>b.x+b.w+13)break;}}
 if(!success){viable=false;break;}}
-if(!viable)continue;g.y=y;
-}
+if(!viable)continue;g.x=x;g.y=y;g.deep=true;moved++;done=true;break;}
+}}
+}}
 // Level 8: one individually positioned high shard on the triple-jump arc. Keep all original patrols and optional objects.
 if(level===7&&gems[6]&&(!egg||Math.hypot(egg.x-1994,egg.y-15)>120)&&(!flag||Math.hypot(flag.x-1994,flag.y-15)>120)&&(!heart||Math.hypot(heart.x-1994,heart.y-15)>120)){gems[6].x=1994;gems[6].y=15;}
 
