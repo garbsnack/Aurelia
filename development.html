@@ -1431,7 +1431,7 @@ if(new URLSearchParams(location.search).has("qa")){
 
 if(new URLSearchParams(location.search).has("qa")){
  window.__AMELYNE_QA_DETAIL__=()=>({level:level+1,gems:gems.map(g=>({...g})),enemies:enemies.map(e=>({...e})),platforms:platforms.map(p=>({...p}))});
- window.__AMELYNE_QA_CHAIN__=(enabled,actions=[])=>{assisted=true;upgrades.chain=enabled?1:0;player.chain=0;player.boost=0;player.stomped=false;return actions.map(n=>{addChain(n);return {chain:player.chain,boost:player.boost}})};
+ window.__AMELYNE_QA_CHAIN__=(enabled,actions=[])=>{assisted=true;const savedLevel=level,savedGear=upgrades.chain,saved={chain:player.chain,boost:player.boost,stomped:player.stomped};try{level=enabled?18:0;upgrades.chain=enabled?1:0;player.chain=0;player.boost=0;player.stomped=false;return actions.map(n=>{addChain(n);return {chain:player.chain,boost:player.boost}})}finally{level=savedLevel;upgrades.chain=savedGear;Object.assign(player,saved)}};
  const qa=document.createElement("div");qa.id="qaPanel";qa.style.cssText="position:fixed;top:8px;left:8px;z-index:99999;background:#17102e;color:white;padding:8px;border:1px solid gold";
  qa.innerHTML='<select aria-label="QA level">'+Array.from({length:24},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join("")+'</select><button>GO</button><button>MENU</button><button>EGGS 9/10</button><button>EGGS 10/10</button>';
  document.body.appendChild(qa);const [go,menu,nine,ten]=qa.querySelectorAll("button");
