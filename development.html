@@ -638,7 +638,7 @@ let viable=true;
 for(const mult of [1,gear.chain?1.54:1.38]){let success=false;
 for(let delay=0;delay<=16&&!success;delay+=2){let px=edge+14,py=a.y-34,vy=0,used=0,got=false,wait=0;
 for(let t=0;t<320;t++){
-if(Math.hypot(px-x,py-y)<40)got=true;
+if(Math.hypot(px-x,py-y)<40&&!platforms.some(p=>{const a=py-p.y,b=y-p.y;if(a*b>=0)return false;const cross=px+(x-px)*a/(a-b);return cross>p.x&&cross<p.x+p.w}))got=true;
 if(got&&used<gear.jumps&&(used===0?wait++>=delay:vy>=0))vy=used++===0?-.82:-.78;
 const old=py;vy+=.0024*STEP;py+=vy*STEP;px+=.264*mult*STEP;
 const land=vy>=0&&platforms.find(p=>px+13>p.x&&px-13<p.x+p.w&&old<=p.y-34&&py>=p.y-34);
