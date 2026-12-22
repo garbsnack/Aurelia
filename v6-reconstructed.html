@@ -604,7 +604,23 @@ if(level===14){const fires=enemies.filter(e=>e.type===2),greens=enemies.filter(e
 for(const e of enemies)if(e.type===2)e.canStomp=true;
 heart=null;
 portal={x:portalX+moved,y:platforms[platforms.length-1].y-48,open:false,warned:false};
-worldTime=0;placeShards(r);placeExtras();{const pg=prog[level];if(pg&&homeLevel<0){shards=0;gems.forEach((g,i)=>{g.got=!!pg[i];if(g.got)shards++})}}warmSlabs();
+worldTime=0;placeShards(r);placeExtras();
+ // Stomp routes: deterministic landing targets, without changing terrain or existing enemy HP.
+ {const type=level<8?0:2, vx=.264*1.38, bounce=.48, gravity=.0024;
+ const occupied=(x,y)=>enemies.some(e=>Math.abs(e.baseX-x)<(e.range||0)+76&&Math.abs((e.baseY??e.y)-y)<75)||[...gems,heart,egg,flag].some(o=>o&&Math.abs(o.x-x)<55&&Math.abs(o.y-y)<65);
+ const addRelay=(x,y)=>{if(occupied(x,y))return false;const hp=baseHp(type);enemies.push({x,y,baseX:x,baseY:y,range:0,phase:0,hp,maxhp:hp,armored:false,canStomp:true,speed:0,dead:false,type,flying:true,fixed:true,relay:true});return true};
+ const maxExtra=Math.ceil(platforms.length*(level<4?.45:.85));let added=0;
+ for(let i=1;i<platforms.length-1&&added<maxExtra;i++){const a=platforms[i],b=platforms[i+1];if(b.glide)continue;
+ const gap=b.x-a.x-a.w;if(gap<85)continue;
+ const source=enemies.filter(e=>e.canStomp&&!e.armored&&!e.fixed&&e.type!==5&&e.baseX>=a.x&&e.baseX<=a.x+a.w).sort((u,v)=>v.baseX-u.baseX)[0];
+ const startX=source?source.baseX:a.x+a.w-35,startY=source?(source.baseY??source.y):a.y-39;
+ // Descending half of a stomp bounce, with a follow-up jump available for wider gaps.
+ const t=360, targetX=startX+vx*t,targetY=startY-bounce*t+gravity*t*t/2;
+ const x=Math.max(a.x+a.w+20,Math.min(b.x-20,targetX)),y=Math.min(Math.max(a.y,b.y)-55,Math.max(Math.min(a.y,b.y)-155,targetY));
+ if(x>a.x+a.w&&x<b.x&&Math.abs(x-startX)<220&&addRelay(x,y))added++;
+ else if(gap>=150&&addRelay(a.x+a.w+gap*.5,Math.min(a.y,b.y)-85))added++;
+ }
+ }{const pg=prog[level];if(pg&&homeLevel<0){shards=0;gems.forEach((g,i)=>{g.got=!!pg[i];if(g.got)shards++})}}warmSlabs();
 $("#leveltag").textContent=`LEVEL ${level+1}`;
 
 updateHud()}
