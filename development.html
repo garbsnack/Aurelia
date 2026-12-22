@@ -603,6 +603,18 @@ portal={x:portalX+moved,y:platforms[platforms.length-1].y-48,open:false,warned:f
 worldTime=0;placeShards(r);placeExtras();
 // Preserve generated patrols and optional-object positions. Normalize ordinary enemy HP only after generation so the seeded layout is unchanged.
 for(const e of enemies){if(e.fixed||e.armored||e.type===5)continue;e.hp=e.maxhp=baseHp(e.type);e.tough=false;if(e.type===2)e.canStomp=true;}
+// Selected late-game platforms: trim only unused edges, after all original objects exist.
+const precisionPlatforms={11:[2,5],12:[3,6],13:[2,6],14:[3,7],15:[2,5],16:[3,7],17:[2,6],18:[3,7],19:[2,6],20:[3,7],21:[2,6],22:[3,8]};
+for(const k of precisionPlatforms[level]||[]){const p=platforms[k],a=platforms[k-1],b=platforms[k+1];if(!p||!a||!b||p.glide||b.glide)continue;
+if([flag,egg,heart].some(o=>o&&Math.abs(o.x-(p.x+p.w/2))<p.w/2+240))continue;
+const left=p.x,right=p.x+p.w;let lo=left+32,hi=right-32;
+for(const e of enemies){if(e.flying||e.baseX<left||e.baseX>right)continue;lo=Math.min(lo,e.baseX-(e.range||0)-35);hi=Math.max(hi,e.baseX+(e.range||0)+35);}
+for(const g of gems){if(g.x>=left&&g.x<=right&&Math.abs(g.y-p.y)<100){lo=Math.min(lo,g.x-28);hi=Math.max(hi,g.x+28);}}
+lo=Math.max(left,lo);hi=Math.min(right,hi);if(hi-lo<145){const mid=(lo+hi)/2;lo=Math.max(left,mid-72.5);hi=Math.min(right,mid+72.5);}
+const incoming=lo-(a.x+a.w),outgoing=b.x-hi;
+if(incoming>jumpReach(gear.jumps,a.y-p.y)*.95||outgoing>jumpReach(gear.jumps,p.y-b.y)*.95)continue;
+p.x=lo;p.w=hi-lo;
+}
 // Fill only genuinely empty ground platforms, preserving all original enemies and protected extras.
 if(level<20){const kinds=level<4?[0]:level<8?[1,0]:level<12?[2,3]:level<16?[2,3]:[1,3,2];let added=0;
 for(let i=1;i<platforms.length-1&&added<2;i++){const p=platforms[i];if(p.w<180||enemies.some(e=>!e.flying&&e.baseX>=p.x&&e.baseX<=p.x+p.w))continue;
