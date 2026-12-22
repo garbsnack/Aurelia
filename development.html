@@ -621,6 +621,19 @@ for(let i=1;i<platforms.length-1&&added<2;i++){const p=platforms[i];if(p.w<180||
 const type=kinds[(i+level)%kinds.length],range=14;for(const f of [.68,.52,.78]){const x=p.x+p.w*f,y=p.y-39;if(x-range<p.x+56||x+range>p.x+p.w-30)continue;if([egg,flag,heart].some(o=>o&&Math.abs(o.x-x)<220))continue;if(gems.some(g=>Math.abs(g.x-x)<range+40&&Math.abs(g.y-y)<85))continue;if(enemies.some(e=>Math.abs(e.baseX-x)<(e.range||0)+range+85&&Math.abs(e.y-y)<100))continue;
 addEnemy(p,f,type,range,false);added++;break;}}
 }
+// Individually selected abyss-route candidates. Never remove an enemy or relocate an optional object.
+const abyssPlan={7:[9],8:[7],9:[11],10:[8],11:[10],12:[7],13:[11],14:[9],15:[12],16:[8],17:[10],18:[7],19:[11],20:[9],21:[12],22:[8]};
+for(const index of abyssPlan[level]||[]){const g=gems[index];if(!g)continue;
+const gaps=platforms.slice(0,-1).map((a,i)=>({a,b:platforms[i+1]})).filter(({a,b})=>g.x>a.x+a.w&&g.x<b.x&&b.x-a.x-a.w>=150);
+if(!gaps.length)continue;const {a,b}=gaps[0],x=g.x,y=Math.min(465,Math.max(a.y,b.y)+65);
+if([egg,flag,heart].some(o=>o&&Math.hypot(o.x-x,o.y-y)<220))continue;
+if(gems.some(o=>o!==g&&Math.hypot(o.x-x,o.y-y)<100))continue;
+// Check a falling approach and a three-jump recovery at the actual physics step, including maximum chain speed.
+const v=.264*(gear.chain?1.54:1.38);let viable=false;
+for(let start=a.x+a.w-35;start<=a.x+a.w&&!viable;start+=5){let px=start,py=a.y-34,vy=0,used=0,got=false;
+for(let t=0;t<220;t++){if(!got&&Math.hypot(px-x,py-y)<40)got=true;if(got&&used<gear.jumps&&(used===0||vy>=0)){vy=used++===0?-.82:-.78;}const old=py;vy+=.0024*STEP;py+=vy*STEP;px+=v*STEP;if(got&&vy>0&&old<=b.y-34&&py>=b.y-34&&px>=b.x-13&&px<=b.x+b.w+13){viable=true;break}if(py>H+65||px>b.x+b.w+13)break;}}
+if(!viable)continue;g.y=y;
+}
 // Level 8: one individually positioned high shard on the triple-jump arc. Keep all original patrols and optional objects.
 if(level===7&&gems[6]&&(!egg||Math.hypot(egg.x-1994,egg.y-15)>120)&&(!flag||Math.hypot(flag.x-1994,flag.y-15)>120)&&(!heart||Math.hypot(heart.x-1994,heart.y-15)>120)){gems[6].x=1994;gems[6].y=15;}
 
