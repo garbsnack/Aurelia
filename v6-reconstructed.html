@@ -313,7 +313,7 @@ body.inrun:has(#overlay:not(.hidden)) #touch{visibility:visible}body.inrun #righ
 #root:has(#overlay:not(.hidden)) #keyguide{display:none!important}
 #keyguide .keyhint{min-width:96px;justify-content:center}
 @media (hover:hover) and (pointer:fine){#root:has(#overlay.hidden) .kg-sys{display:none}#root:has(#overlay.hidden) #keyguide{flex-direction:column;gap:4px!important;width:auto!important}#root:has(#overlay.hidden) .kg-row{gap:6px}}
-@media(pointer:coarse),(hover:none){html .button-key,html .icon-key,html #root #keyguide{display:none!important}} .panel.start #start{animation:none;touch-action:manipulation}.panel.start #start::after,#overlay .primary::after,#overlay .sp,#overlay .sps{pointer-events:none!important} #finale .orb{animation:finO 48s linear 2.6s infinite,finIn .8s ease-out 2.6s forwards} .panel.deluxe .primary{box-sizing:border-box;width:min(320px,100%);min-height:54px;margin:6px auto} </style></head><body>
+@media(pointer:coarse),(hover:none){html .button-key,html .icon-key,html #root #keyguide{display:none!important}} .panel.start #start{animation:none;touch-action:manipulation}.panel.start #start::after,#overlay .primary::after,#overlay .sp,#overlay .sps{pointer-events:none!important} #finale .orb{animation:finO 48s linear 2.6s infinite,finIn .8s ease-out 2.6s forwards} .panel.deluxe .primary{box-sizing:border-box;width:min(320px,100%);min-height:54px;margin:6px auto} html.mobile-layout .button-key,html.mobile-layout .icon-key,html.mobile-layout #keyguide{display:none!important} #finale .flash{top:50%} .panel.deluxe:not(.hold){animation:statsReveal .65s ease-out both}@keyframes statsReveal{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}} </style><script>if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("mobile-layout");</script></head><body>
 <div id="rotateNotice" role="status"><div class="rotate-card"><span class="rotate-icon" aria-hidden="true"></span><strong>TURN YOUR DEVICE</strong><p>AMELYNE is played in landscape.<br>Rotate your phone to continue.</p></div></div>
 <main id="root">
 <canvas id="world"></canvas>
@@ -463,7 +463,7 @@ const GUARD=lv=>lv<4?0:lv<8?1:lv<12?3:lv<16?2:lv<20?1:3;
 // Light blast damage of the current gear. Monsters that cannot be stomped are given one hit more than that, so a blast never wipes out a whole row in one go.
 const dmgOf=lv=>[2,3,4,6][Math.min(3,gearFor(lv).spell)];
 const baseHp=t=>t===4?20:t===5?2:t===0?2:t===2?3:t===1?(level>=13?4:3):6;
-const hpFor=(t,tough)=>{const b=baseHp(t);return tough&&(t===1||t===3)&&level>=5?Math.max(b,dmgOf(level)+1):b};
+const hpFor=(t,tough)=>baseHp(t);
 const FLY_HP=t=>baseHp(t);
 const FLAG_LEVELS=[2,6,10,14,18,22],BOUNCE=48,clashGems=fl=>fl.some(e=>gems.some(g=>Math.hypot(g.x-e.baseX,g.y-e.baseY)<85));
 const flyer=(x,y,range)=>{const t=level>=8?2:0;return{x,y,baseX:x,baseY:y,range,phase:0,hp:FLY_HP(t),armored:false,canStomp:t===0||t===2,speed:.0016,dead:false,type:t,flying:true,fixed:true}};
@@ -543,7 +543,7 @@ const portalX=finalPlatform.x+430;
 L.length=finalPlatform.x+545;
 gems=[];enemies=[];
 // Monsters follow the realm: meadow purple, moon vale frost blue with purple, comet garden fire and thorn, ember mountains fire, dreamdrift soft purple with frost and thorn, the rift voidlings. Each kind is met alone the first time. 0 purple, 1 blue, 2 fire, 3 green, 4 armored.
-const pool=level<4?[0]:level<8?[0,0,1]:level>=20?[5]:level>=16?[2,2,1,3]:level>=12?[2,2,3,3,2]:[2,3,3,0];
+const pool=level<4?[0]:level<8?[0,1,1]:level>=20?[5]:level>=16?[3,3,1,3]:level>=12?[2,2,3,3,2]:[2,3,3,0];
 // The realm that introduces a monster opens with one of it, alone.
 let intro={4:1,8:2,9:3,20:5}[level];
 const armoredAt=level>=20?Array.from({length:count},(_,i)=>i).filter(i=>i%3===1):level<11?[]:level<13?[3]:level<17?[2,count-2]:[2,Math.floor(count/2)+1,count-1];
@@ -589,9 +589,10 @@ for(let i=1;every&&i<platforms.length-1;i++){
  if(i%every)continue;
  const a=platforms[i],b=platforms[i+1];if(b.glide)continue;
  const gapStart=a.x+a.w,gapWidth=b.x-gapStart;if(gapWidth<105)continue;
- const baseX=gapStart+gapWidth*.5,baseY=Math.min(a.y,b.y)-112+30*d,type=level>=8&&level<12?(level<10?0:[0,2][(i/every)%2]):level>=12&&level<16?[2,3,2][(i/every)%3]:level>=16&&level<20?[2,1,3][(i/every)%3]:FLY_TYPE(level);
+ const baseX=gapStart+gapWidth*.5,baseY=Math.min(a.y,b.y)-65,type=level>=8&&level<12?(level<10?1:[1,3][(i/every)%2]):level>=12&&level<16?[2,3,2][(i/every)%3]:level>=16&&level<20?[3,1,3][(i/every)%3]:FLY_TYPE(level);
  enemies.push({x:baseX,y:baseY,baseX,baseY,range:Math.min(40,gapWidth*.14),phase:r()*6,hp:FLY_HP(type),armored:false,canStomp:type===0||type===2,speed,dead:false,type,flying:true});
 }
+if(level===14){const fire=enemies.find(e=>e.type===2&&e.flying),thorn=enemies.find(e=>e.type===1&&!e.flying);if(fire&&thorn){fire.type=1;fire.hp=fire.maxhp=baseHp(1);fire.canStomp=false;thorn.type=2;thorn.hp=thorn.maxhp=baseHp(2);thorn.canStomp=true}}
 heart=null;
 portal={x:portalX+moved,y:platforms[platforms.length-1].y-48,open:false,warned:false};
 worldTime=0;placeShards(r);placeExtras();{const pg=prog[level];if(pg&&homeLevel<0){shards=0;gems.forEach((g,i)=>{g.got=!!pg[i];if(g.got)shards++})}}warmSlabs();
@@ -737,10 +738,10 @@ function goldTune(now){musicDue=now+230;const st=musicStep%8,bar=Math.floor(musi
  if(st===0||st===4){tone(pf(bs[st?1:0]),.4,"triangle",.02);sweep(120,44,.2,"sine",.06)}
  if(st===2||st===6)noise(.09,2800,.03);
  if(st%2===1)noise(.02,8200,.004)}
-function musicTick(){inMusic=true;try{musicTickInner()}finally{inMusic=false}}
+function musicTick(){inMusic=true;const due=musicDue,now=performance.now();try{musicTickInner();if(due>0&&musicDue!==due&&now-due<90)musicDue-=Math.max(0,now-due)}finally{inMusic=false}}
 function musicTickInner(){const menu=menuMusic&&!active;if(!sound||(!menu&&(!active||paused)))return;if(menu){const t=performance.now();if(t>=musicDue)(menuMusic==="gold"?goldTune:menuMusic==="end"?endTune:menuTune)(t);return}if(boss){const now=performance.now();if(now>=musicDue)bossMusic(now);return}const S=SCORES[levels[level].chapterIndex];if(S){const t=performance.now();if(t>=musicDue)S(t);return}const T=TUNES[levels[level].chapterIndex]||TUNES[0],now=performance.now();if(now<musicDue)return;musicDue=now+T.ms;const f=T.n[musicStep%T.n.length];tone(f,.34,T.w||"sine",T.v||.009);if(T.drum){if(musicStep%2===0)sweep(130,45,.18,"sine",.05);else noise(.04,8000,.012)}if(musicStep%3===0)tone(f/2,.42,"triangle",.008);musicStep++}
 let menuMusic=false;
-function startMusic(menu){stopMusic();menuMusic=menu||false;if(!sound)return;musicStep=0;bstep=0;musicDue=0;musicTimer=setInterval(musicTick,30)}
+function startMusic(menu){stopMusic();menuMusic=menu||false;if(!sound)return;musicStep=0;bstep=0;musicDue=0;musicTimer=setInterval(musicTick,12)}
 function stopMusic(){clearInterval(musicTimer);musicTimer=null}
 // Each monster kind has its own voice for being shot, stomped and defeated.
 const VOICE_OF=[
@@ -951,11 +952,11 @@ function drawPortal(){const x=portal.x-camera,y=portal.y;if(x< -110||x>W+110)ret
 ctx.save();ctx.translate(x,y);ctx.scale(k,k);
 if(o>0){ctx.save();ctx.rotate(worldTime*.0012);ctx.fillStyle="#bff8ff";ctx.globalAlpha=.22*e;for(let i=0;i<8;i++){ctx.rotate(Math.PI/4);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(78,-9);ctx.lineTo(78,9);ctx.fill()}ctx.restore()}
 ctx.save();ctx.beginPath();ctx.ellipse(0,0,24,44,0,0,7);ctx.clip();
-const g=ctx.createRadialGradient(0,0,2,0,0,44);g.addColorStop(0,"#ffffff");g.addColorStop(.35,"#8df7ff");g.addColorStop(1,"#6a3fd0");ctx.fillStyle=g;ctx.fillRect(-30,-50,60,100);
+const g=ctx.createRadialGradient(0,0,2,0,0,44);g.addColorStop(0,"#ffffff");g.addColorStop(.35,"#527eff");g.addColorStop(1,"#391078");ctx.fillStyle=g;ctx.fillRect(-30,-50,60,100);
 ctx.strokeStyle="#ffffffcc";ctx.lineWidth=2.5;for(let a=0;a<3;a++){ctx.beginPath();for(let t=0;t<22;t++){const q=worldTime*.006+a*2.09+t*.22,d=t*1.6;ctx.lineTo(Math.cos(q)*d*.6,Math.sin(q)*d)}ctx.stroke()}
 if(e<1){ctx.scale(1,1.8);ctx.rotate(e*2.2);for(let i=0;i<6;i++){ctx.rotate(Math.PI/3);const r=30*e;ctx.fillStyle=i%2?"#3a2a66":"#2b1e50";ctx.strokeStyle="#8a7ab8";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(r,0);ctx.lineTo(r+34,-4);ctx.lineTo(r*.5+17,r*.87+30);ctx.closePath();ctx.fill();ctx.stroke()}}
 ctx.restore();
-const ringGr=ctx.createLinearGradient(-30,-45,30,45);ringGr.addColorStop(0,o?"#fff":"#b9aede");ringGr.addColorStop(.4,o?"#9cf8ff":"#7a6aa8");ringGr.addColorStop(.75,o?"#a57aff":"#54457f");ringGr.addColorStop(1,o?"#f6a5ff":"#8a7ab8");ctx.shadowColor="#8df7ff";ctx.shadowBlur=GLOW*(36*e);ctx.strokeStyle=ringGr;ctx.lineWidth=9;ctx.beginPath();ctx.ellipse(0,0,27,47,0,0,7);ctx.stroke();ctx.shadowBlur=0;
+const ringGr=ctx.createLinearGradient(-30,-45,30,45);ringGr.addColorStop(0,"#fff4bd");ringGr.addColorStop(.4,"#e8b343");ringGr.addColorStop(.75,"#875019");ringGr.addColorStop(1,"#ffe9a1");ctx.shadowColor="#8df7ff";ctx.shadowBlur=GLOW*(36*e);ctx.strokeStyle=ringGr;ctx.lineWidth=9;ctx.beginPath();ctx.ellipse(0,0,27,47,0,0,7);ctx.stroke();ctx.shadowBlur=0;
 if(o>=1)for(let i=0;i<8;i++){const q=worldTime*.003+i*.785;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(Math.cos(q)*36,Math.sin(q)*56,2+Math.sin(q*3)*1,0,7);ctx.fill()}
 ctx.restore()}
 // Speed boost: after-images, streaks and a glowing shell, so it reads at a glance.
@@ -965,7 +966,7 @@ const x=player.x-camera,y=player.y;ctx.lineCap="round";
 ctx.strokeStyle="#ffffff";ctx.lineWidth=2.5;ctx.globalAlpha=.4*fade;for(let i=0;i<14;i++){const sx=W-((worldTime*1.4+i*397)%(W+160)),sy=-VIEW_TOP+90+(i*157)%(H+VIEW_TOP-130);ctx.beginPath();ctx.moveTo(player.face>0?sx:W-sx,sy);ctx.lineTo((player.face>0?sx:W-sx)+player.face*90,sy);ctx.stroke()}
 for(let i=0;i<9;i++){const run=(worldTime*.9+i*71)%200,len=60+(i%3)*30,sx=x-player.face*(20+run);ctx.globalAlpha=(1-run/200)*.95*fade;ctx.strokeStyle=i%3?"#ffffff":"#ffe35c";ctx.lineWidth=i%3?3:4.5;ctx.beginPath();ctx.moveTo(sx,y-30+i*7.5);ctx.lineTo(sx-player.face*len,y-30+i*7.5);ctx.stroke()}
 ctx.globalAlpha=fade;ctx.strokeStyle="#ffe35c";ctx.shadowColor="#ffe35c";ctx.shadowBlur=GLOW*(20);ctx.lineWidth=3.5;ctx.beginPath();ctx.ellipse(x,y-4,31+Math.sin(worldTime*.03)*3,38+Math.sin(worldTime*.03)*3,0,0,7);ctx.stroke();
-ctx.shadowBlur=0;if(player.chain){const N=upgrades.chain?5:3,bw=(56-(N-1)*4)/N,left=Math.max(0,player.boost/(upgrades.chain?CHAIN_MS_UP:player.chain>=3?1500:CHAIN_MS));for(let i=0;i<N;i++){ctx.fillStyle="#1a1050aa";ctx.fillRect(x-28+i*(bw+4),y-58,bw,7);if(i<player.chain){ctx.fillStyle=player.chain>=3?"#ff6fd8":"#ffe35c";ctx.fillRect(x-28+i*(bw+4),y-58,bw,7)}}ctx.fillStyle="#fff";ctx.fillRect(x-28,y-49,56*left,2.5)}
+ctx.shadowBlur=0;if(upgrades.chain&&player.stomped&&player.chain){const N=upgrades.chain?5:3,bw=(56-(N-1)*4)/N,left=Math.max(0,player.boost/(upgrades.chain?CHAIN_MS_UP:player.chain>=3?1500:CHAIN_MS));for(let i=0;i<N;i++){ctx.fillStyle="#1a1050aa";ctx.fillRect(x-28+i*(bw+4),y-58,bw,7);if(i<player.chain){ctx.fillStyle=player.chain>=3?"#ff6fd8":"#ffe35c";ctx.fillRect(x-28+i*(bw+4),y-58,bw,7)}}ctx.fillStyle="#fff";ctx.fillRect(x-28,y-49,56*left,2.5)}
 ctx.restore()}
 const BOLT_FILL={},BOLT_COL=[["#ffffff","#a8fbff","#4d79ef","#a4faff"],["#ffffff","#8dfaff","#2aa8ff","#8dfaff"],["#ffffff","#ffe9a0","#ff9a2a","#ffd36a"],["#ffffff","#ff9bf0","#9a3cff","#d98cff"]];
 function render(){ctx.globalAlpha=1;ctx.shadowBlur=0;background();platforms.forEach(drawPlatform);gems.forEach(drawGem);enemies.forEach(drawEnemy);enemies.forEach(drawMeta);eshots.forEach(drawShot);drawPortal();drawBoss();drawRunes();drawHeart();drawExtras();drawBoost();drawHero();particles.forEach(drawEffect);bolts.forEach(b=>{ctx.save();ctx.translate(b.x-camera,b.y);ctx.globalAlpha=1;const tc=BOLT_COL[b.tier||0];ctx.shadowColor=tc[1];ctx.shadowBlur=GLOW*(12+(b.tier||0)*5);let shotRadius=b.radius||9;let glow=BOLT_FILL[shotRadius];if(!glow){glow=BOLT_FILL[shotRadius]=ctx.createRadialGradient(-3,-3,1,0,0,shotRadius*1.25);glow.addColorStop(0,tc[0]);glow.addColorStop(.35,tc[1]);glow.addColorStop(1,tc[2])}if((b.tier||0)>=2){ctx.fillStyle=tc[2];ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(-b.dir*shotRadius*1.1,0,shotRadius*.85,0,7);ctx.fill();ctx.globalAlpha=.16;ctx.beginPath();ctx.arc(-b.dir*shotRadius*2.1,0,shotRadius*.62,0,7);ctx.fill();ctx.globalAlpha=1}ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,shotRadius,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.stroke();if((b.tier||0)>=3){ctx.strokeStyle=tc[1];ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,shotRadius*1.35,0,7);ctx.stroke()}ctx.restore()})}
@@ -1327,7 +1328,7 @@ addEventListener("keydown",e=>{if(adOpen)return;
  // Enter activates only the currently visible button. It never restarts a running game.
  // Menus: Menus: Space, Enter and Shift each press one button. In the run, Shift dashes and Enter fires.
  const menuUp=!$("#overlay").classList.contains("hidden");
- if((k==="enter"||k===" "||k==="shift")&&menuUp){e.preventDefault();if(e.repeat)return;const pick={" ":"#start, #again, #upgradeGo, #restartRun",enter:"#revive",shift:"#restartRun"}[k];const action=$("#overlay").querySelector(pick);if(action)action.click();return}
+ if((k==="enter"||k===" "||k==="shift")&&menuUp){e.preventDefault();if(e.repeat)return;const pick={" ":"#start, #again, #upgradeGo",enter:"#revive",shift:"#restartRun"}[k];const action=$("#overlay").querySelector(pick);if(action)action.click();return}
  if(k==="shift"){e.preventDefault();if(!e.repeat)dash();return}
  if(k==="enter"){e.preventDefault();if(!e.repeat)cast();return}
  // Space is always the jump key, even if a touch-control button has focus.
