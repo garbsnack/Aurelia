@@ -1292,7 +1292,7 @@ const MAX_LIVES=5;
 if(AD_CLIENT){const tag=document.createElement("script");tag.async=true;tag.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+AD_CLIENT;tag.crossOrigin="anonymous";tag.dataset.adClient=AD_CLIENT;if(AD_TEST)tag.dataset.adbreakTest="on";document.head.appendChild(tag);window.adsbygoogle=window.adsbygoogle||[];window.adBreak=window.adConfig=o=>window.adsbygoogle.push(o);window.adConfig({preloadAdBreaks:"on",sound:"on"})}
 function testAd(label,seconds,done){if(testRun){done();return}adOpen=true;const box=document.createElement("div");box.id="adlayer";box.style.cssText="position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;background:#0b0724f5;color:#fff;font-weight:900;font-size:22px;touch-action:none";document.body.appendChild(box);let left=seconds;const tick=()=>{if(left<=0){box.remove();adOpen=false;done();return}box.innerHTML="<div>TEST AD</div><div style='font-size:14px;opacity:.75'>"+label+"</div><div style='font-size:34px'>"+left+"</div>";left--;setTimeout(tick,1000)};tick()}
 // A short break at a natural pause, never more often than every 90 seconds.
-function adBreakAt(name,done,gap=90000){if(performance.now()-lastBreak<gap){done();return}
+function adBreakAt(name,done,gap=90000){if(testRun){done();return}if(performance.now()-lastBreak<gap){done();return}
  if(window.__plat){lastBreak=performance.now();window.__plat.interstitial(name,done);return}
  if(AD_CLIENT&&window.adBreak){window.adBreak({type:"next",name,beforeAd:()=>{adOpen=true;stopMusic()},afterAd:()=>{adOpen=false;lastBreak=performance.now()},adBreakDone:()=>{adOpen=false;done()}});return}
  if(!AD_TEST){done();return}lastBreak=performance.now();testAd("A short break",3,done)}
@@ -1301,6 +1301,7 @@ function offerReward(id,label,ok0,name){let t0=performance.now();
  // A rewarded ad always keeps the screen for at least 5 seconds before the reward lands.
  const ok=()=>{const rest=Math.ceil((5000-(performance.now()-t0))/1000);if(rest>0)testAd("Almost there",rest,ok0);else ok0()};
  const add=show=>{const again=$("#again")||$("#restartRun");if(!again||$("#"+id))return;const b=document.createElement("button");b.id=id;b.className="primary";b.innerHTML="<span>"+label.replace(" · ","<br>")+"</span>"+(id==="revive"?'<small class="button-key">PRESS ENTER</small>':"");b.onclick=show;again.before(b)};
+ if(testRun){add(()=>{$("#"+id).remove();ok0()});return}
  if(window.__plat){if(window.__plat.rewardedReady())add(()=>{$("#"+id).remove();t0=performance.now();window.__plat.rewarded(ok,()=>{})});return}
  if(AD_CLIENT&&window.adBreak){window.adBreak({type:"reward",name,beforeAd:()=>{adOpen=true;t0=performance.now()},afterAd:()=>{adOpen=false},beforeReward:add,adViewed:ok,adDismissed:()=>{$("#"+id)?.remove()}});return}
  if(AD_TEST)add(()=>{$("#"+id).remove();t0=performance.now();testAd(label,5,ok0)})}
