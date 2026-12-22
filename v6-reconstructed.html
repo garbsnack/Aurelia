@@ -595,6 +595,8 @@ for(let i=1;every&&i<platforms.length-1;i++){
 }
 // Preserve original spawn counts and random sequence; substitute only after placement.
 for(const e of enemies){if(level>=8&&level<12&&e.type===0){e.type=2;e.canStomp=true}if(level>=16&&level<20&&e.type===2){e.type=1;e.canStomp=false}if(e.flying&&e.type===2){e.y=e.baseY=Math.min(e.baseY,...platforms.filter(p=>Math.abs(p.x+p.w/2-e.x)<p.w/2+300).map(p=>p.y-95))}e.hp=e.maxhp=baseHp(e.type);e.tough=false;}
+if(level===14){const fires=enemies.filter(e=>e.type===2),greens=enemies.filter(e=>e.type===3);const pairs=fires.flatMap(f=>greens.filter(g=>g.y<f.y-20).map(g=>({f,g,dist:Math.abs(f.x-g.x)+Math.abs(f.y-g.y)*.3}))).sort((a,b)=>a.dist-b.dist);if(pairs.length){const {f,g}=pairs[0];f.type=3;g.type=2;for(const e of [f,g]){e.hp=e.maxhp=baseHp(e.type);e.canStomp=e.type===2;e.tough=false;}}}
+for(const e of enemies)if(e.type===2)e.canStomp=true;
 heart=null;
 portal={x:portalX+moved,y:platforms[platforms.length-1].y-48,open:false,warned:false};
 worldTime=0;placeShards(r);placeExtras();{const pg=prog[level];if(pg&&homeLevel<0){shards=0;gems.forEach((g,i)=>{g.got=!!pg[i];if(g.got)shards++})}}warmSlabs();
