@@ -1371,7 +1371,7 @@ function buttonAt(x,y){let best=null,dist=26;for(const el of rightActions.childr
 function holding(id){for(const el of fingers.values())if(el&&el.id===id)return true;return false}
 function moveFinger(e,el){if(fingers.get(e.pointerId)===el)return;fingers.set(e.pointerId,el);if(el)ACTIONS[el.id]()}
 addEventListener("pointerdown",e=>{if(!$("#overlay").classList.contains("hidden"))return;const b=e.target.closest&&e.target.closest("button");if(b&&b.parentNode!==rightActions)return;const el=buttonAt(e.clientX,e.clientY);if(!el)return;e.preventDefault();e.stopPropagation();fingers.delete(e.pointerId);moveFinger(e,el)},{capture:true,passive:false});
-addEventListener("pointermove",e=>{if(!fingers.has(e.pointerId))return;const el=buttonAt(e.clientX,e.clientY);if(el)moveFinger(e,el)},{passive:true});
+addEventListener("pointermove",e=>{if(!fingers.has(e.pointerId))return;const el=buttonAt(e.clientX,e.clientY);moveFinger(e,el)},{passive:true});
 for(const type of["pointerup","pointercancel"])addEventListener(type,e=>{fingers.delete(e.pointerId)},{capture:true});
 $("#jump").addEventListener("click",e=>{if(e.detail===0)jump()});
 $("#spell").addEventListener("click",e=>{if(e.detail===0)cast()});
