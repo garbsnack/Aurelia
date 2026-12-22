@@ -549,8 +549,10 @@ const routeSlots=[[],[],[],[],[],[],[],[2],[3],[2,5],[3,6],[2,5],[3,6],[2,5],[3,
 const challengeSlots=routeSlots[level]||[];
 for(let k=0;k<challengeSlots.length;k++){const i=challengeSlots[k],p=platforms[i],a=platforms[i-1];if(!p||!a||i>=platforms.length-1)continue;
  const dashGate=gear.dash&&((k+level)%2===0),rise=dashGate?45:Math.min(295,275+level);
- const targetY=Math.max(65,a.y-rise),dy=targetY-p.y;p.y=targetY;
- const reach=jumpReach(gear.jumps,a.y-p.y),gap=dashGate?Math.max(reach+45,reach*1.12):reach*.62;
+ const targetY=Math.max(-65,a.y-rise),dy=targetY-p.y;p.y=targetY;
+ const reach=jumpReach(gear.jumps,a.y-p.y),maxSpeed=gear.chain?1.54:1.38;
+// Include full-speed travel and landing tolerance; dash adds 209 units even from base speed.
+const gap=dashGate?Math.min((reach-26)*maxSpeed+42,(reach-26)+209-18):reach*.62;
  const dx=a.x+a.w+gap-p.x;for(let j=i;j<platforms.length;j++)platforms[j].x+=dx;
  p.glide=dashGate;p.routeGate=dashGate?"dash":"triple";
 }
