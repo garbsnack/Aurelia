@@ -437,7 +437,8 @@ const SHARD_TABLE=[[319,308,471,315,701,325,815,218,989,333,1124,268,1282,321,15
 [410,118,908,146,1360,208,1714,44,2137,148,2569,252,3047,164,3516,47,3840,70,4329,121,4695,103,5133,73,5612,123,5890,318,6469,124,6778,100,7234,226,7745,275],
 [424,92,946,107,1443,167,1810,195,2338,47,2730,108,3247,136,3722,133,4121,120,4599,89,4957,178,5443,244,5984,312,6363,88,6823,40,7266,145,7745,131,8291,242],
 [428,100,963,101,1452,244,1838,197,2369,59,2779,107,3297,160,3793,121,4178,160,4708,58,5058,57,5563,91,6104,147,6472,198,7005,43,7370,188,7868,256,8394,339]];
-function placeShards(r){gems=[];const ps=platforms.slice(1,-1),total=SHARDS_NEEDED;for(let i=0;i<total;i++){const p=ps[Math.min(ps.length-1,Math.floor(i*ps.length/total))];const first=Math.ceil(Math.floor(i*ps.length/total)*total/ps.length),last=Math.ceil((Math.floor(i*ps.length/total)+1)*total/ps.length),count=last-first,slot=i-first;const x=p.x+30+(p.w-60)*(slot+.5)/count;const pattern=(level+Math.floor(i/3))%3;const lift=pattern===0?[38,76,114][i%3]:pattern===1?[100,65,38][i%3]:[45,115,45][i%3];gems.push({x,y:p.y-lift,got:false,phase:r()*6,kind:i%3})}}
+function placeShards(r){const t=SHARD_TABLE[level]||[];gems=[];for(let i=0;i<t.length;i+=2)gems.push({x:t[i],y:t[i+1],got:false,phase:r()*6,kind:(i>>1)%3})}
+function refineShardRoute(){const last=platforms[platforms.length-1],end=last.x+110;const tail=gems.filter(g=>g.x>end);for(const g of tail){const candidates=platforms.slice(1,-1).map(p=>({p,x:p.x+p.w*.48})).filter(c=>gems.every(h=>h===g||Math.abs(h.x-c.x)>65));if(candidates.length){const c=candidates[(level+gems.indexOf(g))%candidates.length];g.x=c.x;g.y=c.p.y-38}}gems.sort((a,b)=>a.x-b.x);}
 // Extras: a golden egg that needs a later upgrade, an optional hard-to-reach checkpoint and the gate back to earlier levels.
 function topNear(x,reach=430){return Math.min(...platforms.filter(f=>f.x<x+reach&&f.x+f.w>x-reach).map(f=>f.y))}
 // How demanding the approach to platform i is: wide gap for this gear, glide gap, climb, narrow landing and monsters on the way.
@@ -580,7 +581,7 @@ for(let i=1;i<platforms.length-1;i++){
   if(kindB!==kindA&&!both&&(tb-ta)*p.w>=50&&room(p,ta,ra)&&room(p,tb,ra)){const flip=r()<.5;addEnemy(p,ta,flip?kindA:kindB,ra,r()<toughP);addEnemy(p,tb,flip?kindB:kindA,ra,r()<toughP);prev=flip?kindB:kindA;continue}
   bag.unshift(kindB)}
  let t=mid(i),tries=0;while(!room(p,t,rg)&&tries<spots.length){t=spots[(spots.indexOf(t)+1)%spots.length];tries++}
- if(!room(p,t,rg)){bag.unshift(kindA);continue}
+ if(!room(p,t,rg)){const safe=[.68,.56,.78,.5].find(q=>p.w*q>=65&&p.w*(1-q)>=40);if(safe===undefined){bag.unshift(kindA);continue}t=safe;addEnemy(p,t,kindA,Math.min(8,rg),false);prev=kindA;continue}
  addEnemy(p,t,kindA,rg,r()<toughP);prev=kindA}
 const moved=platforms[platforms.length-1].x+430-portalX;L.length+=moved;
 // Airborne sentries over gaps, more often later on. Never over a gap that needs gliding.
@@ -595,7 +596,7 @@ for(let i=1;every&&i<platforms.length-1;i++){
 if(level===14){const fire=enemies.find(e=>e.type===2&&e.flying),thorn=enemies.find(e=>e.type===1&&!e.flying);if(fire&&thorn){fire.type=1;fire.hp=fire.maxhp=baseHp(1);fire.canStomp=false;thorn.type=2;thorn.hp=thorn.maxhp=baseHp(2);thorn.canStomp=true}}
 heart=null;
 portal={x:portalX+moved,y:platforms[platforms.length-1].y-48,open:false,warned:false};
-worldTime=0;placeShards(r);placeExtras();{const pg=prog[level];if(pg&&homeLevel<0){shards=0;gems.forEach((g,i)=>{g.got=!!pg[i];if(g.got)shards++})}}warmSlabs();
+worldTime=0;placeShards(r);refineShardRoute();placeExtras();{const pg=prog[level];if(pg&&homeLevel<0){shards=0;gems.forEach((g,i)=>{g.got=!!pg[i];if(g.got)shards++})}}warmSlabs();
 $("#leveltag").textContent=`LEVEL ${level+1}`;
 
 updateHud()}
