@@ -1087,7 +1087,7 @@ function initBoss(L){
  boss={wd:Wd,x:Wd/2,y:-150,r:74,ph:0,hits:BOSS_HITS[0],t:0,s:"intro",st:0,shield:true,hurt:0,sf:0,cast:0,fire:900,vol:0,a:0,nova:3000,slams:0,orbs:[],waves:[],beams:[],dieT:0,total:BOSS_HITS.reduce((a,c)=>a+c,0)};
  $("#leveltag").style.display="none";bossBar();updateHud()}
 function bossHurt(){if(player.inv>0||player.dash>0||player.dying>0||!active)return false;player.vy=-.22;player.ground=false;player.inv=900;player.vx=-player.face*.24;lives--;updateHud();lifeLost();if(lives<=0){end(false);return true}addBurst(player.x,player.y,"#ff6fba",16);return true}
-function bossDamage(n){const b=boss;if(b.shield||b.ph<1||b.ph>3||b.hits<=0)return;b.hits-=n;b.hurt=140;bsfx("hit");addBurst(b.x,b.y,"#ffe27a",18);ring(b.x,b.y,"#ffe27a",b.r*1.5,5);if(b.hits<=0)bossNext();bossBar()}
+function bossDamage(n){const b=boss;if(b.shield||b.ph<1||b.ph>3||b.hits<=0)return;const floor=b.ph===3?(!b.rn?14:b.rn===1?6:0):0;b.hits=Math.max(floor,b.hits-n);b.hurt=140;bsfx("hit");addBurst(b.x,b.y,"#ffe27a",18);ring(b.x,b.y,"#ffe27a",b.r*1.5,5);if(b.hits<=0)bossNext();bossBar()}
 function bossNext(){const b=boss;if(b.ph>=3)for(const o of b.orbs.slice(0,16))stars(o.x,o.y,"#ffe27a",2);b.orbs=[];b.waves=[];b.beams=[];b.vol=0;
  if(b.ph>=3){b.ph=4;b.s="die";b.st=0;b.shield=true;bsfx("die");showPerk('<div class="perk-t">THE HOLLOW STAR FALLS</div><div class="perk-s">THE STAR RETURNS TO THE SKY</div>');return}
  b.ph++;b.hits=BOSS_HITS[b.ph-1];b.s="shift";b.st=0;b.shield=true;b.cast=0;bsfx("phase");sweep(160,30,1,"sine",.12);ring(b.x,b.y,"#ffffff",b.r*2.4,6);ring(b.x,b.y,"#ffe27a",b.r*3.2,4);stars(b.x,b.y,"#ffe27a",16);
