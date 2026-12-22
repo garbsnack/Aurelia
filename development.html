@@ -1400,7 +1400,7 @@ addEventListener("keydown",e=>{if(adOpen)return;
    if(active){
      paused=!paused;setPauseIcon(paused);if(paused){$("#toast").textContent="PAUSED";$("#toast").style.opacity=1}else $("#toast").style.opacity=0;
      sfx(paused?"pause":"resume");
-     if(!paused){last=performance.now();refreshRunTimer();scheduleLoop()}
+     if(!paused){last=performance.now();refreshRunTimer();scheduleLoop()}else refreshRunTimer();
    }
  }
  if(k==="r"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)askRestart();return}
