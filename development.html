@@ -603,6 +603,9 @@ portal={x:portalX+moved,y:platforms[platforms.length-1].y-48,open:false,warned:f
 worldTime=0;placeShards(r);placeExtras();
 // Preserve generated patrols and optional-object positions. Normalize ordinary enemy HP only after generation so the seeded layout is unchanged.
 for(const e of enemies){if(e.fixed||e.armored||e.type===5)continue;e.hp=e.maxhp=baseHp(e.type);e.tough=false;if(e.type===2)e.canStomp=true;}
+// Level 8: one individually positioned high shard on the triple-jump arc. Keep all original patrols and optional objects.
+if(level===7&&gems[6]&&(!egg||Math.hypot(egg.x-1994,egg.y-15)>120)&&(!flag||Math.hypot(flag.x-1994,flag.y-15)>120)&&(!heart||Math.hypot(heart.x-1994,heart.y-15)>120)){gems[6].x=1994;gems[6].y=15;}
+
 {const pg=prog[level];if(pg&&homeLevel<0){shards=0;gems.forEach((g,i)=>{g.got=!!pg[i];if(g.got)shards++})}}warmSlabs();
 $("#leveltag").textContent=`LEVEL ${level+1}`;
 
