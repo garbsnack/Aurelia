@@ -630,9 +630,9 @@ const a=platforms[k],b=platforms[k+1],edge=a.x+a.w,gap=b.x-edge;if(gap<150)conti
 const candidates=gems.filter((g,i)=>i>0&&i<gems.length-1&&!g.deep&&g.x>edge-350&&g.x<b.x+350).sort((u,v)=>Math.abs(u.x-edge-gap*.4)-Math.abs(v.x-edge-gap*.4));
 let done=false;
 for(const g of candidates){if(done)break;const gi=gems.indexOf(g);
-for(const f of [.15,.20,.25,.30,.35,.40,.45,.50,.55,.60,.65,.70,.75]){if(done)break;const x=edge+gap*f;
+for(const f of (level>=15&&moved%2===0?[.35,.30,.25,.20,.15,.40,.45,.50,.55,.60,.65,.70,.75]:[.15,.20,.25,.30,.35,.40,.45,.50,.55,.60,.65,.70,.75])){if(done)break;const x=edge+gap*f;
 if(x<=gems[gi-1].x+35||x>=gems[gi+1].x-35)continue;
-for(const y of [...(level>=15&&moved%2===0?[Math.min(520,Math.max(a.y,b.y)+125),Math.min(495,Math.max(a.y,b.y)+95)]:[]),Math.min(465,Math.max(a.y,b.y)+65),Math.max(a.y,b.y)+40]){
+for(const y of [...(level>=15&&moved%2===0?[Math.min(480,Math.max(a.y,b.y)+85),Math.min(470,Math.max(a.y,b.y)+75)]:[]),Math.min(465,Math.max(a.y,b.y)+65),Math.max(a.y,b.y)+40]){
 if([egg,flag,heart].some(o=>o&&Math.hypot(o.x-x,o.y-y)<220)||gems.some(o=>o!==g&&Math.hypot(o.x-x,o.y-y)<85))continue;
 let viable=true;
 for(const mult of [1,gear.chain?1.54:1.38]){let success=false;
