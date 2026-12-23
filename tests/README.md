@@ -23,3 +23,5 @@ Additional V64 checks
     node tests/audio.cjs development.html
 
 Features uses mobile Chromium touch input. Its host and PB test runs on a blocked, isolated origin with an in-memory score store. It checks reward cancellation, duplicate callbacks, ordinary PB versus all-egg PB and 24 local entries. Combat isolates each generated enemy. Audio renders seven offline mixes and reports voice count, peak and RMS for each. Pass several HTML paths for comparison.
+
+Run `node tests/gates.cjs` to check the common gate height, spawn and portal alignment, available jump range, and canvas transform on desktop and emulated mobile. The boss uses the same floor height. The camera must never translate vertically as the player approaches either gate.
