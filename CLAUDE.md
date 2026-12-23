@@ -6,7 +6,7 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
-V66 cee8c9aa137c1c7bd554e460037ed70750e7e490. Återställningsgrenar backup/amelyne-v66, backup/amelyne-v65, backup/amelyne-v64, backup/amelyne-v63, backup/amelyne-v62 och backup/amelyne-v56. Hämta separat kopia med git show cee8c9a:development.html > Amelyne-V66.html.
+V67 fd1f137d1b6e0f6dfb72c867ed6cebdf83a38b38. Återställningsgrenar backup/amelyne-v67, backup/amelyne-v66, backup/amelyne-v65, backup/amelyne-v64, backup/amelyne-v63, backup/amelyne-v62 och backup/amelyne-v56. Hämta separat kopia med git show fd1f137:development.html > Amelyne-V67.html.
 
 Node.js och Playwright i Chromium. Se tests/README.md. Kör från projektroten. Använd isolerade tester utan riktiga rekord.
 
@@ -17,6 +17,10 @@ Node.js och Playwright i Chromium. Se tests/README.md. Kör från projektroten. 
 V65 klarade båda rutterna genom 24 banor med överförda liv och fyra liv kvar. Full fart till boss 311,28 s, seger 338,03 s. Samlarrutt med portalåterbesök och 10 ägg 787,36 s. 414 shards varav 37 djupa, 309 monster, 8 hjärtan, 6 checkpoints. Båda testlägena fungerade.
 
 Bevara V51-shardljudet, gemensam färg på aktiva fartpluppar, tredje pluppen enbart via stomp före uppgradering, hoppbuffring och hopp efter dash. Inga äggledtrådar eller automatisk respawn. Portalbesök återställer monster. Båda runomgångarna vid 28 och 14 HP kräver tre dashträffar var. Ingen skada genom skölden.
+
+## V67
+
+V66 räckte inte på användarens iPhone. V67 släpper kvarvarande textfokus när menyn återkommer. Tangentbordsknappen uppe till vänster använder inputmode=none och blur vid aktivt tryck. tests/keyboard.cjs och tests/features.cjs godkända i Chromium. Kontroll på fysisk iPhone i appens webbläsare återstår. En webbsida kan inte garantera stängning av värdappens eget tangentbord.
 
 ## V66
 
