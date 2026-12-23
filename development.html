@@ -278,6 +278,7 @@ body.inrun:has(#overlay:not(.hidden)) #touch{visibility:visible}body.inrun #righ
 @media (prefers-reduced-motion:reduce){#finale *{animation-duration:.01s!important;animation-delay:0s!important}}
 .touch:not(.kbd) .button-key,.touch:not(.kbd) .icon-key,.touch:not(.kbd) #keyguide{display:none!important}
 
+#dismissKeyboard{left:12px;right:auto;touch-action:manipulation}
 .menu-snd{position:absolute;right:12px;top:12px;z-index:6;width:42px;height:42px}
 .panel.start{text-align:center;align-items:center;position:relative;z-index:2}
 .panel.start .intro,.panel.start .actions{display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -1926,6 +1927,41 @@ let askWasPaused=false;
 function closeAsk(resume){const v=$("#confirmView");if(!v)return;v.remove();if(resume&&!askWasPaused&&active&&paused){paused=false;setPauseIcon(false);last=performance.now();refreshRunTimer();scheduleLoop()}}
 function askRestart(){if($("#confirmView"))return;askWasPaused=paused;if(active&&!paused){paused=true;setPauseIcon(true);refreshRunTimer()}const v=document.createElement("div");v.id="confirmView";v.innerHTML='<div class="panel" role="alertdialog" aria-label="Start over?"><div class="logo">START OVER?</div><p>Your current run will be lost.</p><div class="row"><button class="primary" id="askNo"><span>CANCEL</span><small class="button-key">PRESS ESC</small></button><button class="primary" id="askYes"><span>RESTART</span><small class="button-key">PRESS Y</small></button></div></div>';document.body.appendChild(v);$("#askNo").onclick=()=>closeAsk(true);$("#askYes").onclick=()=>{closeAsk(false);restartRun()};if(desktopFocus)$("#askNo").focus({preventScroll:true})}
 $("#restart").onclick=askRestart;$("#pause").onclick=()=>{if(!active)return;paused=!paused;setPauseIcon(paused);if(paused){$("#toast").textContent="PAUSED";$("#toast").style.opacity=1}else $("#toast").style.opacity=0;sfx(paused?"pause":"resume");if(!paused){last=performance.now();refreshRunTimer();scheduleLoop()}else refreshRunTimer()};
+// Some in-app browsers present the game with the host keyboard still visible.
+// Never open an editor automatically. On an explicit dismissal, let WebKit
+// take and release first responder without requesting a software keyboard.
+if(TOUCH||navigator.maxTouchPoints){
+ const dismiss=document.createElement("button");
+ dismiss.id="dismissKeyboard";dismiss.type="button";dismiss.className="iconbtn menu-snd";
+ dismiss.setAttribute("aria-label","Hide keyboard");
+ dismiss.innerHTML='<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="22" height="14" rx="3"/><path d="M6 7h.1M10.6 7h.1M15.2 7h.1M20 7h.1M6 10h.1M10.6 10h.1M15.2 10h.1M20 10h.1M9 13.5h8M9 20l4 4 4-4"/></svg>';
+ $("#menusound").before(dismiss);
+ function releaseKeyboard(){
+  const el=document.activeElement;
+  if(el?.matches('input:not([type=checkbox],[type=range]),textarea,[contenteditable=true]'))el.blur();
+  navigator.virtualKeyboard?.hide?.()
+ }
+ function onMenu(){
+  if(!active&&!document.hidden&&dismiss.isConnected&&!$("#overlay").classList.contains("hidden"))releaseKeyboard()
+ }
+ addEventListener("pageshow",onMenu);
+ document.addEventListener("visibilitychange",onMenu);
+ document.addEventListener("touchend",e=>{
+  if(!e.target.closest("input,textarea,[contenteditable],#dismissKeyboard"))onMenu()
+ },true);
+ dismiss.onclick=()=>{
+  releaseKeyboard();
+  const proxy=document.createElement("input");
+  proxy.inputMode="none";proxy.autocomplete="off";proxy.tabIndex=-1;
+  proxy.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;font-size:16px";
+  document.body.append(proxy);
+  proxy.focus({preventScroll:true});
+  setTimeout(()=>{
+   proxy.blur();proxy.remove();
+   if(document.activeElement===document.body)navigator.virtualKeyboard?.hide?.()
+  },50)
+ };
+}
 $("#music").onclick=$("#menusound").onclick=openOptions;
 initLevel();render();showRecords();loadRecord();
 if(new URLSearchParams(location.search).has("qa")){
