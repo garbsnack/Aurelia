@@ -15,3 +15,11 @@ The harness serves the local HTML in a fresh browser context with QA or admin en
 The replay drives the fixed 120 Hz physics loop with movement, jump, dash and automatic casting. Each row ends at a portal or the boss defeat. The first number gives ticks per input. Codes 0–2 move right, 3–5 release movement and 6–8 move left. Within each group the actions are coast, jump and dash. The collector returns from level 23 to level 2 before heading forward again. Both routes click Play after upgrades. Elapsed simulation time excludes menus and the post-victory sequence.
 
 The benchmark samples requestAnimationFrame intervals on levels 1, 23 and 24, discarding 20 warm-up frames per scene. Run on an idle machine. Audio is muted and no device-specific mobile performance is measured.
+
+Additional V64 checks
+
+    node tests/features.cjs
+    node tests/combat.cjs
+    node tests/audio.cjs development.html
+
+Features uses mobile Chromium touch input. Its host and PB test runs on a blocked, isolated origin with an in-memory score store. It checks reward cancellation, duplicate callbacks, ordinary PB versus all-egg PB and 24 local entries. Combat isolates each generated enemy. Audio renders seven offline mixes and reports voice count, peak and RMS for each. Pass several HTML paths for comparison.
