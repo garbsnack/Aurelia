@@ -6,7 +6,7 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
-V64 ecb70c7226118a8167ffc7a6c8aa45a985c878a1. Återställningsgrenar backup/amelyne-v64, backup/amelyne-v63, backup/amelyne-v62 och backup/amelyne-v56. Hämta separat kopia med git show ecb70c7:development.html > Amelyne-V64.html.
+V65 a7e4bb799c03e9fb70e0d16f7820c4167944a744. Återställningsgrenar backup/amelyne-v65, backup/amelyne-v64, backup/amelyne-v63, backup/amelyne-v62 och backup/amelyne-v56. Hämta separat kopia med git show a7e4bb7:development.html > Amelyne-V65.html.
 
 Node.js och Playwright i Chromium. Se tests/README.md. Kör från projektroten. Använd isolerade tester utan riktiga rekord.
 
@@ -14,9 +14,13 @@ Node.js och Playwright i Chromium. Se tests/README.md. Kör från projektroten. 
     node tests/replay.cjs
     node tests/replay.cjs tests/collector.txt
 
-V64 klarade båda rutterna genom 24 banor med överförda liv och fyra liv kvar. Full fart till boss 307,36 s, seger 332,90 s. Samlarrutt med portalåterbesök och 10 ägg 783,77 s. 414 shards varav 37 djupa, 309 monster, 8 hjärtan, 6 checkpoints. Båda testlägena fungerade.
+V65 klarade båda rutterna genom 24 banor med överförda liv och fyra liv kvar. Full fart till boss 311,28 s, seger 338,03 s. Samlarrutt med portalåterbesök och 10 ägg 787,36 s. 414 shards varav 37 djupa, 309 monster, 8 hjärtan, 6 checkpoints. Båda testlägena fungerade.
 
 Bevara V51-shardljudet, gemensam färg på aktiva fartpluppar, tredje pluppen enbart via stomp före uppgradering, hoppbuffring och hopp efter dash. Inga äggledtrådar eller automatisk respawn. Portalbesök återställer monster. Båda runomgångarna vid 28 och 14 HP kräver tre dashträffar var. Ingen skada genom skölden.
+
+## V65
+
+Användaren blir yr av vertikal kamerarörelse. Behåll fast höjd, utan liftView. Start, mål och bossgolv har GATE_Y=328. Höjden för vanliga banor sätts efter generering för att bevara mellanplattformar och patruller. Båda knappsekvenserna uppdaterade. Kör node tests/gates.cjs för att verifiera höjd och kamera. 144 kontroller på dator och emulerad mobil godkända.
 
 ## V64
 
