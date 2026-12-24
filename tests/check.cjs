@@ -18,11 +18,20 @@ async function main(){
   check(assisted&&testRun&&$('#qaPanel'),'qa')
   const seq=(up,a)=>__AMELYNE_QA_CHAIN__(up,a).map(p=>p.chain).join('')
   check(seq(false,[3,3,1,1,2])==='11223'&&seq(true,[3,3,3,3,3,3])==='123455','speed')
+  let previousHazards=0
   let total=0,shots=0,fixed=0,flags=0,hp=0
   for(let i=1;i<=23;i++){
    go(i)
    const allowed=i<5?[0]:i<9?[0,1]:i<12?[2,3]:i<17?[2,3,4]:i<21?[1,2,4]:[4,5]
    check(enemies.every(e=>allowed.includes(e.type)),'chapter')
+   const hazards=enemies.filter(e=>!e.canStomp).length
+   check(hazards>=previousHazards-1&&hazards<=previousHazards+(i>=22?3:2),"difficulty "+i)
+   previousHazards=hazards
+   let streak=0
+   for(const e of enemies.slice().sort((a,b)=>a.baseX-b.baseX)){
+    streak=e.canStomp?0:streak+1
+    if(i<=20)check(streak<=(i<11?2:4),"hazard streak "+i)
+   }
    if(i>=21)check(enemies.filter(e=>e.armored).length>=12,'late armor')
    check(gems.length===18&&gems.every(g=>g.x<platforms.at(-1).x&&portal.x-g.x>400),'gate clear')
    total+=enemies.length;flags+=+!!flag;hp+=+!!heart

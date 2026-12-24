@@ -6,6 +6,9 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
+V69 backup/amelyne-v69. 16 taggmonster ersatta med hoppvänliga på bana 5, 7, 12, 14 och 17–20. 358 totalt, 203 hoppvänliga inklusive spöken i fysisk fas. Ny kontroll i tests/check.cjs. Chromium check, combat, tre nonstop och samlarrutten klarade. Boss 294,60 s i full fart. Kvar från V68 är topplisteknappens placering vid 1280×517 och fysisk iOS-kontroll.
+
+## Historik
 V68 440d5495eacd5a554e2d0bc68e0e5fa0e7b79fb0. Återställningsgrenar backup/amelyne-v68, backup/amelyne-v67, backup/amelyne-v66, backup/amelyne-v65, backup/amelyne-v64, backup/amelyne-v63, backup/amelyne-v62 och backup/amelyne-v56. Hämta separat kopia med git show 440d549:development.html > Amelyne-V68.html.
 
 Node.js och Playwright i Chromium. Se tests/README.md. Kör från projektroten. Använd isolerade tester utan riktiga rekord.

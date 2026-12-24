@@ -824,6 +824,19 @@ for(const type of kinds){
   enemies.push(e)
  }
 }
+// One-based patrol positions from the entrance. Break up long spike runs
+// without moving patrols, armor, or the platforms used for egg jumps.
+const bounceSlots={
+ 5:[1,7,11],7:[4,12],12:[9,11],14:[12],
+ 17:[3,11],18:[3],19:[8,14,18],20:[2,8]
+}[level+1];
+if(bounceSlots){
+ const patrols=enemies.slice().sort((a,b)=>a.baseX-b.baseX);
+ for(const slot of bounceSlots){
+  const e=patrols[slot-1];
+  if(e&&(e.type===1||e.type===3))changeKind(e,level<8?0:2)
+ }
+}
 for(const e of enemies){
  e.fierce=e.type===5?e.nb>0:e.speed>[.00185,.00245,.00395,.0029,.00345][e.type]
 }
