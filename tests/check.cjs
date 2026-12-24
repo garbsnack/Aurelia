@@ -40,7 +40,7 @@ async function main(){
    if(i>=21)check(enemies.filter(e=>e.armored).length>=4,'late armor')
    const xs=gems.map(g=>g.x).sort((a,b)=>a-b)
    check(xs.every((x,k)=>!k||x-xs[k-1]>=109),'shards in a clump')
-   for(const g of gems)for(const e of enemies)check(Math.hypot(Math.max(0,Math.abs(g.x-e.baseX)-e.range),g.y-e.y)>52,'shard on a monster at '+g.x)
+   for(const g of gems)for(const e of enemies)check(Math.hypot(Math.max(0,Math.abs(g.x-e.baseX)-e.range),Math.max(0,e.baseY-(e.lift==='leap'?LEAP.height:e.lift?SWOOP:0)-g.y,g.y-e.baseY-(e.lift==='swoop'?SWOOP:0)))>52,'shard on a monster at '+g.x)
    for(const w of MONSTERS[i-1].split(' '))check(new Set(w.split('+')[0]).size===w.split('+')[0].length,'twins '+w)
    for(const o of [flag,heart,egg].filter(Boolean))check(geysers.every(g=>Math.abs(g.x-o.x)>60),'geyser on an extra')
    if(flag)check(!platforms.some(p=>p.kind&&Math.abs(p.x+p.w/2-flag.spawn.x)<2),'checkpoint on loose ground')

@@ -8,7 +8,7 @@ run(()=>{
   const roster=enemies
   const hero=player
   const fixture=e=>{
-   enemies=[e];bolts=[];eshots=[];particles=[];worldTime=0;lives=3
+   enemies=[e];bolts=[];eshots=[];particles=[];worldTime=0;lives=3;e.y=monsterY(e)
    player={...hero,x:e.baseX,y:e.y,vy:0,inv:0,face:1,ground:false}
   }
   for(const src of roster){

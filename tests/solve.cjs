@@ -66,13 +66,13 @@ run(({seed,first})=>{
   }
   return pts}
  function choose(pts,aim,r){
-  const limit=platforms.at(-1).x-10,avoid=[flag,heart].filter(Boolean)
+  const limit=platforms.at(-1).x-10,avoid=[heart].filter(Boolean),hidden=[flag,egg].filter(Boolean)
   const over=x=>platforms.find(p=>x>p.x-16&&x<p.x+p.w+16)
   // clear of every monster's beat, of springs and geysers, and either at running height or a real jump up
-  const tidy=([x,y])=>enemies.every(e=>Math.hypot(Math.max(0,Math.abs(e.baseX-x)-e.range),(e.baseY??e.y)-y)>66)&&springs.every(s=>Math.hypot(s.x-x,s.y-20-y)>62)&&geysers.every(g=>Math.abs(g.x-x)>58)
+  const tidy=([x,y])=>enemies.every(e=>{const up=e.lift==='leap'?LEAP.height:e.lift?SWOOP:0,down=e.lift==='swoop'?SWOOP:0;return Math.hypot(Math.max(0,Math.abs(e.baseX-x)-e.range),Math.max(0,e.baseY-up-y,y-e.baseY-down))>62})&&springs.every(s=>Math.hypot(s.x-x,s.y-20-y)>62)&&geysers.every(g=>Math.abs(g.x-x)>58)
    &&(p=>!p||y>p.y+60||y<(p.kind==='drift'?p.y0-150:(p.y0??p.y)-104)||!p.kind&&y>p.y-46)(over(x))
   const flyers=flag?enemies.filter(e=>e.flying&&Math.abs(e.x-flag.x)<200):[]
-  const ok=([x,y],chosen)=>tidy([x,y])&&x>190&&x<limit&&y<520&&y>-130&&avoid.every(o=>Math.hypot(o.x-x,o.y-y)>100)&&flyers.every(o=>Math.hypot(o.x-x,o.y-y)>90)&&chosen.every(c=>Math.abs(c[0]-x)>=SPACING)&&(!egg||Math.hypot(egg.x-x,egg.y-y)>80)
+  const ok=([x,y],chosen)=>tidy([x,y])&&x>190&&x<limit&&y<520&&y>-130&&avoid.every(o=>Math.hypot(o.x-x,o.y-y)>100)&&flyers.every(o=>Math.hypot(o.x-x,o.y-y)>90)&&chosen.every(c=>Math.abs(c[0]-x)>=SPACING)&&hidden.every(o=>Math.hypot(o.x-x,o.y-y)>150)
   const near=t=>{let best=-1,d=1e9;pts.forEach((p,i)=>{const q=Math.hypot(p[0]-t.x,p[1]-t.y);if(q<d){d=q;best=i}});return{i:best,d}}
   
   const hits=aim.map(t=>({...near(t),kind:t.kind})).filter(h=>h.d<60&&h.i>=0).sort((a,b)=>a.i-b.i)
