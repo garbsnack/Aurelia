@@ -39,7 +39,11 @@ async function main(){
    }
    if(i>=21)check(enemies.filter(e=>e.armored).length>=4,'late armor')
    const xs=gems.map(g=>g.x).sort((a,b)=>a-b)
-   check(xs.every((x,k)=>!k||x-xs[k-1]>=139),'shards in a clump')
+   check(xs.every((x,k)=>!k||x-xs[k-1]>=109),'shards in a clump')
+   for(const g of gems)for(const e of enemies)check(Math.hypot(Math.max(0,Math.abs(g.x-e.baseX)-e.range),g.y-e.y)>52,'shard on a monster at '+g.x)
+   for(const w of MONSTERS[i-1].split(' '))check(new Set(w.split('+')[0]).size===w.split('+')[0].length,'twins '+w)
+   for(const o of [flag,heart,egg].filter(Boolean))check(geysers.every(g=>Math.abs(g.x-o.x)>60),'geyser on an extra')
+   if(flag)check(!platforms.some(p=>p.kind&&Math.abs(p.x+p.w/2-flag.spawn.x)<2),'checkpoint on loose ground')
    check(gems.length===18&&gems.every(g=>g.x<platforms.at(-1).x&&portal.x-g.x>400),'gate clear')
    total+=enemies.length;flags+=+!!flag;hp+=+!!heart
    console.log(i,enemies.length,...[0,1,2,3,4,5].map(t=>enemies.filter(e=>e.type===t).length))

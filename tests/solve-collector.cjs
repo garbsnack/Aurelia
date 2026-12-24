@@ -6,8 +6,8 @@ run(()=>{
  const nothing=()=>{}
  sfx=monsterSound=addBurst=ring=stars=dust=updateHud=burstPlate=eggToast=eggFinale=nothing
  const advance=nextLevel,out={rows:[],log:[]}
- const copy=()=>({player:{...player,safe:{...player.safe},trail:[]},enemies:enemies.map(e=>({...e})),got:gems.map(g=>g.got),bolts:bolts.map(b=>({...b})),eshots:eshots.map(q=>({...q})),camera,worldTime,shards,score,lives,dashReady,egg,flag:flag&&flag.got,heart:heart&&heart.got,eggs:new Set(eggs),hearts:new Set(hearts),checkpoint,warned:portal.warned,pt:portal.t})
- const paste=s=>{player={...s.player,safe:{...s.player.safe},trail:[]};enemies=s.enemies.map(e=>({...e}));gems.forEach((g,i)=>g.got=s.got[i]);bolts=s.bolts.map(b=>({...b}));eshots=s.eshots.map(q=>({...q}));camera=s.camera;worldTime=s.worldTime;shards=s.shards;score=s.score;lives=s.lives;dashReady=s.dashReady;egg=s.egg;if(flag)flag.got=s.flag;if(heart)heart.got=s.heart;eggs=new Set(s.eggs);hearts=new Set(s.hearts);checkpoint=s.checkpoint;portal.warned=s.warned;portal.t=s.pt;particles=[]}
+ const copy=()=>({ground:platforms.map(p=>[p.y,p.ct]),player:{...player,safe:{...player.safe},trail:[]},enemies:enemies.map(e=>({...e})),got:gems.map(g=>g.got),bolts:bolts.map(b=>({...b})),eshots:eshots.map(q=>({...q})),camera,worldTime,shards,score,lives,dashReady,egg,flag:flag&&flag.got,heart:heart&&heart.got,eggs:new Set(eggs),hearts:new Set(hearts),checkpoint,warned:portal.warned,pt:portal.t})
+ const paste=s=>{platforms.forEach((p,i)=>{if(s.ground[i])[p.y,p.ct]=s.ground[i]});player={...s.player,safe:{...s.player.safe},trail:[]};enemies=s.enemies.map(e=>({...e}));gems.forEach((g,i)=>g.got=s.got[i]);bolts=s.bolts.map(b=>({...b}));eshots=s.eshots.map(q=>({...q}));camera=s.camera;worldTime=s.worldTime;shards=s.shards;score=s.score;lives=s.lives;dashReady=s.dashReady;egg=s.egg;if(flag)flag.got=s.flag;if(heart)heart.got=s.heart;eggs=new Set(s.eggs);hearts=new Set(s.hearts);checkpoint=s.checkpoint;portal.warned=s.warned;portal.t=s.pt;particles=[]}
  const key=a=>{const d=a/3|0;kb.r=d===0;kb.l=d===2;if(a%3===1)jump();if(a%3===2)dash()}
  function beam(stride,width){
   nextLevel=nothing
