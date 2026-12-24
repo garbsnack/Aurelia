@@ -6,9 +6,11 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
-V70 backup/amelyne-v70. Segerskärmen: knapparna sida vid sida och namnfältet på en rad från 501 px höjd, namnraden även på lägre skärmar. TOP LIST hamnade tidigare utanför vid 1280×517 och, med namnfält, även vid 1920×950 och 1920×1080. Endast CSS. Mätt 501–1440 px höjd och mobil 667×331 till 932×430. check, keyboard, features, combat och tre nonstop klarade i Chromium. Samlarrutten ej körd (endast CSS). Kvar: fysisk iOS-kontroll.
+V71 backup/amelyne-v71. Plattor: HUD, paneler och pekknappar skalas upp (--ui även för pekskärm med kortsida minst 600 px). START OVER har två olika knappfärger. PAUSED ligger ovanför tangentguiden. Inga pekknappar bakom topplistan. Bredare startpanel. Felfria banor i rad ger FLAWLESS ×N med stigande klang. Banor och fysik orörda. check, keyboard, features, combat, gates, checkpoints, tre nonstop och samlarrutten klarade i Chromium. Kvar: fysisk iPhone och platta, lyssning på ljudet.
 
 ## Historik
+V70 2fe0dcc backup/amelyne-v70. Segerskärmen: knapparna sida vid sida och namnfältet på en rad från 501 px höjd, namnraden även på lägre skärmar. TOP LIST hamnade tidigare utanför vid 1280×517 och, med namnfält, även vid 1920×950 och 1920×1080. Endast CSS. Mätt 501–1440 px höjd och mobil 667×331 till 932×430. check, keyboard, features, combat och tre nonstop klarade i Chromium. Samlarrutten ej körd (endast CSS). Kvar: fysisk iOS-kontroll.
+
 V69 95dbc78 backup/amelyne-v69. 16 taggmonster ersatta med hoppvänliga på bana 5, 7, 12, 14 och 17–20. 358 totalt, 203 hoppvänliga inklusive spöken i fysisk fas. Ny kontroll i tests/check.cjs. Chromium check, combat, tre nonstop och samlarrutten klarade. Boss 294,60 s i full fart.
 
 V68 440d5495eacd5a554e2d0bc68e0e5fa0e7b79fb0. Återställningsgrenar backup/amelyne-v68, backup/amelyne-v67, backup/amelyne-v66, backup/amelyne-v65, backup/amelyne-v64, backup/amelyne-v63, backup/amelyne-v62 och backup/amelyne-v56. Hämta separat kopia med git show 440d549:development.html > Amelyne-V68.html.
