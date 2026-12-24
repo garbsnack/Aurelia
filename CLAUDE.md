@@ -6,6 +6,8 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
+V73 backup/amelyne-v73. Tangentbordsknappen borttagen (det tysta släppet av kvarvarande textfokus finns kvar). Nonstop upgrades heter nu "Upgrade without stopping" med en förklarande rad. keyboard, features, check och replay --nonstop klarade i Chromium. Kvar: fysisk iPhone, även om värdappens tangentbord nu ligger kvar.
+
 V72 backup/amelyne-v72. Banorna 1–23 styrs av tabellerna PLATFORMS (oförändrad geometri), MONSTERS (handsatta, versal = uppgraderad) och SHARD_TABLE (byggd av tests/solve.cjs). Bana 1 utan flygare. Uppgraderade monster: egen färg, 20 % större, horn och glöd. Eld uppgraderas först i lavan. Gröna taggmonster på båda sidor om ägget på bana 12. Hjärtan i rader om elva. Vit fet text på lila knappar. check, combat, checkpoints, features, gates, keyboard, tre nonstop (boss 294,8 s, toppfart 98,75 %, inga skador) och samlarrutten (10 ägg, 1 skada) klarade i Chromium. Kvar: fysisk iPhone och platta.
 
 V71 backup/amelyne-v71. Plattor: HUD, paneler och pekknappar skalas upp (--ui även för pekskärm med kortsida minst 600 px). START OVER har två olika knappfärger. PAUSED ligger ovanför tangentguiden. Inga pekknappar bakom topplistan. Bredare startpanel. Felfria banor i rad ger FLAWLESS ×N med stigande klang. Banor och fysik orörda. check, keyboard, features, combat, gates, checkpoints, tre nonstop och samlarrutten klarade i Chromium. Kvar: fysisk iPhone och platta, lyssning på ljudet.

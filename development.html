@@ -290,7 +290,6 @@ body.inrun:has(#overlay:not(.hidden)) #touch{visibility:visible}body.inrun #righ
 @media (prefers-reduced-motion:reduce){#finale *{animation-duration:.01s!important;animation-delay:0s!important}}
 .touch:not(.kbd) .button-key,.touch:not(.kbd) .icon-key,.touch:not(.kbd) #keyguide{display:none!important}
 
-#dismissKeyboard{left:12px;right:auto;touch-action:manipulation}
 .menu-snd{position:absolute;right:12px;top:12px;z-index:6;width:42px;height:42px}
 .panel.start{text-align:center;align-items:center;position:relative;z-index:2}
 .panel.start .intro,.panel.start .actions{display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -346,6 +345,7 @@ html,body,.logo,.kicker,.primary,.secondary,.button-key,.keyhint{font-family:"Co
 @media(prefers-reduced-motion:reduce){#finale .diadem{animation:none}}
 #options::backdrop{background:#090322af}
 #options label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px}
+#options label small{display:block;font-size:12px;font-weight:500;line-height:1.3;color:#d9ccff}
 #options input{accent-color:#ffc656;touch-action:pan-x;width:54%}
 #options input[type=checkbox]{width:21px;height:21px}
 #options button{margin:8px auto 0;display:block;padding:9px 36px;background:#fee49a;border-radius:25px;color:#27134d;font-weight:900}
@@ -368,7 +368,7 @@ body:has(#boardView) #touch,body:has(#confirmView) #touch{visibility:hidden}
 <label>Sound<input type="checkbox" id="master"></label>
 <label>Music<input type="range" name="music" min="0" max="100"></label>
 <label>Effects<input type="range" name="effects" min="0" max="100"></label>
-<label>Nonstop upgrades<input type="checkbox" name="nonstop"></label>
+<label><span>Upgrade without stopping<small>New powers unlock while you keep running.</small></span><input type="checkbox" name="nonstop"></label>
 <label>Personal best ghost<input type="checkbox" name="ghost"></label>
 <button>DONE</button></form></dialog>
 <main id="root">
@@ -1929,40 +1929,21 @@ let askWasPaused=false;
 function closeAsk(resume){const v=$("#confirmView");if(!v)return;v.remove();if(resume&&!askWasPaused&&active&&paused){paused=false;setPauseIcon(false);last=performance.now();refreshRunTimer();scheduleLoop()}}
 function askRestart(){if($("#confirmView"))return;askWasPaused=paused;if(active&&!paused){paused=true;setPauseIcon(true);refreshRunTimer()}const v=document.createElement("div");v.id="confirmView";v.innerHTML='<div class="panel" role="alertdialog" aria-label="Start over?"><div class="logo">START OVER?</div><p>Your current run will be lost.</p><div class="row"><button class="primary" id="askNo"><span>CANCEL</span><small class="button-key">PRESS ESC</small></button><button class="primary" id="askYes"><span>RESTART</span><small class="button-key">PRESS Y</small></button></div></div>';document.body.appendChild(v);$("#askNo").onclick=()=>closeAsk(true);$("#askYes").onclick=()=>{closeAsk(false);restartRun()};if(desktopFocus)$("#askNo").focus({preventScroll:true})}
 $("#restart").onclick=askRestart;$("#pause").onclick=()=>{if(!active)return;paused=!paused;setPauseIcon(paused);if(paused){$("#toast").textContent="PAUSED";$("#toast").style.opacity=1}else $("#toast").style.opacity=0;sfx(paused?"pause":"resume");if(!paused){last=performance.now();refreshRunTimer();scheduleLoop()}else refreshRunTimer()};
-// Some in-app browsers present the game with the host keyboard still visible.
-// Never open an editor automatically. On an explicit dismissal, let WebKit
-// take and release first responder without requesting a software keyboard.
+// Some in-app browsers present the game with the host keyboard still visible: release any leftover text focus when a menu returns.
 if(TOUCH||navigator.maxTouchPoints){
- const dismiss=document.createElement("button");
- dismiss.id="dismissKeyboard";dismiss.type="button";dismiss.className="iconbtn menu-snd";
- dismiss.setAttribute("aria-label","Hide keyboard");
- dismiss.innerHTML='<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="22" height="14" rx="3"/><path d="M6 7h.1M10.6 7h.1M15.2 7h.1M20 7h.1M6 10h.1M10.6 10h.1M15.2 10h.1M20 10h.1M9 13.5h8M9 20l4 4 4-4"/></svg>';
- $("#menusound").before(dismiss);
  function releaseKeyboard(){
   const el=document.activeElement;
   if(el?.matches('input:not([type=checkbox],[type=range]),textarea,[contenteditable=true]'))el.blur();
   navigator.virtualKeyboard?.hide?.()
  }
  function onMenu(){
-  if(!active&&!document.hidden&&dismiss.isConnected&&!$("#overlay").classList.contains("hidden"))releaseKeyboard()
+  if(!active&&!document.hidden&&!$("#overlay").classList.contains("hidden"))releaseKeyboard()
  }
  addEventListener("pageshow",onMenu);
  document.addEventListener("visibilitychange",onMenu);
  document.addEventListener("touchend",e=>{
-  if(!e.target.closest("input,textarea,[contenteditable],#dismissKeyboard"))onMenu()
+  if(!e.target.closest("input,textarea,[contenteditable]"))onMenu()
  },true);
- dismiss.onclick=()=>{
-  releaseKeyboard();
-  const proxy=document.createElement("input");
-  proxy.inputMode="none";proxy.autocomplete="off";proxy.tabIndex=-1;
-  proxy.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;font-size:16px";
-  document.body.append(proxy);
-  proxy.focus({preventScroll:true});
-  setTimeout(()=>{
-   proxy.blur();proxy.remove();
-   if(document.activeElement===document.body)navigator.virtualKeyboard?.hide?.()
-  },50)
- };
 }
 $("#music").onclick=$("#menusound").onclick=openOptions;
 initLevel();render();showRecords();loadRecord();

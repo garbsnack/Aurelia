@@ -18,22 +18,12 @@ const assert=require('node:assert/strict')
   console.log(mobile?'touch':'desktop',ids)
   if(mobile){
    assert.deepEqual(ids,[])
-   const button=page.locator('#dismissKeyboard')
-   const rect=await button.boundingBox()
-   assert(rect&&rect.y+rect.height<150,'dismissal must be above the keyboard')
+   assert.equal(await page.locator('#dismissKeyboard').count(),0)
    await page.evaluate(()=>{
     const input=document.createElement('input')
     input.id='stale';document.body.append(input);input.focus()
     window.dispatchEvent(new Event('pageshow'))
    })
-   assert.equal(await page.evaluate(()=>document.activeElement.tagName),'BODY')
-   await page.evaluate(()=>{
-    window.modes=[]
-    addEventListener('focusin',e=>modes.push(e.target.inputMode))
-   })
-   await button.tap()
-   await page.waitForTimeout(120)
-   assert.deepEqual(await page.evaluate(()=>window.modes),['none'])
    assert.equal(await page.evaluate(()=>document.activeElement.tagName),'BODY')
    assert(await page.locator('#start').isVisible())
    await page.evaluate(()=>{document.querySelector('#stale').remove();window.focused=[]})
