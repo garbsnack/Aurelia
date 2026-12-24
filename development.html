@@ -24,9 +24,9 @@ button{font-family:inherit; -webkit-appearance:none; -webkit-tap-highlight-color
 #rotateNotice p{font-size:15px;line-height:1.45;margin:0;color:#eee5ff}
 canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}button{font:inherit;cursor:pointer}button:focus-visible{outline:2px solid #ffe7a0;outline-offset:3px}
 #hud{position:absolute;z-index:4;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;gap:8px}
-.hudgroup{display:flex;gap:7px;align-items:center}.stat{display:flex;align-items:center;gap:6px;font-size:22px;font-weight:1000;color:#fff;white-space:nowrap}.stat .cnt{display:inline-block;min-width:3.1em;font-variant-numeric:tabular-nums}.stat .gem{display:block;filter:drop-shadow(0 0 3px #0a0630)}#lives{color:#ff2a55;-webkit-text-stroke:1.5px #fff;letter-spacing:4px;font-size:30px;line-height:1}
+.hudgroup{display:flex;gap:7px;align-items:center}.stat{display:flex;align-items:center;gap:6px;font-size:22px;font-weight:1000;color:#fff;white-space:nowrap}.stat .cnt{display:inline-block;min-width:3.1em;font-variant-numeric:tabular-nums}.stat .gem{display:block;filter:drop-shadow(0 0 3px #0a0630)}#lives{color:#ff2a55;-webkit-text-stroke:1px #fff;letter-spacing:2px;font-size:20px;line-height:1.05;white-space:pre;display:inline-block}
 .iconbtn{pointer-events:auto;width:48px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-radius:50%;border:1.5px solid #fff9;color:#fff;background:#ffffff14;font-size:17px;font-weight:900}
-@media(max-width:620px){.stat{font-size:17px}#lives{font-size:24px}.hudgroup{gap:4px}#hud{left:7px;right:7px}}
+@media(max-width:620px){.stat{font-size:17px}#lives{font-size:16px;letter-spacing:1px}.hudgroup{gap:4px}#hud{left:7px;right:7px}}
 /* Larger, easier-to-read run clock. */
 #runTimer{font-size:clamp(14px,1.9vw,19px);font-weight:1000;letter-spacing:.5px;text-align:center;color:#fff4b0}
 @media(max-width:620px){#runTimer{font-size:14px;letter-spacing:.2px}}
@@ -57,7 +57,7 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 .panel p .rt{display:block;margin-top:6px;font-size:11px;font-weight:500;letter-spacing:.5px;opacity:.55}
 .panel p{font-size:14px;line-height:1.48;color:#e6dcff;font-weight:500;letter-spacing:.4px;margin:10px 0 18px}
 #pause span.play::before{content:"";display:block;width:0;height:0;border-left:13px solid currentColor;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
-.primary{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;font-family:"Exo 2",sans-serif;letter-spacing:.8px;border:1px solid #9a84ee;border-radius:17px;padding:13px 23px;background:linear-gradient(#8a72e0,#6b50cc);color:#e6dcff;font-size:14px;font-weight:500;box-shadow:none}
+.primary{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;font-family:"Exo 2",sans-serif;letter-spacing:.8px;border:1px solid #9a84ee;border-radius:17px;padding:13px 23px;background:linear-gradient(#7a56e8,#4a27b0);color:#fff;font-size:15px;font-weight:800;text-shadow:0 1px 2px #14063f,0 0 1px #14063f;box-shadow:none}
 .secondary{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;margin:10px auto 0;border:0;background:transparent;color:#e5d8ff;font-family:"Exo 2",sans-serif;font-size:13px;letter-spacing:.8px;font-weight:500;padding:8px}
 .icon-key{display:block;font-size:8px;line-height:1;font-weight:1000;letter-spacing:.3px;color:#fff0a0}.button-key{display:block;font-family:"Exo 2",sans-serif;font-size:9px;line-height:1.2;font-weight:500;letter-spacing:.8px;color:#e6dcff;background:#ffffff22;border:1px solid #ffffff44;border-radius:6px;padding:3px 7px}.secondary .button-key{color:#e6deff;background:#ffffff18;border-color:#ffffff55}
 #toast{position:absolute;z-index:8;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:11px 18px;border:1px solid #fff;border-radius:16px;background:#21144de8;box-shadow:0 0 22px #9f8bff88;font-weight:1000;font-size:20px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
@@ -206,12 +206,12 @@ body.inrun:has(#overlay:not(.hidden)) #touch{visibility:visible}body.inrun #righ
 @keyframes msSpin{to{transform:rotate(360deg)}}
 #overlay:has(.scene) .panel.start{background:linear-gradient(160deg,#2b1a78fa,#0d0636fc 78%);backdrop-filter:none}
 @media (prefers-reduced-motion:reduce){.scene *{animation:none!important}}
-#overlay #restartRun.primary{background:linear-gradient(#d4fcff,#8fb4ff 58%,#a77cf0);color:#1d1450;border-color:#eafcff;box-shadow:none}
+#overlay #restartRun.primary{background:linear-gradient(#d4fcff,#8fb4ff 58%,#a77cf0);color:#1d1450;border-color:#eafcff;box-shadow:none;text-shadow:none}
 #restartRun .button-key{color:#1d1450;background:#e8fbff}
 /* Every menu: each button has its own colour. Gold = continue (ad), green = checkpoint / play again, blue = replay from beginning, pink = send time. */
-#overlay #again.primary{background:linear-gradient(#e6ffd0,#8fe39a 58%,#3fb39a);color:#0f3a35;border-color:#f0ffe0;box-shadow:none}
+#overlay #again.primary{background:linear-gradient(#e6ffd0,#8fe39a 58%,#3fb39a);color:#0f3a35;border-color:#f0ffe0;box-shadow:none;text-shadow:none}
 #again .button-key{color:#0f3a35;background:#efffe0}
-#overlay #send.primary{background:linear-gradient(#ffe0f2,#ff9ccc 58%,#d95fb0);color:#4a1038;border-color:#fff0f8;box-shadow:none}
+#overlay #send.primary{background:linear-gradient(#ffe0f2,#ff9ccc 58%,#d95fb0);color:#4a1038;border-color:#fff0f8;box-shadow:none;text-shadow:none}
 @media (max-height:500px){.panel.start .secondary{flex-direction:row;gap:8px;margin-top:2px}}
 #overlay .panel,#overlay .panel *{touch-action:pan-y!important}
 #overlay .panel{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -356,8 +356,8 @@ html,body,.logo,.kicker,.primary,.secondary,.button-key,.keyhint{font-family:"Co
 /* The pause label sits above the desktop key legend instead of on top of it. */
 @media (hover:hover) and (pointer:fine){#root #toast{bottom:70px}}
 /* Each button in a menu has its own colour. */
-#confirmView #askNo.primary{background:linear-gradient(#e4fbff,#8fd8f0 58%,#4a9fc8);color:#0c3350;border-color:#f0fdff}
-#confirmView #askYes.primary{background:linear-gradient(#ffe9d2,#ffab6e 58%,#d9683f);color:#4a1a08;border-color:#fff3e8}
+#confirmView #askNo.primary{background:linear-gradient(#e4fbff,#8fd8f0 58%,#4a9fc8);color:#0c3350;border-color:#f0fdff;text-shadow:none}
+#confirmView #askYes.primary{background:linear-gradient(#ffe9d2,#ffab6e 58%,#d9683f);color:#4a1a08;border-color:#fff3e8;text-shadow:none}
 /* No touch controls behind the top list or the restart question. */
 body:has(#boardView) #touch,body:has(#confirmView) #touch{visibility:hidden}
 @media (min-height:501px){#overlay .panel.start{width:min(500px,100%)}}
@@ -467,39 +467,92 @@ function gearFor(i){return{jumps:i>=7?3:i>=1?2:1,spell:i>=16?3:i>=13?2:i>=5?1:0,
 function jumpReach(jumps,rise){let y=0,vy=-.82,x=0,used=1;for(let t=0;t<6000;t+=STEP){vy+=.0024*STEP;y+=vy*STEP;x+=.264*STEP;if(vy>=0&&used<jumps){vy=-.78;used++}if(vy>0&&y>=-rise)break}return x+26}
 const HEART_LEVELS=[2,5,8,11,14,17,19,22];
 let heart=null,boss=null;
-// 18 shards per level on one unbroken speedrun route: run to the edge, jump, double or triple jump through the gap, land and run on. Each shard lies on the
-// jump arc of the game's own physics for that level's gear (dash across the glide gaps), none needs a stomp, a stop or a detour, and a nonstop run collects all 18.
-// The one gap under a sky checkpoint stays empty so the flag's stepping stones have room. Pairs are x,y; run again whenever a level layout changes.
-const SHARD_TABLE=[[319,292,471,315,701,325,834,235,989,333,1124,268,1282,321,1508,289,1631,245,1820,329,1939,235,2103,331,2313,274,2437,280,2651,329,2761,209,2929,339,3190,339],
-[308,240,516,206,729,271,896,94,1042,339,1227,236,1431,223,1647,283,1797,85,1988,312,2156,175,2337,250,2552,276,2712,99,2889,339,3063,211,3245,267,3558,308],
-[284,246,493,157,679,321,1166,260,1346,87,1440,294,1657,183,1842,158,1938,318,2149,160,2300,173,2487,303,2652,66,2774,233,2979,298,3097,107,3255,297,3567,286],
-[323,234,543,256,796,203,964,177,1199,257,1382,95,1606,325,1844,111,1978,312,2234,77,2358,316,2621,150,2809,346,3021,238,3240,264,3439,248,3669,183,3984,278],
-[326,241,548,247,793,208,966,170,1191,216,1375,109,1597,330,1828,127,1952,339,2201,97,2332,338,2586,145,2785,339,2998,222,3205,286,3403,217,3627,208,3940,301],
-[326,241,548,247,794,212,967,174,1196,282,1376,95,1594,339,1836,114,1971,324,2220,81,2356,302,2618,89,2804,333,3017,212,3216,293,3419,209,3641,216,3953,315],
-[334,229,561,303,834,141,999,296,1274,168,1443,280,1717,99,1938,334,2145,160,2372,339,2576,160,2842,293,3109,98,3277,239,3544,122,3727,291,3981,119,4302,264],
-[363,256,628,301,956,169,1133,322,1468,162,1646,311,1994,108,2303,302,2509,66,2785,339,3001,135,3332,303,3614,155,3867,273,4147,137,4351,321,4644,159,4988,330],
-[363,256,627,298,949,181,1127,313,1465,184,1644,309,1969,167,2250,339,2480,177,2795,306,3002,86,3303,313,3591,159,3795,339,4098,165,4313,339,4611,172,4961,339],
-[371,243,655,353,1024,130,1255,339,1600,178,1853,247,2143,268,2497,123,2724,281,3088,85,3313,305,3641,169,3955,218,4162,279,4507,176,4701,339,5075,117,5445,339],
-[364,254,615,323,1344,247,1571,127,1867,171,2090,153,2376,225,2637,309,2890,243,3150,333,3411,221,3663,339,4017,154,4229,293,4566,68,4783,269,5114,61,5470,242],
-[374,239,659,339,1041,123,1296,325,1622,209,1889,268,2188,294,2550,189,2813,279,3162,126,3339,280,3638,97,3973,171,4219,184,4584,129,4774,285,5147,62,5541,269],
-[381,231,715,339,1106,176,1373,254,1730,249,2025,120,2377,301,2693,248,2983,185,3350,277,3609,69,3969,135,4315,242,4565,57,4908,206,5166,178,5520,112,5942,242],
-[360,160,707,312,1063,131,1338,322,1720,133,1958,104,2303,285,2669,60,2911,314,3293,131,3555,224,3956,245,4340,146,4600,115,4948,246,5270,86,5685,163,6155,242],
-[355,151,707,348,1105,95,1379,269,1772,214,2042,66,2395,134,2804,139,3056,61,3414,209,3705,122,4066,100,4453,248,4749,135,5115,149,5404,48,5778,69,6204,242],
-[407,213,824,330,1201,339,1539,228,1977,213,2230,338,2607,98,2960,116,3222,218,3605,157,3924,275,4309,334,4688,125,4967,290,5350,338,5619,205,6010,166,6481,248],
-[364,140,754,339,1187,349,1541,147,1922,160,2228,110,2618,232,3053,95,3327,287,3751,48,4023,134,4432,242,4849,269,5196,68,5538,289,5830,108,6229,101,6665,311],
-[389,133,798,324,1219,227,1531,96,1936,228,2268,87,2677,150,3072,95,3386,189,3819,110,4135,128,4533,260,4985,58,5273,113,5703,216,6019,123,6435,47,6899,266],
-[387,123,810,305,1236,268,1608,105,2669,163,2993,122,3401,112,3818,75,4118,283,4602,43,4904,124,5337,296,5773,163,6035,121,6564,273,6879,97,7323,51,7757,339],
-[413,121,915,151,1386,219,1733,70,2162,149,2570,270,3072,149,3531,47,3857,188,4340,175,4717,55,5161,167,5650,66,5913,158,6513,75,6844,57,7330,153,7830,242],
-[410,118,908,146,1360,208,1714,44,2137,148,2569,252,3047,164,3516,47,3840,70,4329,121,4695,103,5133,73,5612,123,5890,318,6469,124,6778,100,7234,226,7745,275],
-[424,92,946,107,1443,167,1810,195,2338,47,2730,108,3247,136,3722,133,4121,120,4599,89,4957,178,5443,244,5984,312,6363,88,6823,40,7266,145,7745,131,8291,242],
-[428,100,963,101,1452,244,1838,197,2369,59,2779,107,3297,160,3793,121,4178,160,4708,58,5058,57,5563,91,6104,147,6472,198,7005,43,7370,188,7868,256,8394,339]];
+// Hand-checked layout of levels 1-23: x, y, width, glide gap before. The first and last platform hold the two portals.
+const PLATFORMS=[
+[[-100,328,430,0],[428.5,372.9,293,0],[826.4,382.5,291,0],[1216.1,370.8,301,0],[1621.8,378.6,291,0],[2017.6,381.4,299,0],[2410.7,379.2,296,0],[2807.8,328,520,0]],
+[[-100,328,430,0],[501.7,369.3,281,0],[957,388.8,283,0],[1415.1,378.8,287,0],[1866.6,362.4,279,0],[2313.2,388.8,287,0],[2767.9,388.8,277,0],[3208.7,328,520,0]],
+[[-100,328,430,0],[497.7,370.7,269,0],[943.4,347.6,276,0],[1393.7,346.3,274,0],[1840.2,367.7,267,0],[2287.7,352.6,274,0],[2749.7,368.3,281,0],[3204.9,328,520,0]],
+[[-100,328,430,0],[514.3,372.8,257,0],[958.8,364.9,268,0],[1419.7,374.6,261,0],[1872.7,362,256,0],[2312.1,374.5,262,0],[2759.1,388.8,261,0],[3204.7,356.2,255,0],[3650.6,328,520,0]],
+[[-100,328,430,0],[522.7,374.4,237,0],[959.4,352.2,245,0],[1399.9,379.9,251,0],[1853.2,388.8,236,0],[2285.9,388.8,238,0],[2712.5,388.8,252,0],[3163,352,247,0],[3606.1,328,520,0]],
+[[-100,328,430,0],[522.7,378.7,248,0],[967.5,376.3,261,0],[1423.4,388.8,261,0],[1870.7,373.6,248,0],[2295.5,351.5,249,0],[2739.3,382.7,256,0],[3170.2,351.7,251,0],[3619.9,328,520,0]],
+[[-100,328,430,0],[522.2,382.2,233,0],[964,388.8,250,0],[1402.5,350.2,245,0],[1846,384.4,233,0],[2280.4,388.8,233,0],[2698.4,343.1,233,0],[3118.8,311.8,230,0],[3549.6,341.5,247,0],[3982.2,328,520,0]],
+[[-100,328,430,0],[609.4,386.6,221,0],[1120.6,388.8,218,0],[1618.4,360.8,231,0],[2140.5,352.2,221,0],[2635.4,388.8,221,0],[3133.6,352.7,237,0],[3639.9,322.6,235,0],[4168,371.4,238,0],[4683.7,328,520,0]],
+[[-100,328,430,0],[618.5,388.8,209,0],[1120.4,388.8,225,0],[1631.6,388.8,210,0],[2132.6,388.8,209,0],[2627.8,355.8,216,0],[3129.1,363.4,204,0],[3631.8,388.8,211,0],[4140.4,388.8,212,0],[4655.7,328,520,0]],
+[[-100,328,430,0],[639.3,388.8,197,0],[1140.6,388.8,194,0],[1638,344,197,0],[2127.7,323.9,198,0],[2643.1,331.4,203,0],[3157,355.4,208,0],[3679.7,388.8,192,0],[4165.6,388.8,203,0],[4667.2,388.8,192,0],[5156,328,520,0]],
+[[-100,328,430,0],[607.1,388.8,215,0],[1106.5,352.5,216,0],[1599.9,326.7,213,0],[2117.2,367.6,216,0],[2624.1,388.8,221,0],[3123.9,388.8,218,0],[3639.5,388.8,227,0],[4150.3,343.4,224,0],[4664.7,319.2,217,0],[5167.8,328,520,0]],
+[[-100,328,430,0],[630.9,388.8,200,0],[1164.4,375.1,159.6,0],[1642.5,363.1,230,0],[2178.4,354.6,201,0],[2692.4,329.4,205,0],[3210.8,385.4,195,0],[3712.8,327.6,206,0],[4229.3,297.1,211,0],[4734.8,316,208,0],[5256.6,328,520,0]],
+[[-100,328,430,0],[644.8,388.8,197,0],[1151.6,359.8,200,0],[1678.7,298.9,173.2,0],[2186.1,350.8,198,0],[2692.3,348.6,187,0],[3224.4,326.8,153.6,0],[3681.3,301.7,190,0],[4177.9,291.6,189,0],[4687.3,331.7,189,0],[5177.1,313.9,184,0],[5668.7,328,520,0]],
+[[-100,328,430,0],[665.6,388.8,190,0],[1213.4,387.6,166,0],[1732.7,341.4,190,0],[2255.2,335.8,190,0],[2785.3,382.3,190,0],[3338.8,377.4,145,0],[3819.9,355.8,190,0],[4335.7,329.5,230,0],[4896,291.6,190,0],[5415.1,333,190,0],[5913.2,328,520,0]],
+[[-100,328,430,0],[657.2,388.8,190,0],[1181.4,388.8,230,0],[1754.5,359.9,190,0],[2270.2,291.6,190,0],[2789.6,291.6,190,0],[3316.2,305.5,190,0],[3835.3,291.6,190,0],[4349.4,291.6,230,0],[4910.4,303.3,190,0],[5440.4,291.6,190,0],[5971.6,328,520,0]],
+[[-100,328,430,0],[651.3,388.8,170,0],[1172,388.8,173.2,0],[1687.2,380.2,192,0],[2194.6,387.6,172,0],[2718,388.8,145,0],[3209.5,388.8,185,0],[3711.2,378,192,0],[4224.7,388.8,170,0],[4718.8,388.8,230,0],[5257.8,388.8,180,0],[5747.9,336,184,0],[6238.8,328,520,0]],
+[[-100,328,430,0],[660.4,388.8,190,0],[1171.8,388.8,230,0],[1746.7,346,145,0],[2251.5,388.8,190,0],[2763.9,388.8,190,0],[3280,341,190,0],[3824.5,291.6,145,0],[4322.1,291.6,190,0],[4843.6,345.7,230,0],[5415.7,388.8,190,0],[5930.1,388.8,190,0],[6445.5,328,520,0]],
+[[-100,328,430,0],[681.2,388.8,190,0],[1235.9,388.8,173.2,0],[1774.9,363.9,190,0],[2306.2,359.8,190,0],[2835.1,311.4,190,0],[3354,291.6,230,0],[3938.9,291.6,190,0],[4483.4,301.7,190,0],[5018.1,291.6,190,0],[5563.8,291.6,230,0],[6153.4,327.2,190,0],[6691.8,328,520,0]],
+[[-100,328,430,0],[672.8,388.8,190,0],[1195.3,340.2,230,0],[1788.4,335.5,190,0],[2441.3,291.6,190,1],[2986.3,291.6,190,0],[3539.1,363.7,190,0],[4090,328.1,185,0],[4654.5,291.6,190,0],[5211.7,346,190,0],[5771.6,377,190,0],[6419.7,317.5,230,1],[7003.3,322.1,190,0],[7557.1,328,520,0]],
+[[-100,328,430,0],[678,306.4,190,0],[1273.7,291.6,166,0],[1832.7,308.8,190,0],[2497.5,320,190,1],[3057.2,299.8,190,0],[3649.6,379.5,145,0],[4156.2,299.7,230,0],[4767,352.4,190,0],[5297.4,291.6,190,0],[5846.1,291.6,190,0],[6508.5,291.6,230,1],[7096.3,291.6,190,0],[7653.4,328,520,0]],
+[[-100,328,430,0],[674.8,315.1,230,0],[1247.1,294.6,190,0],[1792.1,291.6,190,0],[2454.4,291.6,230,1],[3023.7,291.6,190,0],[3574,291.6,190,0],[4136.9,291.6,173.2,0],[4697.1,291.6,190,0],[5241.7,331.8,190,0],[5797.1,388.8,230,0],[6499.5,388.8,190,1],[7037.1,388.8,190,0],[7567,328,520,0]],
+[[-100,328,430,0],[663.7,320.1,230,0],[1246.7,333.3,190,0],[1775.9,291.6,190,0],[2445.5,325.2,230,1],[3024.8,291.6,190,0],[3584.6,291.6,190,0],[4133,361.7,230,0],[4712.6,388.8,190,0],[5267.9,388.8,190,0],[5800.6,356.7,230,0],[6385.9,317.1,190,0],[7043.5,291.6,190,1],[7595.1,291.6,190,0],[8135.3,328,520,0]],
+[[-100,328,430,0],[680,325.5,230,0],[1273.7,374.3,190,0],[1823.8,353,190,0],[2476.7,315.3,230,1],[3073.1,291.6,190,0],[3616.1,291.6,190,0],[4164.6,320.8,230,0],[4754.5,350.3,190,0],[5288.8,291.6,190,0],[5846.3,310.4,230,0],[6448.2,329.4,190,0],[7122.4,388.8,190,1],[7685,388.8,190,0],[8242.3,328,520,0]]
+];
+// Monsters, designed level by level. One word per platform between the portals: the letters stand on the platform,
+// after "+" hovers over the gap that follows. p purple, f fire (stomp) · b frost, g thorn (spikes) · a armored (dash) · v voidling.
+// A capital letter is the upgraded kind: crowned, faster, and fire spits more often, voidlings shoot.
+const MONSTERS=[
+"pp p pp p p pp",
+"p pp p+p p pp p",
+"pp p p Pp+p p P+p",
+"p P+p pp p+P p Pp p+p",
+"b p+p bp b p bp+p b",
+"bp b+p p bb+b p pb b+p",
+"b pB+p p bB bp+b P B+b p",
+"Bp b+B pp B+p b pB B+b Pb",
+"g p+p g+p p g+p p+p g p+p",
+"p g+g p+f f g+p g f+p g p+f",
+"g+p f G+p p g+f G p+g f+p G",
+"f p+f a g+p f+f G a+p g P+f",
+"f g+f p+F a f+g F+g p g+F f+f g",
+"F g+f p+F a+g F g+F g F+p a+f F",
+"g F+f P F+g a F+F G f+F a+G F",
+"F+G p F+f a+F G F+P a F+g P G+F G+f",
+"b f+G p+b F g+f B+p a f+B P+g F b+p",
+"p+f B g+p F+b a P+G b+F f+p G a+f B+p",
+"F p+B g b F+a G+f b f+p P+G B a+F g+p",
+"B f+G a b F+p G+a F+p p+B F+g b a+P F+g",
+"v v+v a v v+v a v+V a V+v v a+v V+v",
+"v+v a V v+V a v+v a V+v v+v a V a+v V",
+"V a+V v a V+v a V+V v a+v V+V v a V+v"
+];
+// 18 shards per level, in formations along a nonstop route through the real physics. Generated by tests/solve.cjs:
+// run it again (then tests/solve-collector.cjs) whenever PLATFORMS or MONSTERS change. Pairs are x,y.
+const SHARD_TABLE=[
+[336,294,392,189,451,158,738,339,1008,278,1071,200,1469,337,1533,294,1597,213,1694,232,1758,337,1821,254,1973,266,2256,310,2319,347,2383,313,2520,231,2583,308],
+[200,294,483,226,659,192,722,318,786,243,1266,270,1330,167,1393,69,1639,269,1736,282,1800,384,1831,325,1894,232,2295,256,2696,365,2760,278,2978,189,3042,312],
+[200,245,616,261,680,259,780,243,844,137,908,56,1096,269,1545,194,1609,229,1673,208,1928,168,1991,263,2067,250,2259,319,2322,202,2671,401,2899,259,2963,308],
+[200,294,665,129,728,227,792,339,862,393,926,369,1281,346,1345,247,1409,150,1591,225,2180,341,2590,224,2653,206,2717,262,2820,317,2884,233,2948,223,3379,195],
+[200,294,443,295,507,203,571,119,883,313,1126,270,1190,193,1560,280,1624,256,1688,305,2161,257,2225,191,2289,110,2653,310,2914,355,2978,355,3042,250,3531,346],
+[200,294,455,405,768,317,832,365,895,456,1272,343,1336,242,1399,214,1621,179,1685,330,2186,365,2249,280,2313,184,2659,411,2814,362,2878,296,3376,318,3440,216],
+[200,294,628,285,692,317,926,355,990,346,1053,294,1575,224,1645,316,1709,339,1773,433,2134,366,2198,332,2951,310,3015,355,3078,250,3424,134,3704,182,3767,225],
+[200,170,413,433,476,431,540,382,950,218,1014,155,1405,291,1469,431,1533,381,2001,174,2483,423,3458,369,3522,399,3585,307,3722,210,3786,280,3849,206,4402,205],
+[200,245,510,327,574,276,637,182,1320,247,1475,478,1539,379,2377,359,2441,279,2505,184,2920,357,2984,251,3048,152,3458,440,3934,265,3998,223,4062,254,4268,226],
+[200,275,498,219,953,421,1017,349,1081,276,1433,286,1497,422,1560,384,2420,348,2483,290,2963,258,3027,188,3090,192,3634,285,4019,405,4083,346,5027,354,5091,255],
+[200,294,704,248,768,323,850,187,914,109,977,39,1979,237,2249,149,2313,219,2377,362,2902,365,2966,347,3755,271,3819,327,3883,291,4080,124,5030,336,5094,263],
+[202,294,456,151,520,190,584,302,1391,207,1488,199,1552,287,1582,354,1666,356,2063,440,3034,134,3561,301,3634,218,3800,218,4011,102,4075,193,4178,287,5107,228],
+[202,294,892,414,956,406,1019,308,1512,167,1543,108,1630,108,2486,345,2550,244,2716,244,3204,227,3356,244,3507,245,4021,242,4222,365,4286,268,4442,258,5292,120],
+[202,294,478,156,1226,398,1348,361,1412,267,2036,217,2100,127,2266,127,3082,272,3199,212,3482,343,3649,343,3732,369,4136,148,4748,299,4812,407,5765,187,5882,139],
+[202,262,849,303,913,369,946,433,1010,360,1104,267,1613,293,2392,47,2456,141,2520,309,3588,200,3652,100,4117,180,4191,133,4357,133,4907,106,5724,316,5890,316],
+[202,262,605,282,762,297,913,302,1288,204,1386,273,2433,394,2560,344,2624,246,2797,351,4052,268,4246,209,4310,338,4408,355,5061,355,5144,307,5208,233,5829,150],
+[200,294,420,314,484,266,548,207,1558,417,2018,239,2081,309,3089,294,3152,413,3294,383,3609,140,3673,206,3805,258,4187,228,5158,141,5222,253,5378,268,5798,305],
+[202,262,490,264,983,210,1047,154,1110,171,2084,154,2148,252,2222,404,3134,232,3198,173,4190,278,4308,312,4450,314,5079,245,5747,199,5913,199,6002,222,6065,316],
+[201,262,995,251,1066,248,1555,358,1626,295,1697,250,2229,228,3033,244,3104,131,3175,85,4758,175,4829,123,5480,266,5587,364,5745,364,5890,341,6749,151,6856,166],
+[205,294,415,329,487,239,558,186,1397,336,1473,222,2144,167,2215,275,2336,353,3449,185,4348,155,5351,117,5422,225,5588,225,6212,177,6283,230,6355,356,6907,327],
+[207,262,405,267,476,330,548,217,1636,207,2526,207,2629,144,3287,146,3358,212,3433,344,3907,318,3978,259,4131,258,5358,284,6066,232,6137,253,6281,269,7083,461],
+[202,177,741,211,1558,195,1629,91,1700,21,2785,384,2856,370,2927,282,3381,36,3453,102,4689,276,4832,278,4904,229,5345,310,6761,224,6833,196,7604,302,7721,313],
+[202,212,1103,195,1175,311,1619,290,1690,391,1761,456,2900,183,3361,205,3441,303,3608,303,4287,256,4358,246,5561,128,5664,123,5826,123,6558,211,7724,321,7891,321]
+];
 function placeShards(r){const t=SHARD_TABLE[level]||[];gems=[];for(let i=0;i<t.length;i+=2)gems.push({x:t[i],y:t[i+1],got:false,phase:r()*6,kind:(i>>1)%3})}
-function refineShardRoute(){const last=platforms[platforms.length-1],end=last.x+110;const tail=gems.filter(g=>g.x>end);for(const g of tail){const candidates=platforms.slice(1,-1).map(p=>({p,x:p.x+p.w*.48})).filter(c=>gems.every(h=>h===g||Math.abs(h.x-c.x)>65));if(candidates.length){const c=candidates[(level+gems.indexOf(g))%candidates.length];g.x=c.x;g.y=c.p.y-38}}gems.sort((a,b)=>a.x-b.x);}
 // Optional routes and checkpoints.
 // How demanding the approach to platform i is: wide gap for this gear, glide gap, climb, narrow landing and monsters on the way.
 function hardness(i){const f=platforms[i],q=platforms[i-1],reach=jumpReach(gearFor(level).jumps,q.y-f.y,false);let h=(f.x-(q.x+q.w))/reach*4+(f.glide?2:0)+Math.max(0,q.y-f.y)/60+(f.w<190?1:0);
  enemies.forEach(e=>{if(!e.dead&&e.baseX>q.x-60&&e.baseX<f.x+f.w)h+=e.type===5?2.5:e.armored?2.2:e.flying?1.2:1});return h}
-const clearStompers=x=>{enemies=enemies.filter(e=>!e.canStomp||Math.abs(e.baseX-x)>=e.range+300)};
 const EGG_COL=[["#ffd3e8","#ff4f9a","#ffffff"],["#ffe2a8","#ff8a1f","#fff3c4"],["#fff6a8","#f2c400","#ff7a2a"],["#d6ffb0","#4fc83a","#ffffff"],["#b6ffe6","#14b890","#e8fff6"],["#b8f0ff","#1ba8e6","#ffffff"],["#c4d2ff","#4466f0","#ffe27a"],["#e6c8ff","#9a45e8","#ffffff"],["#ffc0c0","#e63a3a","#fff0b0"],["#e8e8f0","#7a809c","#ffd25a"]];
 const EGG_LEVELS=10,JUMP_TOP=[0,140,267,394];
 // Checkpoint plan: x position as a share of the level. Odd levels put the flag in the sky at the top of the reach of that level's gear, even levels down in the abyss between two platforms.
@@ -508,42 +561,39 @@ const VOID_STAGE=[{vis:1500,hid:1000,nb:0},{vis:1300,hid:800,nb:1},{vis:1100,hid
 // One checkpoint per chapter, on the third level of it. It hangs as high as the screen allows, reachable only by stomping a chain of flying monsters, or as deep as the abyss allows, with a flying monster underneath to bounce on.
 // Flying monsters grow more dangerous chapter by chapter: purple, fire, blue, green. Purple walkers belong to chapter 1 and purple flyers to chapter 2 only.
 // Chance of two monsters on one platform per level (tuned so the number of monsters climbs steadily).
-const PAIRS=[0,0,0,0,.8,.6,0,0,.2,.5,0,.2,.6,.6,.6,.6,0,0,.6,0,.6,.6,.6,.6];
-const FLY_TYPE=lv=>lv<8?0:lv<16?2:3;
 // The flying guard of a checkpoint follows its realm and never shows up before its kind has been met on the ground.
-const GUARD=lv=>lv<4?0:lv<8?1:lv<12?3:lv<16?2:lv<20?1:3;
+const GUARD=lv=>lv<4?0:lv<8?1:lv<12?3:lv<16?2:lv<20?1:4;
 // Light blast damage of the current gear. Monsters that cannot be stomped are given one hit more than that, so a blast never wipes out a whole row in one go.
 const dmgOf=lv=>[2,3,4,6][Math.min(3,gearFor(lv).spell)];
 const baseHp=t=>t===4?20:t===5?2:t===0?2:t===2?3:t===1?(level>=13?4:3):6;
-const hpFor=(t,tough)=>{const b=baseHp(t);return tough&&(t===1||t===3)&&level>=5?Math.max(b,dmgOf(level)+1):b};
 const FLY_HP=t=>t===0?1:t===2?3:level>=5?Math.max(t===1?4:6,dmgOf(level)+1):(t===1?4:6);
 const FLAG_LEVELS=[2,6,10,14,18,22],BOUNCE=48,clashGems=fl=>fl.some(e=>gems.some(g=>Math.hypot(g.x-e.baseX,g.y-e.baseY)<85));
-const flyer=(x,y,range)=>{const t=level>=8?2:0;return{x,y,baseX:x,baseY:y,range,phase:0,hp:FLY_HP(t),armored:false,canStomp:t===0||t===2,speed:.0016,dead:false,type:t,flying:true,fixed:true}};
+const flyer=(x,y,range)=>{const t=level>=20?5:level>=8?2:0;return{x,y,baseX:x,baseY:y,range,phase:0,hp:FLY_HP(t),armored:false,canStomp:true,speed:.0016,dead:false,type:t,flying:true,ph:0,pt:1800,vis:1500,hid:1000,nb:0,at:0,sides:[x,x]}};
 // Gaps wide enough for a flag, hardest first.
 function hardGaps(){const out=[];for(let i=2;i<platforms.length-2;i++){const q=platforms[i-1],f=platforms[i],gap=f.x-(q.x+q.w);if(gap>=150)out.push({i,q,f,gap,x:q.x+q.w+gap/2,top:Math.min(q.y,f.y),low:Math.max(q.y,f.y),sc:hardness(i)})}return out.sort((a,b)=>b.sc-a.sc)}
 // Sky: the flag sits at the top of the screen; flyers are stacked up to it, each within reach of a bounce from the one below.
 function skyFlag(ok){const J=gearFor(level).jumps,R=JUMP_TOP[J]+BOUNCE;for(const g of hardGaps()){const a=g.top-112,fy=-118,n=Math.max(1,Math.ceil((a-fy)/(R*.8))),step=(a-fy)/n;if(a-fy>R*.8*4||g.top-a>JUMP_TOP[J]*.85)continue;const fl=[];for(let k=0;k<n;k++)fl.push(flyer(g.x+(k%2?(k%4===1?1:-1)*80:0),a-k*step,26));const fx=fl[n-1].baseX;if(!ok(fx,fy)||clashGems(fl))continue;return{x:fx,y:fy,base:g.f,keep:true,fly:fl}}return null}
 // Deep: the flag hangs far below the platforms, as deep as the gear can still climb out of, with a flying guard above it that must be shot first. Three jumps reach the very bottom.
 function deepFlag(ok){const J=gearFor(level).jumps,gt=GUARD(level);
- for(const g of hardGaps()){const fy=Math.min(565,Math.round(g.top-34+JUMP_TOP[J]*.8-35)),rise=fy+35-(g.top-34);if(fy<g.low+60||rise>JUMP_TOP[J]*.9||!(jumpReach(J,rise)>0)||g.gap/2>jumpReach(J,rise)*.8||!ok(g.x,fy))continue;const gd=[{x:g.x,y:fy-135,baseX:g.x,baseY:fy-135,range:32,phase:0,hp:FLY_HP(gt),armored:false,canStomp:false,speed:.0016,dead:false,type:gt,flying:true,fixed:true}];if(clashGems(gd))continue;return{x:g.x,y:fy,base:g.f,keep:true,fly:gd}}return null}
+ for(const g of hardGaps()){const fy=Math.min(565,Math.round(g.top-34+JUMP_TOP[J]*.8-35)),rise=fy+35-(g.top-34);if(fy<g.low+60||rise>JUMP_TOP[J]*.9||!(jumpReach(J,rise)>0)||g.gap/2>jumpReach(J,rise)*.8||!ok(g.x,fy))continue;const gd=[{x:g.x,y:fy-135,baseX:g.x,baseY:fy-135,range:32,phase:0,hp:FLY_HP(gt),armored:gt===4,canStomp:gt===0||gt===2,speed:.0016,dead:false,type:gt,flying:true,fixed:true}];if(clashGems(gd))continue;return{x:g.x,y:fy,base:g.f,keep:true,fly:gd}}return null}
 // Optional first-visit routes. Only a visible shell requires a dash.
 const hunts={
  2:{x:2010,y:46},
  4:{x:3010,y:-114,fly:[[2770,164],[2885,22]]},
  6:{x:862,y:570},
  8:{x:3150,y:-88},
- 10:{x:1195,y:-116,fly:[[985,164]]},
+ 10:{x:1195,y:-116,fly:[[985,164,2]]},
  12:{x:2026,y:552,shell:true,fly:[[1966,552,3],[2086,552,3]]},
  15:{x:3411,y:562,shell:true},
- 18:{x:2410,y:-116,shell:true,fly:[[2110,95]]},
+ 18:{x:2410,y:-116,shell:true,fly:[[2110,95,2]]},
  21:{x:5700,y:-116,shell:true,fly:[[5905,145,5]]},
- 23:{x:7217,y:568,shell:true,fly:[[6780,555],[7350,526,3]]}
+ 23:{x:7217,y:568,shell:true,fly:[[6780,555,5],[7350,526,4]]}
 };
 function placeHunt(){
  const h=hunts[level+1];
  egg=h&&!eggs.has(level)?{...h}:null;
  for(const [x,y,type=0] of h?.fly||[]){
-  const e={...flyer(x,y,type===3?9:18),type,hp:FLY_HP(type),canStomp:type!==3};
+  const e={...flyer(x,y,type===3?9:18),type,hp:FLY_HP(type),armored:type===4,canStomp:[0,2,5].includes(type)};
   if(type===5)Object.assign(e,{ph:0,pt:1200,vis:1000,hid:850,nb:0,at:0,sides:[x,x+65]});
   enemies.push(e);
  }
@@ -558,20 +608,13 @@ function sweptHit(x,y,r){
 function touchesEgg(){
  return (!egg.shell||player.dashFrame)&&sweptHit(egg.x,eggY(),egg.shell?42:32)
 }
-const clearNear=x=>{enemies=enemies.filter(e=>Math.abs(e.baseX-x)>=(e.range||0)+160)};
 function placeExtras(){flag=null;let reserved=null;const jumps=gearFor(level).jumps,used=[],free=(x,y)=>!gems.some(g=>Math.hypot(g.x-x,g.y-y)<90),apart=(x,y)=>used.every(u=>Math.abs(u-x)>420)&&free(x,y);
  if(FLAG_LEVELS.includes(level)){const s=(FLAG_LEVELS.indexOf(level)%2?deepFlag:skyFlag)(apart);
   if(s){s.fly.forEach(e=>{enemies=enemies.filter(o=>o.flying?Math.abs(o.baseX-e.baseX)>120||Math.abs(o.baseY-e.baseY)>90:true);enemies.push(e)});used.push(s.x);flag={x:s.x,y:s.y,spawn:{x:s.base.x+s.base.w/2,y:s.base.y-34},got:!!checkpoint&&checkpoint.level===level}}}
- // Keep the original clearings so patrols, hearts and deep shard routes stay deterministic.
- const clearing=[[1965,545],[2006,-20],[1531,-36],[2890,-26],[1971,-3],[1098,-6],[2815,-71],[1734,289],[1737,317],[1737,272]][level];
- if(clearing){
-  const [x,y]=clearing;reserved={x,y};
-  if(level<7){clearNear(x);clearStompers(x)}
- }
+ const h=hunts[level+1];if(h)reserved={x:h.x,y:h.y};
  if(HEART_LEVELS.includes(level)&&!hearts.has(level)){const L=levels[level];let best=null;for(let i=2;i<platforms.length-3;i++){const a=platforms[i],b=platforms[i+1],gap=b.x-(a.x+a.w);if(gap<105)continue;const x=a.x+a.w+gap/2,sc=Math.abs(x/L.length-.55)+(apart(x)?0:1);if(!best||sc<best.sc)best={a,b,x,sc}}
   if(best){const top=Math.max(best.a.y,best.b.y);heart={x:best.x,y:Math.min(top+JUMP_TOP[jumps]-60,H-25),got:false}}}
  if(heart){const clash=()=>!free(heart.x,heart.y)||[flag,reserved].some(o=>o&&Math.hypot(o.x-heart.x,o.y-heart.y)<120)||enemies.some(e=>!e.dead&&Math.abs(e.baseX-heart.x)<(e.range||0)+90&&Math.abs((e.baseY??e.y)-heart.y)<110);const from=heart.x;for(let d=40;clash()&&d<=600;d+=40){heart.x=from+d;if(clash())heart.x=from-d}}
- enemies=enemies.filter(e=>e.fixed||![...gems,heart,reserved,flag].some(o=>o&&Math.abs(e.baseX-o.x)<(e.range||0)+(e.flying?40:26)&&Math.abs((e.baseY??e.y)-o.y)<80));
  if(homeLevel>=0){gems.forEach(g=>g.got=true);shards=SHARDS_NEEDED}
  return reserved;
 }
@@ -594,283 +637,36 @@ function initLevel(){boss=null;bossBar();$("#leveltag").style.display="";const L
 if(level===BOSS_LEVEL){initBoss(L);return}
 player={x:100,y:GATE_Y-34,vx:0,vy:0,w:40,h:48,ground:true,inv:0,face:1,spell:0,jumps:0,air:0,buffer:0,boost:0,chain:0,stomped:false,dash:0};
 camera=0;worldTime=0;particles=[];bolts=[];eshots=[];dashReady=true;
-platforms=[{x:-100,y:H*.71,w:430,h:180}];
-const count=6+Math.floor(level/3);
-let x=330,prevY=H*.71;
-const share=.50+.34*d; // part of the maximum jump that each gap demands
-for(let i=0;i<=count;i++){
- const last=i===count;
- const step=level===0?20:28+52*d;
- let y=Math.max(H*.54,Math.min(H*.72,prevY+(r()*2-1)*step));
- const glideGap=gear.chain&&!last&&(i===3||i===count-2);
- let gap=glideGap?jumpReach(gear.jumps,prevY-y)*1.08:jumpReach(gear.jumps,prevY-y)*(share-.04+r()*.06);
- x+=gap;
- const w=last?520:Math.max(d>=.75?190:150,Math.round(300-165*d+r()*24-12));
- platforms.push({x,y,w,h:last?190:170,glide:glideGap});
- prevY=y;x+=w;
-}
-const finalPlatform=platforms[platforms.length-1];
-const portalX=finalPlatform.x+430;
-L.length=finalPlatform.x+545;
-gems=[];enemies=[];
-// Monsters follow the realm: meadow purple, moon vale frost blue with purple, comet garden fire and thorn, ember mountains fire, dreamdrift soft purple with frost and thorn, the rift voidlings. Each kind is met alone the first time. 0 purple, 1 blue, 2 fire, 3 green, 4 armored.
-const pool=level<4?[0]:level<8?[0,0,1]:level>=20?[5]:level>=16?[2,2,1,3]:level>=12?[2,2,3,3,2]:[2,3,3,0];
-// The realm that introduces a monster opens with one of it, alone.
-let intro={4:1,8:2,9:3,20:5}[level];
-const armoredAt=level>=20?Array.from({length:count},(_,i)=>i).filter(i=>i%3===1):level<11?[]:level<13?[3]:level<17?[2,count-2]:[2,Math.floor(count/2)+1,count-1];
-const speed=.0014+.0030*d;
-function addEnemy(p,t,type,range,tough){const hp=hpFor(type,tough);
- const baseX=type===5?p.x+p.w/2:p.x+p.w*t;if(type===5)range=Math.max(12,(p.w-64)/2);
- const vp=VOID_STAGE[Math.max(0,level-20)];enemies.push({x:baseX,y:p.y-39,baseX,cx:baseX,range,phase:r()*6,hp,maxhp:hp,tough:!!tough&&hp>baseHp(type),armored:type===4,canStomp:type===0||type===2||type===5,speed:(type===2?speed*1.5:speed)*(type===4||type===5?1:.85+.35*r()),dead:false,type,ph:0,pt:1200+r()*1200,at:0,dest:0,vis:vp.vis,hid:vp.hid,nb:vp.nb,sides:[baseX,p.x*2+p.w-baseX]})}
-// Where a platform holds two ghosts, the second one hovers midway across the gap ahead (or behind) instead.
-function addAirGhost(a,b){const gs=a.x+a.w,gw=b.x-gs;if(b.glide||gw<105)return false;const mid=gs+gw/2,vp=VOID_STAGE[Math.max(0,level-20)],baseX=mid,baseY=Math.min(a.y,b.y)-112+30*d;enemies.push({x:baseX,y:baseY,baseX,baseY,range:Math.min(30,gw*.1),phase:r()*6,hp:2,armored:false,canStomp:true,speed,dead:false,type:5,flying:true,ph:0,pt:1200+r()*1200,at:0,dest:0,vis:vp.vis,hid:vp.hid,nb:vp.nb,sides:[mid,mid]});return true}
-// Armored platforms are widened first, exactly as the shard routes expect.
-const arm=new Set(armoredAt.filter(i=>i>=1&&i<platforms.length-1&&!(level===0&&i<2)));
-for(const i of [...arm].sort((a,b)=>a-b)){const p=platforms[i],add=Math.max(0,230-p.w);p.w+=add;for(let j=i+1;j<platforms.length;j++)platforms[j].x+=add}
-// Placement: a shuffled bag of kinds so no platform holds twins and neighbours differ, a varied spot on every platform, never on a shard and always leaving the landing edge clear.
-const SH=SHARD_TABLE[level]||[],onShard=(x,y,rg)=>{for(let k=0;k<SH.length;k+=2)if(Math.abs(SH[k]-x)<rg+26&&Math.abs(SH[k+1]-y)<80)return true;return false};
-const room=(p,t,rg)=>{const cx=p.x+p.w*t;return cx-rg-26>=p.x+56&&cx+rg+26<=p.x+p.w-18&&!onShard(cx,p.y-39,rg)};
-let bag=[],prev=-1;
-const fillBag=()=>{bag=pool.filter(t=>t!==4);for(let k=bag.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[bag[k],bag[j]]=[bag[j],bag[k]]}};
-const pick=avoid=>{if(!bag.length)fillBag();let k=bag.findIndex(t=>t!==avoid);if(k<0)k=0;return bag.splice(k,1)[0]};
-const spots=[.5,.58,.66,.74,.82,.42,.62,.7,.54,.78],mid=i=>spots[(i*3+level)%spots.length];
-const ember=level>=12&&level<16,fuller=level<12||(level>=16&&level<20),toughP=Math.min(.85,.25+.6*d),emptyP=ember?.1:fuller?0:Math.max(0,.3-.5*d),pairP=ember?.5:fuller?PAIRS[level]:d<.3?0:Math.min(.7,.15+.6*d);
-const bigAt=level>=11&&level<20?Math.round(d*3):0;let extraArm=0;
-for(let i=1;i<platforms.length-1;i++){
- const p=platforms[i];
- if(arm.has(i)){addEnemy(p,.62,4,Math.min(34,p.w*.12));prev=4;continue}
- if(intro!==undefined){addEnemy(p,.64,intro,Math.min(46,p.w*.18));prev=intro;intro=undefined;continue}
- if(level>=20){ // the last chapter: Voidlings only, the second one hovers over the gap
-  const two=d>=.75&&r()<.8;addEnemy(p,.5,5,0);prev=5;if(two)addAirGhost(p,platforms[i+1])||addAirGhost(platforms[i-1],p);continue}
- // a big one now and then: armored, small patrol, no change to the layout
- if(extraArm<bigAt&&p.w>=190&&i>=3&&i%2===0&&room(p,.6,14)){addEnemy(p,.6,4,14);extraArm++;prev=4;continue}
- if(r()<emptyP&&i>2)continue;
- const rg=Math.round(14+r()*8);
- const kindA=pick(prev),pair=pool.filter(t=>t!==4).length>1&&p.w>=(fuller?180:215)&&r()<(i<=3?Math.max(pairP,.9):pairP);
- if(pair){const kindB=pick(kindA),ra=fuller?8:Math.min(16,rg),both=!(kindA===0||kindA===2)&&!(kindB===0||kindB===2),ta=fuller?(56+ra+26)/p.w+.01:.4,tb=fuller?(p.w-18-ra-26)/p.w-.01:.78;
-  if(kindB!==kindA&&!both&&(tb-ta)*p.w>=50&&room(p,ta,ra)&&room(p,tb,ra)){const flip=r()<.5;addEnemy(p,ta,flip?kindA:kindB,ra,r()<toughP);addEnemy(p,tb,flip?kindB:kindA,ra,r()<toughP);prev=flip?kindB:kindA;continue}
-  bag.unshift(kindB)}
- let t=mid(i),tries=0;while(!room(p,t,rg)&&tries<spots.length){t=spots[(spots.indexOf(t)+1)%spots.length];tries++}
- if(!room(p,t,rg)){bag.unshift(kindA);continue}
- addEnemy(p,t,kindA,rg,r()<toughP);prev=kindA}
-const moved=platforms[platforms.length-1].x+430-portalX;L.length+=moved;
-// Airborne sentries over gaps, more often later on. Never over a gap that needs gliding.
-const every=level<4||level>=20?0:d<.5&&!fuller?3:2;
-for(let i=1;every&&i<platforms.length-1;i++){
- if(i%every)continue;
- const a=platforms[i],b=platforms[i+1];if(b.glide)continue;
- const gapStart=a.x+a.w,gapWidth=b.x-gapStart;if(gapWidth<105)continue;
- const baseX=gapStart+gapWidth*.5,baseY=Math.min(a.y,b.y)-112+30*d,type=level>=8&&level<12?(level<10?0:[0,2][(i/every)%2]):level>=12&&level<16?[2,3,2][(i/every)%3]:level>=16&&level<20?[2,1,3][(i/every)%3]:FLY_TYPE(level);
- enemies.push({x:baseX,y:baseY,baseX,baseY,range:Math.min(40,gapWidth*.14),phase:r()*6,hp:FLY_HP(type),armored:false,canStomp:type===0||type===2,speed,dead:false,type,flying:true});
-}
-heart=null;
-portal={x:portalX+moved,y:platforms[platforms.length-1].y-48,open:false,warned:false};
-worldTime=0;placeShards(r);const reserved=placeExtras();
-// Preserve generated patrols and optional-object positions. Normalize ordinary enemy HP only after generation so the seeded layout is unchanged.
-for(const e of enemies){e.hp=e.maxhp=baseHp(e.type);e.tough=false;if(e.type===2)e.canStomp=true;}
-// Selected late-game platforms: trim only unused edges, after all original objects exist.
-const precisionPlatforms={11:[2,5],12:[3,6],13:[2,6],14:[3,7],15:[2,5],16:[3,7],17:[2,6],18:[3,7],19:[2,6],20:[3,7],21:[2,6],22:[3,8]};
-for(const k of precisionPlatforms[level]||[]){const p=platforms[k],a=platforms[k-1],b=platforms[k+1];if(!p||!a||!b||p.glide||b.glide)continue;
-if([flag,reserved,heart].some(o=>o&&Math.abs(o.x-(p.x+p.w/2))<p.w/2+240))continue;
-const left=p.x,right=p.x+p.w;let lo=left+32,hi=right-32;
-for(const e of enemies){if(e.flying||e.baseX<left||e.baseX>right)continue;lo=Math.min(lo,e.baseX-(e.range||0)-35);hi=Math.max(hi,e.baseX+(e.range||0)+35);}
-for(const g of gems){if(g.x>=left&&g.x<=right&&Math.abs(g.y-p.y)<100){lo=Math.min(lo,g.x-28);hi=Math.max(hi,g.x+28);}}
-lo=Math.max(left,lo);hi=Math.min(right,hi);if(hi-lo<145){const mid=(lo+hi)/2;lo=Math.max(left,mid-72.5);hi=Math.min(right,mid+72.5);}
-const incoming=lo-(a.x+a.w),outgoing=b.x-hi;
-if(incoming>jumpReach(gear.jumps,a.y-p.y)*.95||outgoing>jumpReach(gear.jumps,p.y-b.y)*.95)continue;
-p.x=lo;p.w=hi-lo;
-}
-// Fill only genuinely empty ground platforms, preserving all original enemies and protected extras.
-{const kinds=level<4?[0]:level<8?[1,0]:level<12?[2,3]:level<16?[2,3]:[1,3,2];let added=0;
-for(let i=1;i<platforms.length-1&&added<4;i++){const p=platforms[i];if(p.w<180||enemies.some(e=>!e.flying&&e.baseX>=p.x&&e.baseX<=p.x+p.w))continue;
-const type=kinds[(i+level)%kinds.length],range=14;for(const f of [.68,.52,.78]){const x=p.x+p.w*f,y=p.y-39;if(x-range<p.x+56||x+range>p.x+p.w-30)continue;if([reserved,flag,heart].some(o=>o&&Math.abs(o.x-x)<220))continue;if(gems.some(g=>Math.abs(g.x-x)<range+40&&Math.abs(g.y-y)<85))continue;if(enemies.some(e=>Math.abs(e.baseX-x)<(e.range||0)+range+85&&Math.abs(e.y-y)<100))continue;
-addEnemy(p,f,type,range,false);added++;break;}}
-}
-// Give sparse stretches a moving patrol, keeping the landing and collectible routes clear.
-if([0,1,3,8,10,11,13,15,16,17,18,19,20,21,22].includes(level)){
- let budget=2;
- for(const p of platforms.slice(1,-1)){
-  if(!budget)break;
-  const range=18,y=p.y-39;
-  for(const f of [.64,.79,.48,.34,.55,.72,.85,.39]){
-   const x=p.x+p.w*f;
-   if(x-range<p.x+55||x+range>p.x+p.w-30)continue;
-   if([reserved,flag,heart].some(o=>o&&Math.abs(o.x-x)<260))continue;
-   if(gems.some(g=>Math.abs(g.x-x)<range+28&&Math.abs(g.y-y)<80))continue;
-   if(enemies.some(e=>Math.abs(e.baseX-x)<(e.range||0)+range+62&&Math.abs(e.y-y)<85))continue;
-   addEnemy(p,f,level<4?0:level>=20&&budget===2?4:budget===2?2:3,range,false);
-   budget--;break;
-  }
- }
- if(budget===2){
-  for(const [i,p] of platforms.entries()){
-   const next=platforms[i+1];
-   if(!i||!next||next.glide)continue;
-   const gap=next.x-p.x-p.w,x=next.x-gap/2,y=Math.min(p.y,next.y)-115;
-   if(gap<95||[reserved,flag,heart].some(o=>o&&Math.abs(o.x-x)<260))continue;
-   if(gems.some(g=>Math.abs(g.x-x)<68&&Math.abs(g.y-y)<85))continue;
-   if(enemies.some(e=>Math.abs(e.baseX-x)<(e.range||0)+120))continue;
-   const type=level<4?0:level===11?2:3;
-   enemies.push({x,y,baseX:x,baseY:y,range:28,phase:r()*6,hp:FLY_HP(type),armored:false,canStomp:type!==3,speed,dead:false,type,flying:true});
-   break;
-  }
- }
-}
-// Individually selected abyss-route candidates. Never remove an enemy or relocate an optional object.
-// Search actual generated gaps for recoverable deep shards, preserving all enemies and extras.
-if(level>=7){
-let moved=0;const target=level>=18?3:2;
-for(let k=1;k<platforms.length-1&&moved<target;k++){
-const a=platforms[k],b=platforms[k+1],edge=a.x+a.w,gap=b.x-edge;if(gap<150)continue;
-const candidates=gems.filter((g,i)=>i>0&&i<gems.length-1&&!g.deep&&g.x>edge-350&&g.x<b.x+350).sort((u,v)=>Math.abs(u.x-edge-gap*.4)-Math.abs(v.x-edge-gap*.4));
-let done=false;
-for(const g of candidates){if(done)break;const gi=gems.indexOf(g);
-for(const f of (level>=15&&moved%2===0?[.35,.30,.25,.20,.15,.40,.45,.50,.55,.60,.65,.70,.75]:[.15,.20,.25,.30,.35,.40,.45,.50,.55,.60,.65,.70,.75])){if(done)break;const x=edge+gap*f;
-if(x<=gems[gi-1].x+35||x>=gems[gi+1].x-35)continue;
-for(const y of [...(level>=15&&moved%2===0?[Math.min(480,Math.max(a.y,b.y)+85),Math.min(470,Math.max(a.y,b.y)+75)]:[]),Math.min(465,Math.max(a.y,b.y)+65),Math.max(a.y,b.y)+40]){
-if([reserved,flag,heart].some(o=>o&&Math.hypot(o.x-x,o.y-y)<220)||gems.some(o=>o!==g&&Math.hypot(o.x-x,o.y-y)<85))continue;
-let viable=true;
-for(const mult of [1,gear.chain?1.54:1.38]){let success=false;
-for(const brake of [0,12,24,36,48]){if(success)break;
-for(const apex of [0,-.12,.12]){if(success)break;
-for(let delay=0;delay<=24&&!success;delay+=4){let px=edge+14,py=a.y-34,vy=0,vx=.48,used=0,got=false,wait=0,braked=0;
-for(let t=0;t<400;t++){
-if(Math.hypot(px-x,py-y)<40&&!platforms.some(p=>{const a=py-p.y,b=y-p.y;if(a*b>=0)return false;const cross=px+(x-px)*a/(a-b);return cross>p.x&&cross<p.x+p.w}))got=true;
-if(got&&used<gear.jumps&&(used===0?wait++>=delay:vy>=apex))vy=used++===0?-.82:-.78;
-const dir=got&&braked++<brake?0:1;vx+=(dir*.48-vx)*Math.min(1,STEP*.012);
-const old=py;vy+=.0024*STEP;py+=vy*STEP;px+=vx*.55*mult*STEP;
-const land=vy>=0&&platforms.find(p=>px+13>p.x&&px-13<p.x+p.w&&old<=p.y-34+.5&&py>=p.y-34);
-if(land){success=got&&land===b;break;}if(py>H+65||px>b.x+b.w+13)break;}}}}
-if(!success){viable=false;break;}}
-if(!viable)continue;g.x=x;g.y=y;g.deep=true;moved++;done=true;break;}
-}}
-}}
-// Level 8: one individually positioned high shard on the triple-jump arc. Keep all original patrols and optional objects.
-if(level===7&&gems[6]&&(!reserved||Math.hypot(reserved.x-1994,reserved.y-15)>120)&&(!flag||Math.hypot(flag.x-1994,flag.y-15)>120)&&(!heart||Math.hypot(heart.x-1994,heart.y-15)>120)){gems[6].x=1994;gems[6].y=15;}
-
-// Patrols in the longest empty stretches, away from the mandatory shards.
-const patrols={2:[[2080,0]],3:[[1560,0]],5:[[2028,1]],6:[[1082,0]],7:[[2774,1],[3194,0]],12:[[2750,3],[3280,2]],16:[[5399,3]],19:[[6490,1]]};
-for(const [x,type] of patrols[level+1]||[]){
- const p=platforms.find(p=>x>=p.x&&x<p.x+p.w);
- if(p)addEnemy(p,(x-p.x)/p.w,type,Math.min(20,p.x+p.w-x-24),false);
-}
-placeHunt();
-// The route ends before the gate. Keep the original generation seed for the interior.
-const exit=platforms.at(-1),routeShards=[
-[[1150,160],[739,234]],
-[[1821,262],[2732,272]],
-[[1184,96],[1755,306]],
-[[2073,140],[1700,193]],
-[[1642,146],[2753,172]],
-[[1654,153],[1390,247]],
-[[2933,138]],
-[[1849,201]],
-[[3874,128]],
-[[2884,105]],
-[[2729,162]],
-[[2952,117]],
-[[4054,329]],
-[[2097,324]],
-[[4252,198]],
-[[4422,76]],
-[[2805,58]],
-[[4319,236]],
-[[5519,117]],
-[[6202,18]],
-[[6233,223]],
-[[2281,172]],
-[[2342,119]],
-
-][level];
-let movedToRoute=0;
-for(const g of gems)if(g.x>=exit.x){
- [g.x,g.y]=routeShards[movedToRoute++]
-}
-gems.sort((a,b)=>a.x-b.x);
+platforms=PLATFORMS[level].map(([x,y,w,glide],i,all)=>({x,y,w,h:i&&i===all.length-1?190:i?170:180,glide:!!glide}));
+const exit=platforms.at(-1);L.length=exit.x+545;
 platforms[0].y=exit.y=GATE_Y;
-portal.y=GATE_Y-48;
-
-// Match each chapter's enemies, including optional flyers, without changing egg locations.
-function changeKind(e,type){
- const hp=baseHp(type);
- Object.assign(e,{type,hp,maxhp:hp,armored:type===4,canStomp:[0,2,5].includes(type)});
- if(type===4&&!e.flying)e.range=Math.min(e.range,26)
-}
-for(const e of enemies){
- if(level>=20){
-  if(e.type!==5){
-   if(e.flying&&e.canStomp){
-    changeKind(e,5);
-    Object.assign(e,VOID_STAGE[level-20],{ph:0,pt:1800,at:0,dest:0,sides:[e.x,e.x+40]})
-   }else changeKind(e,4)
-  }
- }else if(level>=16){
-  if(e.type===0)changeKind(e,2);
-  if(e.type===3)changeKind(e,1)
- }else if(level>=8&&e.type===0)changeKind(e,2)
-}
-if(level>=20){
- const walkers=enemies.filter(e=>e.type===5&&!e.flying).sort((a,b)=>a.x-b.x);
- const remaining=[3,2,1][level-20];
- for(let i=0;i<walkers.length;i++){
-  if(Math.floor((i+1)*remaining/walkers.length)===Math.floor(i*remaining/walkers.length))changeKind(walkers[i],4)
- }
-}
-// Give each stage additional patrols in its widest clear stretches.
-const kinds=level<4?[0,0]:level<8?[1,0]:level<11?[2,3]:level<16?[4,2]:level<20?[4,1]:[4,4,4];
-for(const type of kinds){
- let best=null;
- for(const p of platforms.slice(1,-1)){
-  for(const f of [.68,.45,.76,.55]){
-   const x=p.x+p.w*f,y=p.y-39;
-   if(p.w*f<76||p.w*(1-f)<40)continue;
-   if([egg,flag,flag?.spawn,heart].some(o=>o&&Math.hypot(x-o.x,y-o.y)<200))continue;
-   if(gems.some(g=>Math.hypot(x-g.x,y-g.y)<65))continue;
-   const distance=Math.min(...enemies.map(e=>Math.hypot(x-e.baseX,y-e.y)-e.range));
-   if(distance>=95&&(!best||distance>best.distance))best={p,f,distance}
-  }
- }
- if(best){addEnemy(best.p,best.f,type,12,false);continue}
- // In dense sections use an aerial patrol, keeping collectibles and landing edges clear.
- let air=null;
- for(const p of platforms.slice(1,-1)){
-  for(const height of [142,195,245]){
-   const x=p.x+p.w/2,y=p.y-height;
-   if([egg,flag,flag?.spawn,heart].some(o=>o&&Math.hypot(x-o.x,y-o.y)<220))continue;
-   if(gems.some(g=>Math.hypot(x-g.x,y-g.y)<105))continue;
-   const distance=Math.min(...enemies.map(e=>Math.hypot(x-e.baseX,y-e.y)-e.range));
-   if(distance>125&&(!air||distance>air.distance))air={x,y,distance}
-  }
- }
- if(air){
-  const e={...flyer(air.x,air.y,26),fixed:false,speed,phase:r()*6};
-  changeKind(e,type);
-  enemies.push(e)
- }
-}
-// One-based patrol positions from the entrance. Break up long spike runs
-// without moving patrols, armor, or the platforms used for egg jumps.
-const bounceSlots={
- 5:[1,7,11],7:[4,12],12:[9,11],14:[12],
- 17:[3,11],18:[3],19:[8,14,18],20:[2,8]
-}[level+1];
-if(bounceSlots){
- const patrols=enemies.slice().sort((a,b)=>a.baseX-b.baseX);
- for(const slot of bounceSlots){
-  const e=patrols[slot-1];
-  if(e&&(e.type===1||e.type===3))changeKind(e,level<8?0:2)
- }
-}
-for(const e of enemies){
- e.fierce=e.type===5?e.nb>0:e.speed>[.00185,.00245,.00395,.0029,.00345][e.type]
-}
+gems=[];enemies=[];
+const speed=.0014+.0030*d;
+function addEnemy(letter,x,y,range,flying){const type="pbfgav".indexOf(letter.toLowerCase()),fierce=letter!==letter.toLowerCase(),hp=flying?FLY_HP(type):baseHp(type),vp=VOID_STAGE[Math.max(0,level-20)];
+ enemies.push({x,y,baseX:x,baseY:y,cx:x,range,phase:r()*6,hp,maxhp:hp,fierce,flying,armored:type===4,canStomp:type===0||type===2||type===5,speed:speed*(type===2?1.5:1)*(fierce?1.3:.9),dead:false,type,ph:0,pt:1200+r()*1200,at:0,dest:0,vis:vp.vis,hid:vp.hid,nb:fierce?Math.max(1,vp.nb):0,sides:flying?[x,x]:[x,x]})}
+const eggAt=hunts[level+1];
+MONSTERS[level].split(" ").forEach((word,i)=>{
+ const p=platforms[i+1],next=platforms[i+2],[ground,air]=word.split("+"),list=ground==="."?[]:[...ground];
+ list.forEach((c,k)=>{
+  const spots=list.length>1?[[.42,.4],[.78,.8]][k]:[.64,.54,.74,.46,.82];
+  const range=list.length>1?8:c==="v"||c==="V"?Math.max(12,(p.w-64)/2):"aA".includes(c)?Math.min(30,p.w*.12):Math.min(24,p.w*.1);
+  const clear=f=>!eggAt||Math.abs(eggAt.x-p.x-p.w*f)>110||Math.abs(eggAt.y-p.y)>140;
+  const f="vV".includes(c)&&list.length<2?.5:spots.find(clear)??spots[0];
+  addEnemy(c,p.x+p.w*f,p.y-39,range,false);
+  const e=enemies.at(-1);if(e.type===5)e.sides=[e.x,p.x*2+p.w-e.x]});
+ if(air){const gap=next.x-p.x-p.w;addEnemy(air,p.x+p.w+gap/2,Math.min(p.y,next.y)-112+30*d,Math.min(40,gap*.14),true)}
+});
+heart=null;
+portal={x:exit.x+430,y:GATE_Y-48,open:false,warned:false};
+worldTime=0;placeShards(r);const reserved=placeExtras();
+placeHunt();
 {const pg=prog[level];if(pg&&homeLevel<0){shards=0;gems.forEach((g,i)=>{g.got=!!pg[i];if(g.got)shards++})}}warmSlabs();
 $("#leveltag").textContent=`LEVEL ${level+1}`;
 
 updateHud()}
 function updateHud(){setPauseIcon(paused);
  $("#shards").textContent=shards;$("#shards").parentNode.style.display=boss?"none":"";
- $("#lives").textContent=lives>5?"♥ × "+lives:"♥".repeat(Math.max(0,lives));
+ $("#lives").textContent="♥".repeat(Math.max(0,lives)).replace(/.{11}(?=.)/g,"$&\n");
  if($("#dash")){$("#dash").style.display=upgrades.dash?"flex":"none";$("#dash").classList.toggle("wait",!dashReady);$("#dash").title=dashReady?"DASH READY":"RECHARGING";}
 }
 function audioInit(){try{const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return false;if(!audio){audio=new AudioContextClass();out();makeHiss()}if(audio.state==="suspended")audio.resume().catch(()=>{});return true}catch(error){console.warn("AMELYNE audio unavailable:",error);audio=null;return false}}
@@ -1213,9 +1009,18 @@ function drawGem(gm){if(gm.got)return;let x=gm.x-camera,y=gm.y+Math.sin(worldTim
  ctx.drawImage(gemSprite,-24,-26,48,52);ctx.shadowBlur=0;
  const tw=Math.max(0,Math.sin(worldTime*.005+gm.phase*3));if(tw>.2){ctx.fillStyle="#fff";ctx.globalAlpha=tw;const sx=13,sy=-17,r=3+tw*4;ctx.beginPath();ctx.moveTo(sx,sy-r);ctx.lineTo(sx+r*.3,sy-r*.3);ctx.lineTo(sx+r,sy);ctx.lineTo(sx+r*.3,sy+r*.3);ctx.lineTo(sx,sy+r);ctx.lineTo(sx-r*.3,sy+r*.3);ctx.lineTo(sx-r,sy);ctx.lineTo(sx-r*.3,sy-r*.3);ctx.closePath();ctx.fill()}
  ctx.restore()}
-function drawEnemy(e){if(e.dead||e.x-camera< -90||e.x-camera>W+90)return;if(e.type===2||e.type===5)warning(e,e.x-camera,e.y);if(e.type===5){drawVoidling(e);return}const x=e.x-camera,y=e.y+Math.sin(worldTime*.005+e.phase)*2;if(x<-60||x>W+60)return;if(e.type===2&&!e.armored){drawFire(e,x,y);return}if((e.type===1||e.type===3)&&!e.armored){drawThorn(e,x,y);return}
+// Upgraded monsters read at a glance: their own colours, a size up, curved horns and a pulsing aura.
+function drawEnemy(e){if(e.dead||e.x-camera< -90||e.x-camera>W+90)return;if(e.type===2||e.type===5)warning(e,e.x-camera,e.y);if(!e.fierce||e.intang){drawMonster(e);return}
+ const x=e.x-camera,y=e.y,p=reduced.matches?0:Math.sin(worldTime*.008+e.phase),c=e.armored?"#ff9a1f":e.type===2?"#c94dff":"#ff2850";
+ const g=ctx.createRadialGradient(x,y,14,x,y,48+p*4);g.addColorStop(0,c+"cc");g.addColorStop(1,c+"00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,48+p*4,0,7);ctx.fill();
+ ctx.save();ctx.translate(x,y+22);ctx.scale(1.2,1.2);ctx.translate(-x,-y-22);
+ drawMonster(e);
+ ctx.fillStyle="#2a0414";ctx.strokeStyle="#ffd65a";ctx.lineWidth=2;ctx.lineJoin="round";
+ for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(x+s*7,y-18);ctx.quadraticCurveTo(x+s*28,y-21,x+s*27,y-43);ctx.quadraticCurveTo(x+s*19,y-30,x+s*13,y-25);ctx.closePath();ctx.fill();ctx.stroke()}
+ ctx.restore()}
+function drawMonster(e){if(e.type===5){drawVoidling(e);return}const x=e.x-camera,y=e.y+Math.sin(worldTime*.005+e.phase)*2;if(x<-60||x>W+60)return;if(e.type===2&&!e.armored){drawFire(e,x,y);return}if((e.type===1||e.type===3)&&!e.armored){drawThorn(e,x,y);return}
 const t=worldTime*(e.fierce&&!reduced.matches?.009:.006)+e.phase,soft=e.canStomp===true;
-const C=e.armored?["#c9ced9","#5b6275","#23222f","#ff3b30"]:[["#e9a6ff","#8d3fce","#3b1670","#ffe14d"],["#c4f6ff","#2f9fd6","#123e6e","#ff3b5c"],["#ffd36b","#f0562c","#7c1634","#fff36b"],["#d8ff6a","#4f9a2c","#173a22","#ff5a1f"]][e.type];
+const C=e.armored?(e.fierce?["#ffe9a8","#c98a18","#4a2a04","#ff3b30"]:["#c9ced9","#5b6275","#23222f","#ff3b30"]):e.fierce&&e.type===0?["#ff9aa8","#d61f52","#4a0424","#fff36b"]:[["#e9a6ff","#8d3fce","#3b1670","#ffe14d"],["#c4f6ff","#2f9fd6","#123e6e","#ff3b5c"],["#ffd36b","#f0562c","#7c1634","#fff36b"],["#d8ff6a","#4f9a2c","#173a22","#ff5a1f"]][e.type];
 ctx.save();ctx.translate(x,y);
 if(!lean&&!reduced.matches){const d=.034*Math.sin(t*1.6);ctx.scale(1+d,1-d)}
 // wings for airborne sentries
@@ -1249,15 +1054,15 @@ ctx.restore()}
 function drawMeta(e){if(e.dead||e.armored||e.intang)return;const mh=e.maxhp||e.hp;if(!e.tough&&e.hp>=mh)return;const x=e.x-camera,y=e.y-38;if(x<-40||x>W+40)return;const f=Math.max(0,e.hp/mh);ctx.save();ctx.fillStyle="#120a2acc";ctx.fillRect(x-17,y,34,5);ctx.fillStyle=f>.5?"#8dffb0":f>.25?"#ffd24d":"#ff6a6a";ctx.fillRect(x-16,y+1,32*f,3);ctx.restore()}
 function drawFire(e,x,y){const hot=e.fierce&&!reduced.matches,t=worldTime*(hot?.012:.008)+e.phase,fl=Math.sin(t*3.1),fl2=Math.sin(t*4.7+1.3),fl3=Math.sin(t*5.9+2.1);
  ctx.save();ctx.translate(x,y+20);ctx.scale(1+fl*.03,1+fl2*.06);
- let g=ctx.createRadialGradient(0,-14,4,0,-14,42);g.addColorStop(0,"#ff7a2a66");g.addColorStop(1,"#ff7a2a00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,-14,42,0,7);ctx.fill();
- ctx.fillStyle="#3a0c12";ctx.beginPath();ctx.ellipse(0,1,24,6,0,0,7);ctx.fill();ctx.strokeStyle="#ff8a2a";ctx.lineWidth=2;ctx.stroke();
+ let g=ctx.createRadialGradient(0,-14,4,0,-14,42);g.addColorStop(0,e.fierce?"#b93dff66":"#ff7a2a66");g.addColorStop(1,"#ff7a2a00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,-14,42,0,7);ctx.fill();
+ ctx.fillStyle="#3a0c12";ctx.beginPath();ctx.ellipse(0,1,24,6,0,0,7);ctx.fill();ctx.strokeStyle=e.fierce?"#c25cff":"#ff8a2a";ctx.lineWidth=2;ctx.stroke();
  const tip=hot?-52+fl*6:-45+fl*2,l=-33+fl2*(hot?8:4),r=-33+fl3*(hot?8:4);
  ctx.beginPath();ctx.moveTo(-22,0);ctx.bezierCurveTo(-30,-14,-24,-26,-17+fl2*2,l);ctx.quadraticCurveTo(-12,-24,-8+fl*2,-30);ctx.bezierCurveTo(-10,-37,-9,tip-1,fl3*2,tip-1);ctx.bezierCurveTo(9,tip-1,10,-37,8-fl*2,-30);ctx.quadraticCurveTo(12,-24,17-fl3*2,r);ctx.bezierCurveTo(24,-26,30,-14,22,0);ctx.quadraticCurveTo(0,6,-22,0);ctx.closePath();
- g=ctx.createLinearGradient(0,-52,0,4);g.addColorStop(0,"#fff7a8");g.addColorStop(.3,"#ffd04a");g.addColorStop(.62,hot?"#ff460c":"#ff7a1f");g.addColorStop(1,"#c5261c");ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="#b3260f";ctx.lineWidth=2;ctx.lineJoin="round";ctx.stroke();
- ctx.fillStyle="#fff2a8aa";ctx.beginPath();ctx.ellipse(0,-12,12,13+fl*.8,0,0,7);ctx.fill();
+ const F=e.fierce?["#ffffff","#ff9df2","#b72cf2","#3d0f8c","#2e0862","#ffe3fc99"]:["#fff7a8","#ffd04a","#ff7a1f","#c5261c","#b3260f","#fff2a8aa"];g=ctx.createLinearGradient(0,-52,0,4);[0,.3,.62,1].forEach((at,i)=>g.addColorStop(at,F[i]));ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=F[4];ctx.lineWidth=2;ctx.lineJoin="round";ctx.stroke();
+ ctx.fillStyle=F[5];ctx.beginPath();ctx.ellipse(0,-12,12,13+fl*.8,0,0,7);ctx.fill();
  for(const s of[-1,1]){ctx.fillStyle="#3a0a0a";ctx.beginPath();ctx.moveTo(s*4,-19);ctx.lineTo(s*13,-25);ctx.lineTo(s*12,-15);ctx.quadraticCurveTo(s*7,-13,s*4,-15);ctx.closePath();ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(s*9+Math.tanh((player.x-e.x)/80)*2,-18,1.8,0,7);ctx.fill()}
  ctx.strokeStyle="#3a0a0a";ctx.lineWidth=2.4;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(-10,-8);for(let i=0;i<5;i++)ctx.lineTo(-10+(i+1)*4,i%2?-8:-4.5);ctx.stroke();
- for(let i=0;i<(hot?9:5);i++){const p=((worldTime*.045+i*17)%60)/60,ex=(i%2?1:-1)*(15+Math.sin(t*1.7+i*2)*5),ey=-8-p*52;ctx.globalAlpha=1-p;ctx.fillStyle=i%2?"#ffd04a":"#ff7a2a";ctx.beginPath();ctx.arc(ex,ey,2.6*(1-p*.6),0,7);ctx.fill()}
+ for(let i=0;i<(hot?9:5);i++){const p=((worldTime*.045+i*17)%60)/60,ex=(i%2?1:-1)*(15+Math.sin(t*1.7+i*2)*5),ey=-8-p*52;ctx.globalAlpha=1-p;ctx.fillStyle=i%2?F[1]:F[2];ctx.beginPath();ctx.arc(ex,ey,2.6*(1-p*.6),0,7);ctx.fill()}
  ctx.restore()}
 // Non-stompable shooters. Blue = a single-eyed ice crystal, green = a round thorn-puff with a wide grin. Both stay spiky so spikes always mean "do not stomp".
 function drawThorn(e,x,y){const angry=e.fierce&&!reduced.matches,t=worldTime*(angry?.009:.006)+e.phase,blue=e.type===1;
@@ -1268,7 +1073,7 @@ function drawThorn(e,x,y){const angry=e.fierce&&!reduced.matches,t=worldTime*(an
   ctx.shadowColor="#2f9fd6";const p=Math.sin(t*1.6)*(angry?6:3);
   ctx.fillStyle="#e9fbff";ctx.strokeStyle="#123e6e";ctx.lineWidth=1.8;
   for(const [a,l] of[[-Math.PI/2,34+p],[0,31-p],[Math.PI,31-p],[Math.PI/2,28+p],[-Math.PI/4,26],[-3*Math.PI/4,26]]){const c=Math.cos(a),n=Math.sin(a);ctx.beginPath();ctx.moveTo(c*14-n*6,n*14+c*6);ctx.lineTo(c*(14+l*.75),n*(14+l*.75));ctx.lineTo(c*14+n*6,n*14-c*6);ctx.closePath();ctx.fill();ctx.stroke()}
-  const g=ctx.createLinearGradient(-20,-22,20,22);g.addColorStop(0,"#d9f8ff");g.addColorStop(.5,"#3fb1e6");g.addColorStop(1,"#164a86");
+  const g=ctx.createLinearGradient(-20,-22,20,22);(e.fierce?["#f1d4ff","#7a3ee8","#1f0a5e"]:["#d9f8ff","#3fb1e6","#164a86"]).forEach((c,i)=>g.addColorStop(i/2,c));
   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(21,0);ctx.lineTo(0,24);ctx.lineTo(-21,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;
   ctx.strokeStyle="#ffffff88";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(0,24);ctx.moveTo(-21,0);ctx.lineTo(21,0);ctx.stroke();
   ctx.fillStyle="#fff";ctx.beginPath();ctx.ellipse(0,0,12,9,0,0,7);ctx.fill();ctx.strokeStyle="#123e6e";ctx.lineWidth=2;ctx.stroke();
@@ -1276,10 +1081,10 @@ function drawThorn(e,x,y){const angry=e.fierce&&!reduced.matches,t=worldTime*(an
   ctx.strokeStyle="#123e6e";ctx.lineWidth=3;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-13,-10);ctx.lineTo(-3,-6);ctx.moveTo(13,-10);ctx.lineTo(3,-6);ctx.stroke();
  }else{
   ctx.shadowColor="#4f9a2c";ctx.rotate(Math.sin(t*.7)*.12);const out=Math.sin(t*1.8)*(angry?5:2);
-  ctx.fillStyle="#f4ffd0";ctx.strokeStyle="#173a22";ctx.lineWidth=1.6;
+  ctx.fillStyle=e.fierce?"#ffe36b":"#f4ffd0";ctx.strokeStyle=e.fierce?"#560312":"#173a22";ctx.lineWidth=1.6;
   for(let i=0;i<12;i++){const a=i*Math.PI/6,c=Math.cos(a),n=Math.sin(a),r=22,l=13+(i%2)*6+out;ctx.beginPath();ctx.moveTo(c*r-n*5,n*r+c*5);ctx.lineTo(c*(r+l),n*(r+l));ctx.lineTo(c*r+n*5,n*r-c*5);ctx.closePath();ctx.fill();ctx.stroke()}
   ctx.rotate(-Math.sin(t*.7)*.12);
-  const g=ctx.createRadialGradient(-7,-9,2,0,0,26);g.addColorStop(0,"#e4ff8a");g.addColorStop(.55,"#58a82f");g.addColorStop(1,"#1d4a22");
+  const g=ctx.createRadialGradient(-7,-9,2,0,0,26);(e.fierce?["#ffc2a0","#e0283a","#560312"]:["#e4ff8a","#58a82f","#1d4a22"]).forEach((c,i)=>g.addColorStop([0,.55,1][i],c));
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,23,0,7);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
   for(const s of[-1,1]){ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(s*9,-7,6.5,0,7);ctx.fill();ctx.strokeStyle="#173a22";ctx.lineWidth=1.6;ctx.stroke();ctx.fillStyle="#ff5a1f";ctx.beginPath();ctx.arc(s*9+Math.tanh((player.x-e.x)/85)*2,-7+Math.tanh((player.y-e.y)/90)*2,3.2,0,7);ctx.fill();ctx.fillStyle="#1a0620";ctx.beginPath();ctx.arc(s*9+Math.tanh((player.x-e.x)/85)*2,-7+Math.tanh((player.y-e.y)/90)*2,1.4,0,7);ctx.fill()}
   ctx.fillStyle="#2a0724";ctx.beginPath();ctx.moveTo(-14,7);ctx.quadraticCurveTo(0,22,14,7);ctx.quadraticCurveTo(0,10,-14,7);ctx.fill();
@@ -1746,7 +1551,7 @@ gems.forEach(g=>{if(!g.got&&!throughPlatform(g)&&Math.hypot(player.x-g.x,player.
  if(player.chain&&dir===1&&player.vx>0)player.boost=upgrades.chain?CHAIN_MS_UP:CHAIN_MS;
  updateHud();addBurst(g.x,g.y,"#fff1a0",18);ring(g.x,g.y,"#fff6b0",40,4);stars(g.x,g.y,"#ffeaa0",5);if(shards===SHARDS_NEEDED){if(player.chain)player.boost+=1000;sfx("open");ring(player.x,player.y,"#8df7ff",90,5)}visualFx("collect");sfx("gem");}})
 if(heart&&!heart.got&&Math.hypot(player.x-heart.x,player.y-heart.y)<34){heart.got=true;hearts.add(level);lives++;updateHud();addBurst(heart.x,heart.y,"#ff7fa8",36);ring(heart.x,heart.y,"#ff9fc4",100,6);sfx("heart");stars(heart.x,heart.y,"#fff",9);}
-enemies.forEach(e=>{if(e.dead)return;if(e.type===2&&!e.armored){e.fs=Math.max(0,(e.fs??500+e.phase*90)-dt);if(e.fs<=0&&fireSpit(e))e.fs=2600;}if(e.type===5){e.pt-=dt;if(e.pt<=0){if(e.ph===0){e.ph=1;e.pt=380}else if(e.ph===1){if(!e.flying)e.sides=[e.x,2*e.cx-e.x];e.ph=3;e.pt=e.hid;e.dest=Math.abs(player.x-e.sides[0])<=Math.abs(player.x-e.sides[1])?0:1}else if(e.ph===3){e.ph=2;e.pt=380;e.at=e.dest;if(e.flying)e.baseX=e.sides[e.at]}else{e.ph=0;e.pt=e.vis;if(!e.flying)e.phase=Math.asin(Math.max(-1,Math.min(1,(e.sides[e.at]-e.cx)/e.range)))-worldTime*e.speed;voidShots(e)}}e.intang=e.ph!==0;if(e.intang){if(e.flying)e.x=e.baseX;else if(e.ph===2)e.x=e.sides[e.at];return}}e.x=e.baseX+Math.sin(worldTime*e.speed+e.phase)*e.range;const reach=Math.abs(player.x-e.x),overlapX=reach<34,previousFeet=prevPlayerY+22,currentFeet=landingY+22,enemyTop=e.y-30;const stomp=e.canStomp&&reach<54&&landingVy>0&&previousFeet<=e.y+14&&currentFeet>=enemyTop-12;if(stomp&&!player.dashFrame){kill(e,2);dashReady=true;updateHud();dust(e.x,e.y+16,12);player.y=e.y-40;player.vy=-.48;player.ground=false;player.inv=Math.max(player.inv,350);player.jumps=0;player.dash=0;visualFx("hit");return}if(player.dashFrame){if(reach<44&&Math.abs(player.y-e.y)<44)kill(e,3);return}if(!overlapX)return;const verticalOverlap=landingY+22>e.y-18&&landingY-24<e.y+18;if(!verticalOverlap)return;if(player.stomped&&player.chain>=3&&!e.armored&&e.type!==5){kill(e,0);return}if(player.inv>0)return;player.vy=-.22;player.ground=false;player.inv=700;player.vx=-player.face*.24;lives--;updateHud();lifeLost();if(lives<=0){end(false);return}addBurst(player.x,player.y,"#ff6fba",16);addBurst(e.x,e.y,"#fff0a0",8)});
+enemies.forEach(e=>{if(e.dead)return;if(e.type===2&&!e.armored){e.fs=Math.max(0,(e.fs??500+e.phase*90)-dt);if(e.fs<=0&&fireSpit(e))e.fs=e.fierce?1900:2800;}if(e.type===5){e.pt-=dt;if(e.pt<=0){if(e.ph===0){e.ph=1;e.pt=380}else if(e.ph===1){if(!e.flying)e.sides=[e.x,2*e.cx-e.x];e.ph=3;e.pt=e.hid;e.dest=Math.abs(player.x-e.sides[0])<=Math.abs(player.x-e.sides[1])?0:1}else if(e.ph===3){e.ph=2;e.pt=380;e.at=e.dest;if(e.flying)e.baseX=e.sides[e.at]}else{e.ph=0;e.pt=e.vis;if(!e.flying)e.phase=Math.asin(Math.max(-1,Math.min(1,(e.sides[e.at]-e.cx)/e.range)))-worldTime*e.speed;voidShots(e)}}e.intang=e.ph!==0;if(e.intang){if(e.flying)e.x=e.baseX;else if(e.ph===2)e.x=e.sides[e.at];return}}e.x=e.baseX+Math.sin(worldTime*e.speed+e.phase)*e.range;const reach=Math.abs(player.x-e.x),overlapX=reach<34,previousFeet=prevPlayerY+22,currentFeet=landingY+22,enemyTop=e.y-30;const stomp=e.canStomp&&reach<54&&landingVy>0&&previousFeet<=e.y+14&&currentFeet>=enemyTop-12;if(stomp&&!player.dashFrame){kill(e,2);dashReady=true;updateHud();dust(e.x,e.y+16,12);player.y=e.y-40;player.vy=-.48;player.ground=false;player.inv=Math.max(player.inv,350);player.jumps=0;player.dash=0;visualFx("hit");return}if(player.dashFrame){if(reach<44&&Math.abs(player.y-e.y)<44)kill(e,3);return}if(!overlapX)return;const verticalOverlap=landingY+22>e.y-18&&landingY-24<e.y+18;if(!verticalOverlap)return;if(player.stomped&&player.chain>=3&&!e.armored&&e.type!==5){kill(e,0);return}if(player.inv>0)return;player.vy=-.22;player.ground=false;player.inv=700;player.vx=-player.face*.24;lives--;updateHud();lifeLost();if(lives<=0){end(false);return}addBurst(player.x,player.y,"#ff6fba",16);addBurst(e.x,e.y,"#fff0a0",8)});
 // Shadow shots: aimed once when a Voidling appears, slow enough to read. A light blast breaks one, a dash cuts through, anything else costs a life.
 eshots=eshots.filter(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.x<camera-60||q.x>camera+W+60||q.y<-VIEW_TOP-40||q.y>H+80||player.dying>0)return false;const b=bolts.find(m=>!m.hit&&Math.hypot(m.x-q.x,m.y-q.y)<20);if(b){b.hit=true;addBurst(q.x,q.y,"#c9a6ff",10);return false}if(Math.hypot(player.x-q.x,player.y-q.y)>22)return true;if(player.dash>0){addBurst(q.x,q.y,"#c9a6ff",10);return false}if(player.inv>0)return true;player.vy=-.22;player.ground=false;player.inv=700;player.vx=-player.face*.24;lives--;updateHud();lifeLost();if(lives<=0){end(false);return false}addBurst(player.x,player.y,"#ff6fba",16);return false});
 bolts.forEach(b=>{if(b.hit)return;b.x+=dt*(b.speed||.9)*b.dir;b.life-=dt;if(boss)bossBolt(b);if(b.hit)return;for(const e of enemies){if(!e.dead&&!e.intang&&Math.abs(e.x-b.x)<(34+(b.radius||9))&&Math.abs(e.y-b.y)<(40+(b.radius||9))){if(e.armored){addBurst(e.x,e.y,"#ffd36a",8);monsterSound(e,"hit");b.hit=true;return}e.maxhp??=e.hp;e.hp-=b.damage;
@@ -2008,7 +1813,7 @@ function nextLevel(){
  visualFx("level");sfx("level");
  const keep={chain:player.chain,boost:player.boost,stomped:player.stomped},restore=()=>Object.assign(player,keep);
  if(homeLevel>=0){const speed=player.vx;travel(level+1);player.vx=speed;restore();return}
- rewardStage();let cleared=level+1,speed=player.vx;split(cleared);saveProg();level++;shards=0;initLevel();restore();
+ rewardStage();let cleared=level+1,speed=player.vx;split(cleared);saveProg();level++;shards=0;initLevel();restore();if(boss&&player.chain)player.boost=3370; // the arena always opens with the same speed time
  let reward=null;
  if(level===1 && upgrades.jumps<2){upgrades.jumps=2;reward={icon:"✦",title:"DOUBLE JUMP",hint:"Jump again in mid-air."}}
  if(level===5 && upgrades.spell<1){upgrades.spell=1;reward={icon:"✧",title:"QUICK LIGHT",hint:"Light bolts travel faster, reach farther and deal more damage. Fire more rapidly."}}

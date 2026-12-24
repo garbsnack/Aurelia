@@ -1,0 +1,62 @@
+// Collector route builder: all 18 shards and all ten eggs on every level. Run after tests/solve.cjs.
+const run=require('./game.cjs'),fs=require('node:fs')
+const boss=fs.readFileSync('tests/collector.txt','utf8').trim().split('\n').at(-1)
+run(()=>{
+ sound=false;prefs.nonstop=false
+ const nothing=()=>{}
+ sfx=monsterSound=addBurst=ring=stars=dust=updateHud=burstPlate=eggToast=eggFinale=nothing
+ const advance=nextLevel,out={rows:[],log:[]}
+ const copy=()=>({player:{...player,safe:{...player.safe},trail:[]},enemies:enemies.map(e=>({...e})),got:gems.map(g=>g.got),bolts:bolts.map(b=>({...b})),eshots:eshots.map(q=>({...q})),camera,worldTime,shards,score,lives,dashReady,egg,flag:flag&&flag.got,heart:heart&&heart.got,eggs:new Set(eggs),hearts:new Set(hearts),checkpoint,warned:portal.warned,pt:portal.t})
+ const paste=s=>{player={...s.player,safe:{...s.player.safe},trail:[]};enemies=s.enemies.map(e=>({...e}));gems.forEach((g,i)=>g.got=s.got[i]);bolts=s.bolts.map(b=>({...b}));eshots=s.eshots.map(q=>({...q}));camera=s.camera;worldTime=s.worldTime;shards=s.shards;score=s.score;lives=s.lives;dashReady=s.dashReady;egg=s.egg;if(flag)flag.got=s.flag;if(heart)heart.got=s.heart;eggs=new Set(s.eggs);hearts=new Set(s.hearts);checkpoint=s.checkpoint;portal.warned=s.warned;portal.t=s.pt;particles=[]}
+ const key=a=>{const d=a/3|0;kb.r=d===0;kb.l=d===2;if(a%3===1)jump();if(a%3===2)dash()}
+ function beam(stride,width){
+  nextLevel=nothing
+  const start=copy(),need=!!egg,i=level
+  let nodes=[{s:start,path:''}]
+  for(let depth=0;depth<900;depth++){
+   const next=new Map()
+   for(const n of nodes)for(let a=0;a<9;a++){
+    const p0=n.s.player
+    if(a%3===2&&(!upgrades.dash||!n.s.dashReady))continue
+    if(a%3===1&&p0.jumps>=upgrades.jumps)continue
+    paste(n.s);key(a)
+    let done=false
+    for(let j=0;j<stride;j++){
+     if(kb.l&&player.x<=60){lives=0;break}
+     if(shards>=18&&!egg&&player.x>=portal.x-25){done=true;break}
+     if(player.x>=portal.x-60&&(shards<18||egg))break
+     kb.fire=level!==0||player.chain!==2;worldTime+=STEP;update(STEP);particles.length=0
+     if(!active||lives<=0)break
+    }
+    const path=n.path+a
+    if(done)return{path,s:copy()}
+    if(!active||lives<=0)continue
+    const p=player,targets=gems.filter(g=>!g.got);if(egg)targets.push(egg);targets.sort((u,v)=>u.x-v.x)
+    const t=targets[0]||{x:portal.x,y:GATE_Y-30}
+    const score=shards*3000+(need&&!egg?9000:0)-Math.hypot(t.x-p.x,(t.y-p.y)*1.3)-(start.lives-lives)*2500-(p.dying>0?4000:0)+(p.jumps<upgrades.jumps?20:0)
+    const k=[p.x/14|0,p.y/18|0,Math.round(p.vy*5),p.jumps,p.dash>0?1:0,dashReady?1:0,shards,egg?1:0,lives].join()
+    const old=next.get(k)
+    if(!old||old.score<score)next.set(k,{s:copy(),path,score})
+   }
+   if(!next.size)break
+   nodes=[...next.values()].sort((a,b)=>b.score-a.score).slice(0,width)
+  }
+  paste(start);return null
+ }
+ startGame()
+ for(let i=0;i<23;i++){
+  if(level!==i)throw Error('out of step '+level)
+  const entry=copy();let route,stride
+  for(const [st,w] of[[10,60],[10,250],[8,600],[12,900],[6,900],[10,2000]]){paste(entry);route=beam(stride=st,w);if(route)break}
+  if(!route){out.log.push('FAILED level '+(i+1));break}
+  paste(entry);nextLevel=advance
+  let played=''
+  for(const a of route.path){played+=a;key(+a);for(let j=0;j<stride&&level===i;j++){kb.fire=level!==0||player.chain!==2;runTime+=STEP;worldTime+=STEP;update(STEP)}}
+  for(let j=0;j<600&&level===i;j++){if(j%stride===0){played+='0';kb.r=true;kb.l=false}kb.fire=level!==0||player.chain!==2;runTime+=STEP;worldTime+=STEP;update(STEP)}
+  if(level===i){out.log.push('STUCK level '+(i+1));break}
+  if(!active)$('#upgradeGo')?.click()
+  out.rows.push(stride+' '+played);out.log.push('L'+(i+1)+' ok lives '+lives+' eggs '+eggs.size)
+  console.log(out.log.at(-1))
+ }
+ return out
+}).then(o=>{console.log(o.log.at(-1));if(o.rows.length!==23)process.exit(1);fs.writeFileSync('tests/collector.txt',[...o.rows,boss].join('\n')+'\n')})
