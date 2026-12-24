@@ -33,3 +33,5 @@ Run `node tests/gates.cjs` to check the common gate height, spawn and portal ali
 ## Ny banlayout eller nya monster
 
 PLATFORMS och MONSTERS i development.html styr banorna. Efter en ändring: `node tests/solve.cjs` (lägger ut shards och skriver fast.txt), sedan `node tests/solve-collector.cjs` (skriver collector.txt), därefter alla tester. Vyn mot bossen börjar alltid med 3370 ms fart.
+
+`node tests/devices.cjs` kontrollerar layouten på 19 skärmstorlekar samt paus och vändnotis i stående läge.

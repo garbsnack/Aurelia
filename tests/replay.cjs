@@ -34,7 +34,7 @@ run(({rows,nonstop,fast})=>{
    if(a%3===2)dash()
    for(let j=0;j<stride&&level===i;j++){
     // Release fire at two links to leave a stomper alive on level one.
-    kb.fire=level!==0||player.chain!==2
+    kb.fire=(level!==0||player.chain!==2)&&(fast||!(egg&&!egg.shell&&egg.y<0&&enemies.some(e=>e.flying&&!e.dead&&Math.abs(e.x-egg.x)<320)))
     const oldX=player.x,oldLives=lives,oldChain=player.chain
     if(!boss&&oldChain===(upgrades.chain?5:3))peak++
     ticks++;runTime+=STEP;worldTime+=STEP;update(STEP)

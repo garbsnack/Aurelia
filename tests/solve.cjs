@@ -1,13 +1,13 @@
 // Route and shard builder. Run after changing PLATFORMS or MONSTERS: node tests/solve.cjs [seed]
 // Level by level it finds a nonstop route with a beam search over the real physics, lays the 18 shards
-// along that route in formations (arcs, rows, high and deep singles) and writes SHARD_TABLE and tests/fast.txt.
+// spread out along that route, never closer than 140 px sideways, and writes SHARD_TABLE and tests/fast.txt.
 const run=require('./game.cjs'),fs=require('node:fs')
 const boss=fs.readFileSync('tests/fast.txt','utf8').trim().split('\n').at(-1)
 run(({seed,first})=>{
  sound=false;prefs.nonstop=true
  const nothing=()=>{}
  sfx=monsterSound=addBurst=ring=stars=dust=updateHud=burstPlate=nothing
- const STRIDE=5,out={table:[],rows:[],log:[]},advance=nextLevel
+ const SPACING=140,STRIDE=5,out={table:[],rows:[],log:[]},advance=nextLevel
  nextLevel=nothing
  const copy=()=>({player:{...player,safe:{...player.safe},trail:[]},enemies:enemies.map(e=>({...e})),got:gems.map(g=>g.got),bolts:bolts.map(b=>({...b})),eshots:eshots.map(q=>({...q})),camera,worldTime,shards,score,lives,dashReady,egg,flag:flag&&flag.got,heart:heart&&heart.got,eggs:new Set(eggs),hearts:new Set(hearts),checkpoint,warned:portal.warned,pt:portal.t})
  const paste=s=>{player={...s.player,safe:{...s.player.safe},trail:[]};enemies=s.enemies.map(e=>({...e}));gems.forEach((g,i)=>g.got=s.got[i]);bolts=s.bolts.map(b=>({...b}));eshots=s.eshots.map(q=>({...q}));camera=s.camera;worldTime=s.worldTime;shards=s.shards;score=s.score;lives=s.lives;dashReady=s.dashReady;egg=s.egg;if(flag)flag.got=s.flag;if(heart)heart.got=s.heart;eggs=new Set(s.eggs);hearts=new Set(s.hearts);checkpoint=s.checkpoint;portal.warned=s.warned;portal.t=s.pt;particles=[]}
@@ -68,27 +68,23 @@ run(({seed,first})=>{
  function choose(pts,aim,r){
   const limit=platforms.at(-1).x-10,avoid=[flag,heart].filter(Boolean)
   const flyers=flag?enemies.filter(e=>e.flying&&Math.abs(e.x-flag.x)<200):[]
-  const ok=([x,y],chosen)=>x>190&&x<limit&&y<520&&y>-130&&avoid.every(o=>Math.hypot(o.x-x,o.y-y)>100)&&flyers.every(o=>Math.hypot(o.x-x,o.y-y)>90)&&chosen.every(c=>Math.hypot(c[0]-x,c[1]-y)>58)&&(!egg||Math.hypot(egg.x-x,egg.y-y)>80)
+  const ok=([x,y],chosen)=>x>190&&x<limit&&y<520&&y>-130&&avoid.every(o=>Math.hypot(o.x-x,o.y-y)>100)&&flyers.every(o=>Math.hypot(o.x-x,o.y-y)>90)&&chosen.every(c=>Math.abs(c[0]-x)>=SPACING)&&(!egg||Math.hypot(egg.x-x,egg.y-y)>80)
   const near=t=>{let best=-1,d=1e9;pts.forEach((p,i)=>{const q=Math.hypot(p[0]-t.x,p[1]-t.y);if(q<d){d=q;best=i}});return{i:best,d}}
   const end=pts.findIndex(p=>p[0]>=limit),n=end<0?pts.length:end,start=pts.findIndex(p=>p[0]>300)
-  const sizes=[[3,1,2,3,3,1,3,2],[1,3,3,2,3,1,2,3],[2,3,1,3,2,3,1,3],[3,2,3,1,1,3,3,2]][level%4].slice()
   const hits=aim.map(t=>({...near(t),kind:t.kind})).filter(h=>h.d<60&&h.i>=0).sort((a,b)=>a.i-b.i)
   const chosen=[]
   // the first shard keeps the speed carried in from the level before
   if(level){const first=pts.find(p=>p[0]>=200);if(first&&ok(first,chosen))chosen.push(first)}
-  for(let k=0;k<sizes.length;k++){
-   const centre=start+(n-start)*(k+.5)/sizes.length,half=(n-start)/sizes.length*.55
-   const pool=hits.filter(h=>Math.abs(h.i-centre)<half&&h.kind!=='row'||(Math.abs(h.i-centre)<half&&r()<.35))
-   let at=pool.length?pool[r()*pool.length|0].i:Math.round(centre)
-   const m=Math.min(sizes[k],18-chosen.length),gap=21
-   let made=0
-   for(let o=0;o<12&&made<m;o++){
-    const off=m===2?[-.5,.5,-1.5,1.5,-2.5,2.5][o%6]:[0,-1,1,-2,2,-3,3,-4,4,-5,5,-6][o]
-    const i=Math.round(at+off*gap)
-    if(i>=0&&i<n&&ok(pts[i],chosen)){chosen.push(pts[i]);made++}
-   }
+  // one shard per stretch of the route, never in clumps: heights vary with the jumps the route takes
+  const left=18-chosen.length,from=chosen.length?chosen[0][0]+SPACING:300,step=(limit-from)/left
+  for(let k=0;k<left;k++){
+   const mid=from+step*(k+.5)
+   // a designed spot close to the middle of the stretch wins, else the route point nearest the middle
+   const aimed=hits.filter(h=>h.kind!=='row').map(h=>pts[h.i]).filter(p=>Math.abs(p[0]-mid)<step*.22&&ok(p,chosen))
+   let best=aimed.length?aimed[r()*aimed.length|0]:null
+   if(!best){let d=step*1.5;for(const p of pts){const q=Math.abs(p[0]-mid);if(q<d&&ok(p,chosen)){d=q;best=p}}}
+   if(best)chosen.push(best)
   }
-  for(let o=0;chosen.length<18&&o<4000;o++){const i=start+(r()*(n-start)|0);if(ok(pts[i],chosen)&&chosen.every(c=>Math.abs(c[0]-pts[i][0])>70))chosen.push(pts[i])}
   return chosen.slice(0,18).map(([x,y])=>[Math.round(x),Math.round(y)]).sort((a,b)=>a[0]-b[0])
  }
  startGame()

@@ -38,6 +38,8 @@ async function main(){
     if(i<=20)check(streak<=4,"hazard streak "+i)
    }
    if(i>=21)check(enemies.filter(e=>e.armored).length>=4,'late armor')
+   const xs=gems.map(g=>g.x).sort((a,b)=>a-b)
+   check(xs.every((x,k)=>!k||x-xs[k-1]>=139),'shards in a clump')
    check(gems.length===18&&gems.every(g=>g.x<platforms.at(-1).x&&portal.x-g.x>400),'gate clear')
    total+=enemies.length;flags+=+!!flag;hp+=+!!heart
    console.log(i,enemies.length,...[0,1,2,3,4,5].map(t=>enemies.filter(e=>e.type===t).length))

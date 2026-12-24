@@ -1,7 +1,7 @@
 const run=require('./game.cjs')
 run(()=>{
  sound=false
- const counts={patrol:0,stomp:0,hazard:0,armor:0,ghost:0}
+ const counts={patrol:0,stomp:0,hazard:0,armor:0,ghost:0,contact:0}
  const check=(v,m)=>{if(!v)throw Error(m+' level '+(level+1))}
  for(let i=1;i<=23;i++){
   __AMELYNE_QA_SET_LEVEL__(i)
@@ -31,6 +31,9 @@ run(()=>{
    }else{
     update(STEP);check(!target.dead&&lives===2,'hazard');counts.hazard++
    }
+   // full speed never kills on touch
+   fixture(target);target.dead=false;player.y=target.y;player.stomped=true;player.chain=upgrades.chain?5:3;player.boost=3000
+   update(STEP);check(!target.dead&&lives===2&&!player.chain,'speed contact');counts.contact++
    if(target.armored){
     fixture(target);player.x-=50;cast();update(STEP)
     check(!target.dead&&!bolts.length,'armor blocks')
