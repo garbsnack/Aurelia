@@ -4,6 +4,10 @@ Use Node.js with Playwright installed. Set CHROMIUM to the browser executable if
 
 ```sh
 node tests/check.cjs
+node tests/checkpoints.cjs
+node tests/replay.cjs --nonstop
+node tests/replay.cjs --nonstop 844x390
+node tests/replay.cjs --nonstop 1280x517
 node tests/replay.cjs
 node tests/replay.cjs tests/collector.txt
 git show acb0e26a4efe61dec7090ad537d51247e6dec8de:development.html > tests/baseline.tmp
@@ -12,7 +16,7 @@ node tests/perf.cjs tests/baseline.tmp development.html
 
 The harness serves the local HTML in a fresh browser context with QA or admin enabled. It blocks other requests, checks local record keys and injects access to the game closure in memory only. The inventory columns give level, total enemies and counts by type 0 to 5.
 
-The replay drives the fixed 120 Hz physics loop with movement, jump, dash and automatic casting. Each row ends at a portal or the boss defeat. The first number gives ticks per input. Codes 0–2 move right, 3–5 release movement and 6–8 move left. Within each group the actions are coast, jump and dash. The collector returns from level 23 to level 2 before heading forward again. Both routes click Play after upgrades. Elapsed simulation time excludes menus and the post-victory sequence.
+The replay drives the fixed 120 Hz physics loop with movement, jump, dash and held fire (released on level one at two links for the first stomp). Each row ends at a portal or the boss defeat. The first number gives ticks per input. Codes 0–2 move right, 3–5 release movement and 6–8 move left. Within each group the actions are coast, jump and dash. The collector returns from level 23 to level 2 before heading forward again. Default runs click Play after upgrades. With --nonstop there must be no upgrade pauses. The mobile tests use the same 23 stages and separate boss inputs for each arena width. The fast route must clear all 23 stages without losing speed links, taking damage or stopping, with over 98% of physics ticks at the maximum unlocked speed. Elapsed simulation time excludes menus and the post-victory sequence.
 
 The benchmark samples requestAnimationFrame intervals on levels 1, 23 and 24, discarding 20 warm-up frames per scene. Run on an idle machine. Audio is muted and no device-specific mobile performance is measured.
 

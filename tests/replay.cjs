@@ -2,13 +2,23 @@
 // then input codes. Direction = floor(code/3) (right, neutral, left).
 // Remainder 0/1/2 = coast/jump/dash. Fire whenever ready.
 const run=require('./game.cjs')
-const file=process.argv[2]||'tests/fast.txt'
+const file=process.argv.slice(2).find(a=>a.endsWith('.txt'))||'tests/fast.txt'
 const rows=require('node:fs').readFileSync(file,'utf8').trim().split('\n')
-run(rows=>{
+const mobile=process.argv.slice(2).find(a=>/^\d+x\d+$/.test(a))
+let context={}
+if(mobile){
+ const [width,height]=mobile.split('x').map(Number)
+ context={viewport:{width,height},isMobile:true,hasTouch:true}
+ const route=require('./mobile-boss.json')[mobile]
+ if(!route||rows.length!==24)throw Error('Unsupported mobile route')
+ rows[23]='16 '+route
+}
+run(({rows,nonstop})=>{
+ prefs.nonstop=nonstop
  sound=false
  startGame()
  const assert=(ok,msg)=>{if(!ok)throw Error(msg+' level '+(level+1)+' x '+player.x+' shards '+shards+' lives '+lives)}
- let ticks=0,deep=0,count=0,popups=0,atBoss=0
+ let peak=0,damage=0,stalls=0,drops=0,ticks=0,deep=0,count=0,popups=0,atBoss=0
  const visited=new Set(),phases=new Set()
  for(const row of rows){
   const [stride,actions]=row.split(' '),i=level
@@ -24,9 +34,16 @@ run(rows=>{
    if(a%3===1)jump()
    if(a%3===2)dash()
    for(let j=0;j<stride&&level===i;j++){
-    if(player.spell<=0)cast()
+    // Release fire at two links to leave a stomper alive on level one.
+    kb.fire=level!==0||player.chain!==2
+    const oldX=player.x,oldLives=lives,oldChain=player.chain
+    if(!boss&&oldChain===(upgrades.chain?5:3))peak++
     ticks++;runTime+=STEP;worldTime+=STEP;update(STEP)
-    if(boss)phases.add(boss.s)
+    if(!boss){
+     if(lives<oldLives)damage++
+     if(level===i&&player.x<=oldX)stalls++
+     if(player.chain<oldChain)drops++
+    }else phases.add(boss.s)
     assert(lives>0,'Game over')
    }
   }
@@ -38,10 +55,11 @@ run(rows=>{
   }
   console.log(i+1,'->',level+1,lives,eggs.size)
  }
- kb.l=kb.r=false
+ kb.fire=kb.l=kb.r=false
  for(let j=0;j<550&&active;j++){worldTime+=STEP;update(STEP);ticks++}
  assert(!active&&$('.panel.deluxe')&&boss.rn===2,'No victory')
- assert(count===414&&deep===37&&popups===7&&visited.size===24,'Inventory')
+ assert(count===414&&deep===37&&popups===(nonstop?0:7)&&visited.size===24,'Inventory')
  if(rows.length>24)assert(eggs.size===10,'Eggs')
- return {count,deep,popups,eggs:eggs.size,lives,atBoss:atBoss/120,total:ticks/120,phases:[...phases]}
-},'qa',undefined,rows).then(console.log)
+ if(rows.length===24)assert(!stalls&&!damage&&!drops&&peak/atBoss>.98,'speed regression')
+ return {damage,stalls,drops,peak:peak/atBoss,count,deep,popups,eggs:eggs.size,lives,atBoss:atBoss/120,total:ticks/120,phases:[...phases]}
+},'qa',undefined,{rows,nonstop:process.argv.includes('--nonstop')},{context}).then(console.log)

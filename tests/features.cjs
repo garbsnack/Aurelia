@@ -23,7 +23,12 @@ async function touch(page){
  await send('touchStart',right)
  await send('touchEnd')
  assert.deepEqual(await state(),[false,false,1])
- console.log('touch OK')
+ const fire=await page.locator('#spell').boundingBox()
+ await send('touchStart',{x:fire.x+fire.width/2,y:fire.y+fire.height/2,id:3})
+ assert.equal(await page.evaluate(()=>testGame('for(let i=0;i<32;i++)update(STEP);bolts.length')),2)
+ await send('touchEnd')
+ assert.equal(await page.evaluate(()=>testGame('holding("spell")')),false)
+ console.log('touch and hold fire OK')
 }
 async function main(){
  await run(()=>{
@@ -42,15 +47,36 @@ async function main(){
   showBoard()
   check($('#localBests summary').textContent.includes('00:04.0')&&document.querySelectorAll('#localBests .brow').length===24,'board')
   $('#boardClose').click()
-  startGame();end(false);check(!$('#revive'),'no host')
-  let ok,cancel
-  window.__plat={rewardedReady:()=>true,rewarded:(a,b)=>{ok=a;cancel=b}}
-  offerRevive();$('#revive').click();cancel();ok()
+  startGame()
+  for(let n=0;n<3;n++){
+   end(false)
+   check($('#revive').textContent.includes('CONTINUE HERE'),'standalone continue')
+   $('#revive').click()
+   check(active&&lives===1&&assisted,'free resume')
+  }
+  let ok,cancel,ready=false
+  window.__plat={rewardedReady:()=>ready,rewarded:(a,b)=>{ok=a;cancel=b}}
+  end(false);$('#revive').click()
+  check(!active&&!adOpen&&!ok,'host loading')
+  ready=true
+  $('#revive').click();cancel();ok()
   check(!active&&!adOpen&&!$('#revive').disabled,'cancel')
   $('#revive').click();ok();ok()
   check(active&&lives===1&&assisted&&!adOpen,'reward')
   saveBest(1,5);check(readBests().levels[0]===1000,'assisted')
-  console.log('local PB and host callbacks OK')
+  for(let i=0;i<24;i++){
+   level=i;upgrades=gearFor(i);initLevel()
+   lives=0;end(false)
+   const btn=$('#revive'),rect=btn.getBoundingClientRect()
+   check(rect.height>0&&rect.top>=0&&rect.bottom<=innerHeight,'continue visibility '+(i+1))
+   btn.click();ok()
+   check(lives===1&&active&&level===i,'continue level '+(i+1))
+  }
+  openOptions()
+  $('#options [name=nonstop]').click()
+  $('#options button').click()
+  check(prefs.nonstop,'nonstop setting')
+  console.log('24 death screens, repeated free resume, PB and host callbacks OK')
  },'isolated',undefined,null,{context:{viewport:{width:844,height:390},hasTouch:true,isMobile:true},before:touch})
  await run(()=>{
   sound=false

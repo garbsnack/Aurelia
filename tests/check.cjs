@@ -21,6 +21,10 @@ async function main(){
   let total=0,shots=0,fixed=0,flags=0,hp=0
   for(let i=1;i<=23;i++){
    go(i)
+   const allowed=i<5?[0]:i<9?[0,1]:i<12?[2,3]:i<17?[2,3,4]:i<21?[1,2,4]:[4,5]
+   check(enemies.every(e=>allowed.includes(e.type)),'chapter')
+   if(i>=21)check(enemies.filter(e=>e.armored).length>=12,'late armor')
+   check(gems.length===18&&gems.every(g=>g.x<platforms.at(-1).x&&portal.x-g.x>400),'gate clear')
    total+=enemies.length;flags+=+!!flag;hp+=+!!heart
    console.log(i,enemies.length,...[0,1,2,3,4,5].map(t=>enemies.filter(e=>e.type===t).length))
    for(const e of enemies){
@@ -56,6 +60,7 @@ async function main(){
    update(STEP)
    check(!egg&&eggs.has(n-1),'ordinary egg contact')
   }
+  check(lives>10&&$('#lives').textContent.includes(String(lives)),'uncapped hearts')
   go(12)
   player.jumps=3;dash();jump()
   while(player.dash>0)update(STEP)
@@ -68,6 +73,8 @@ async function main(){
   const advance=()=>{for(let i=0;i<300&&boss.shield;i++)update(STEP)}
   for(let phase=1;phase<=3;phase++){
    advance();check(boss.ph===phase&&!boss.shield,'phase')
+   bossBolt({x:boss.x,y:boss.y})
+   check(player.chain===0,'boss speed')
    bossDamage(100)
   }
   for(const gate of [28,14]){
