@@ -39,3 +39,5 @@ PLATFORMS och MONSTERS i development.html styr banorna. Efter en ändring: `node
 `node tests/realms.cjs` kontrollerar svävande och spruckna plattformar, studssvampar och gejsrar. FEATURES räknas som PLATFORMS: kör solve.cjs och solve-collector.cjs efter ändring.
 
 `node tests/spawns.cjs` dör vid varje plattform och kontrollerar återkomsten. `node tests/nooks.cjs` kontrollerar att ägg och checkpoints inte går att ta utan att vända. Båda tar några minuter.
+
+`node tests/refresh.cjs` kontrollerar att spelet går lika fort på 30–360 Hz.

@@ -85,6 +85,10 @@ async function main(){
   player.jumps=3;dash();jump()
   while(player.dash>0)update(STEP)
   check(player.jumps===1&&player.vy<0,'dash jump')
+  // the dash never replaces the ground
+  Object.assign(player,{y:120,vy:0,ground:false,x:platforms[1].x-60});enemies=[];const spent=dashReady
+  for(let i=0;i<70;i++){player.y=120;player.vy=0;update(STEP)}
+  check(!spent&&!dashReady,'no dash without ground');player.y=platforms[0].y-34;player.x=200;for(let i=0;i<8;i++)update(STEP);check(dashReady,'ground gives the dash back')
   kb.r=true;dispatchEvent(new Event('blur'));check(!keys.r,'blur')
   const safe={x:180,y:platforms[0].y-34}
   player.safe=safe;end(false);$('#revive').click()
