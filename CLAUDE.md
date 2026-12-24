@@ -6,7 +6,7 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
-V67 fd1f137d1b6e0f6dfb72c867ed6cebdf83a38b38. Återställningsgrenar backup/amelyne-v67, backup/amelyne-v66, backup/amelyne-v65, backup/amelyne-v64, backup/amelyne-v63, backup/amelyne-v62 och backup/amelyne-v56. Hämta separat kopia med git show fd1f137:development.html > Amelyne-V67.html.
+V68 440d5495eacd5a554e2d0bc68e0e5fa0e7b79fb0. Återställningsgrenar backup/amelyne-v68, backup/amelyne-v67, backup/amelyne-v66, backup/amelyne-v65, backup/amelyne-v64, backup/amelyne-v63, backup/amelyne-v62 och backup/amelyne-v56. Hämta separat kopia med git show 440d549:development.html > Amelyne-V68.html.
 
 Node.js och Playwright i Chromium. Se tests/README.md. Kör från projektroten. Använd isolerade tester utan riktiga rekord.
 
@@ -14,7 +14,16 @@ Node.js och Playwright i Chromium. Se tests/README.md. Kör från projektroten. 
     node tests/replay.cjs
     node tests/replay.cjs tests/collector.txt
 
-V65 klarade båda rutterna genom 24 banor med överförda liv och fyra liv kvar. Full fart till boss 311,28 s, seger 338,03 s. Samlarrutt med portalåterbesök och 10 ägg 787,36 s. 414 shards varav 37 djupa, 309 monster, 8 hjärtan, 6 checkpoints. Båda testlägena fungerade.
+V68 klarade 24 banor med 414 shards varav 37 djupa. Tre fullfartsrutter med Nonstop upgrades nådde bossen på 294,60 s. Inga skador, stopp eller tappade pluppar före bossen, maxfart 98,7 %. Seger 322,12 s på dator. Samlarrutt med 10 ägg och 7 uppgraderingspauser 770,17 s, 17 liv kvar. 358 monster, 85 pansar, 8 hjärtan, 6 checkpoints.
+
+    node tests/replay.cjs --nonstop
+    node tests/replay.cjs --nonstop 844x390
+    node tests/replay.cjs --nonstop 1280x517
+    node tests/checkpoints.cjs
+
+## V68
+
+Shards förlänger aktiv kedja framåt. Släpp eld vid två pluppar på första banan och stompa för tredje. Håll FIRE eller Enter för automateld. Musikmenyn har Nonstop upgrades, annars gäller Play. Bossträffar ger ingen fart. Endast pansar och spöken på 21–23. Alla 29 slutplattformsshards är omplacerade. Guldportaler med blå virvel. Ingen livsgräns. Fortsätt efter varje game over. Belöningsannonser från värden, gratis på fristående GitHub Pages, fortsatt spel utan rekord. Alla sex checkpoints testade både direkt och efter banbyte.
 
 Bevara V51-shardljudet, gemensam färg på aktiva fartpluppar, tredje pluppen enbart via stomp före uppgradering, hoppbuffring och hopp efter dash. Inga äggledtrådar eller automatisk respawn. Portalbesök återställer monster. Båda runomgångarna vid 28 och 14 HP kräver tre dashträffar var. Ingen skada genom skölden.
 
@@ -24,7 +33,7 @@ V66 räckte inte på användarens iPhone. V67 släpper kvarvarande textfokus nä
 
 ## V66
 
-Ingen automatisk fokus på start- eller omstartsknappen på pekskärmar. Kör node tests/keyboard.cjs och node tests/features.cjs. Båda godkända i Chromium. Mobiltest visade startfokus i V65 och inget i V66. Fysiskt iOS-tangentbord ej verifierat. Senaste fullständiga spelrutterna kördes i V65.
+Ingen automatisk fokus på start- eller omstartsknappen på pekskärmar. Kör node tests/keyboard.cjs och node tests/features.cjs. Båda godkända i Chromium. Mobiltest visade startfokus i V65 och inget i V66. Fysiskt iOS-tangentbord ej verifierat. 
 
 ## V65
 
