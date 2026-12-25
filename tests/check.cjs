@@ -124,7 +124,7 @@ async function main(){
   }
   check(boss.s==='die','kill')
   retryBoss();check(!boss&&level===22,'retry')
-  nextLevel();check(boss.ph===0&&!boss.rn&&boss.hits===20,'reset')
+  nextLevel();check(boss.ph===0&&!boss.rn&&boss.hits===24,'reset')
   const notes=[]
   tone=(...args)=>notes.push(args)
   sound=true;sfx('gem');sound=false

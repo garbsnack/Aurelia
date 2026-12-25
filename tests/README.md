@@ -45,3 +45,7 @@ PLATFORMS och MONSTERS i development.html styr banorna. Efter en ändring: `node
 Banorna ritas i `node tests/levels.cjs` (PLATFORMS, MONSTERS, FEATURES och hunts skrivs därifrån till development.html, översikt i levels.svg i tempmappen). Därefter `solve.cjs`, `solve-boss.cjs`, `solve-collector.cjs` och alla tester.
 
 `PART=/tmp/rader node tests/solve-collector.cjs` sparar färdiga rader; kör igen med färre rader för att bara räkna om resten.
+
+## Balans
+
+`node tests/balance.cjs` mäter skador per bana (`LEVELS=1-23 SEEDS=20 SIGMA=90`; 23 banor tar cirka 10 minuter, dela gärna i två körningar). `node tests/balance-boss.cjs` mäter bossen. Jämför före och efter varje banändring: kurvan ska stiga per kapitel och ingen bana ska sticka ut.
