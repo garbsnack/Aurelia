@@ -51,9 +51,9 @@ run(({seed,first})=>{
  function targets(r){const list=[{x:200,y:GATE_Y-34,kind:'row'}];let last=''
   for(let i=0;i<platforms.length-1;i++){
    const a=platforms[i],b=platforms[i+1],gx=(a.x+a.w+b.x)/2,hi=Math.min(a.y,b.y),lo=Math.max(a.y,b.y)
-   const kinds=['arc','high','low',...(level>0&&!b.glide?['dip','dip']:[])].filter(k=>k!==last)
-   const kind=b.glide?'low':kinds[r()*kinds.length|0];last=kind
-   list.push({x:gx,y:kind==='arc'?hi-105:kind==='high'?hi-(upgrades.jumps>1?215:150):kind==='dip'?Math.min(470,lo+40):hi-55,kind})
+   const kinds=['arc','high','low',...(level>0?['dip','dip']:[])].filter(k=>k!==last)
+   const kind=kinds[r()*kinds.length|0];last=kind
+   list.push({x:gx,y:kind==='arc'?hi-105:kind==='high'?hi-(upgrades.jumps>1?215:150):kind==='dip'?Math.min(480,lo+40):hi-55,kind})
    if(i){const m=enemies.find(e=>!e.flying&&e.canStomp&&e.x>a.x&&e.x<a.x+a.w)
     list.push(m&&r()<.5?{x:m.x+30,y:m.y-95,kind:'stomp'}:{x:a.x+a.w*(.25+r()*.5),y:a.y-36,kind:'row'})}
   }

@@ -41,3 +41,5 @@ PLATFORMS och MONSTERS i development.html styr banorna. Efter en ändring: `node
 `node tests/spawns.cjs` dör vid varje plattform och kontrollerar återkomsten. `node tests/nooks.cjs` kontrollerar att ägg och checkpoints inte går att ta utan att vända. Båda tar några minuter.
 
 `node tests/refresh.cjs` kontrollerar att spelet går lika fort på 30–360 Hz.
+
+Banorna ritas i `node tests/levels.cjs` (PLATFORMS, MONSTERS, FEATURES och hunts skrivs därifrån till development.html, översikt i levels.svg i tempmappen). Därefter `solve.cjs`, `solve-boss.cjs`, `solve-collector.cjs` och alla tester.

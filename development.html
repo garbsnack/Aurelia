@@ -452,7 +452,7 @@ const chapters=[
 const levels=chapters.flatMap((ch,ci)=>ch.names.map((name,j)=>({name,chapter:ch.chapter,chapterIndex:ci,stage:j+1,baseLength:3300+ci*250+j*110,length:3300+ci*250+j*110,sky1:ch.sky1,sky2:ch.sky2,sun:ch.sun,ground:ch.ground,seed:ch.seed+j*13,difficulty:Math.round((ci*4+j+1)*1.45)})));
 let player, platforms, gems, enemies, portal, upgrades={jumps:1,spell:0,dash:0,chain:0},lives=3;
 let dashReady=true;
-const CHAIN_SPEED=[1,1.18,1.28,1.38,1.46,1.54],CHAIN_MS=2400,CHAIN_MS_UP=4000,DASH_MS=220,DASH_CD=1000,DASH_V=.95;
+const CHAIN_SPEED=[1,1.18,1.28,1.38,1.46,1.54],CHAIN_MS=2400,CHAIN_MS_UP=4000,DASH_MS=220,DASH_CD=450,DASH_V=.95;
 const GATE_Y=328,WORLD_H=540,STEP=1000/120,VIEW_TOP=140,VIEW_H=750;
 const TOUCH=matchMedia("(pointer:coarse)").matches,GLOW=TOUCH?0:1,FX=TOUCH?.55:1;if(TOUCH)document.documentElement.classList.add("touch");addEventListener("keydown",e=>{if(e.key&&e.key.length<=6&&!e.isTrusted===false)document.documentElement.classList.add("kbd")},{once:true});
 const QP=parseFloat(new URLSearchParams(location.search).get("q"))||0;let maxD=QP||3,slow=0,frames=0;
@@ -478,66 +478,84 @@ function gearFor(i){return{jumps:i>=7?3:i>=1?2:1,spell:i>=16?3:i>=13?2:i>=5?1:0,
 function jumpReach(jumps,rise){let y=0,vy=-.82,x=0,used=1;for(let t=0;t<6000;t+=STEP){vy+=.0024*STEP;y+=vy*STEP;x+=.264*STEP;if(vy>=0&&used<jumps){vy=-.78;used++}if(vy>0&&y>=-rise)break}return x+26}
 const HEART_LEVELS=[2,5,8,11,14,17,19,22];
 let heart=null,boss=null;
-// Hand-checked layout of levels 1-23: x, y, width, glide gap before. The first and last platform hold the two portals.
+// Layout of levels 1-23: x, y, width. Drawn in tests/levels.cjs, where every level has a shape and an idea of its own; change it there.
 const PLATFORMS=[
-[[-100,328,430,0],[428.5,372.9,293,0],[826.4,382.5,291,0],[1216.1,370.8,301,0],[1621.8,378.6,291,0],[2017.6,381.4,299,0],[2410.7,379.2,296,0],[2807.8,328,520,0]],
-[[-100,328,430,0],[501.7,369.3,281,0],[957,388.8,283,0],[1415.1,378.8,287,0],[1866.6,362.4,279,0],[2313.2,388.8,287,0],[2767.9,388.8,277,0],[3208.7,328,520,0]],
-[[-100,328,430,0],[497.7,370.7,269,0],[943.4,347.6,276,0],[1393.7,346.3,274,0],[1840.2,367.7,267,0],[2287.7,352.6,274,0],[2749.7,368.3,281,0],[3204.9,328,520,0]],
-[[-100,328,430,0],[514.3,372.8,257,0],[958.8,364.9,268,0],[1419.7,374.6,261,0],[1872.7,362,256,0],[2312.1,374.5,262,0],[2759.1,388.8,261,0],[3204.7,356.2,255,0],[3650.6,328,520,0]],
-[[-100,328,430,0],[522.7,374.4,237,0],[959.4,352.2,245,0],[1399.9,379.9,251,0],[1853.2,388.8,236,0],[2285.9,388.8,238,0],[2712.5,388.8,252,0],[3163,352,247,0],[3606.1,328,520,0]],
-[[-100,328,430,0],[522.7,378.7,248,0],[967.5,376.3,261,0],[1423.4,388.8,261,0],[1870.7,373.6,248,0],[2295.5,351.5,249,0],[2739.3,382.7,256,0],[3170.2,351.7,251,0],[3619.9,328,520,0]],
-[[-100,328,430,0],[522.2,382.2,233,0],[964,388.8,250,0],[1402.5,350.2,245,0],[1846,384.4,233,0],[2280.4,388.8,233,0],[2698.4,343.1,233,0],[3118.8,311.8,230,0],[3549.6,341.5,247,0],[3982.2,328,520,0]],
-[[-100,328,430,0],[609.4,386.6,221,0],[1120.6,388.8,218,0],[1618.4,360.8,231,0],[2140.5,352.2,221,0],[2635.4,388.8,221,0],[3133.6,352.7,237,0],[3639.9,322.6,235,0],[4168,371.4,238,0],[4683.7,328,520,0]],
-[[-100,328,430,0],[618.5,388.8,209,0],[1120.4,388.8,225,0],[1631.6,388.8,210,0],[2132.6,388.8,209,0],[2627.8,355.8,216,0],[3129.1,363.4,204,0],[3631.8,388.8,211,0],[4140.4,388.8,212,0],[4655.7,328,520,0]],
-[[-100,328,430,0],[639.3,388.8,197,0],[1140.6,388.8,194,0],[1638,344,197,0],[2127.7,323.9,198,0],[2643.1,331.4,203,0],[3157,355.4,208,0],[3679.7,388.8,192,0],[4165.6,388.8,203,0],[4667.2,388.8,192,0],[5156,328,520,0]],
-[[-100,328,430,0],[607.1,388.8,215,0],[1106.5,352.5,216,0],[1599.9,326.7,213,0],[2117.2,367.6,216,0],[2624.1,388.8,221,0],[3123.9,388.8,218,0],[3639.5,388.8,227,0],[4150.3,343.4,224,0],[4664.7,319.2,217,0],[5167.8,328,520,0]],
-[[-100,328,430,0],[630.9,388.8,200,0],[1164.4,375.1,159.6,0],[1642.5,363.1,230,0],[2178.4,354.6,201,0],[2692.4,329.4,205,0],[3210.8,385.4,195,0],[3712.8,327.6,206,0],[4229.3,297.1,211,0],[4734.8,316,208,0],[5256.6,328,520,0]],
-[[-100,328,430,0],[644.8,388.8,197,0],[1151.6,359.8,200,0],[1678.7,298.9,173.2,0],[2186.1,350.8,198,0],[2692.3,348.6,187,0],[3224.4,326.8,153.6,0],[3681.3,301.7,190,0],[4177.9,291.6,189,0],[4687.3,331.7,189,0],[5177.1,313.9,184,0],[5668.7,328,520,0]],
-[[-100,328,430,0],[665.6,388.8,190,0],[1213.4,387.6,166,0],[1732.7,341.4,190,0],[2255.2,335.8,190,0],[2785.3,382.3,190,0],[3338.8,377.4,145,0],[3819.9,355.8,190,0],[4335.7,329.5,230,0],[4896,291.6,190,0],[5415.1,333,190,0],[5913.2,328,520,0]],
-[[-100,328,430,0],[657.2,388.8,190,0],[1181.4,388.8,230,0],[1754.5,359.9,190,0],[2270.2,291.6,190,0],[2789.6,291.6,190,0],[3316.2,305.5,190,0],[3835.3,291.6,190,0],[4349.4,291.6,230,0],[4910.4,303.3,190,0],[5440.4,291.6,190,0],[5971.6,328,520,0]],
-[[-100,328,430,0],[651.3,388.8,170,0],[1172,388.8,173.2,0],[1687.2,380.2,192,0],[2194.6,387.6,172,0],[2718,388.8,145,0],[3209.5,388.8,185,0],[3711.2,378,192,0],[4224.7,388.8,170,0],[4718.8,388.8,230,0],[5257.8,388.8,180,0],[5747.9,336,184,0],[6238.8,328,520,0]],
-[[-100,328,430,0],[660.4,388.8,190,0],[1171.8,388.8,230,0],[1746.7,346,145,0],[2251.5,388.8,190,0],[2763.9,388.8,190,0],[3280,341,190,0],[3824.5,291.6,145,0],[4322.1,291.6,190,0],[4843.6,345.7,230,0],[5415.7,388.8,190,0],[5930.1,388.8,190,0],[6445.5,328,520,0]],
-[[-100,328,430,0],[681.2,388.8,190,0],[1235.9,388.8,173.2,0],[1774.9,363.9,190,0],[2306.2,359.8,190,0],[2835.1,311.4,190,0],[3354,291.6,230,0],[3938.9,291.6,190,0],[4483.4,301.7,190,0],[5018.1,291.6,190,0],[5563.8,291.6,230,0],[6153.4,327.2,190,0],[6691.8,328,520,0]],
-[[-100,328,430,0],[672.8,388.8,190,0],[1195.3,340.2,230,0],[1788.4,335.5,190,0],[2441.3,291.6,190,1],[2986.3,291.6,190,0],[3539.1,363.7,190,0],[4090,328.1,185,0],[4654.5,291.6,190,0],[5211.7,346,190,0],[5771.6,377,190,0],[6419.7,317.5,230,1],[7003.3,322.1,190,0],[7557.1,328,520,0]],
-[[-100,328,430,0],[678,306.4,190,0],[1273.7,291.6,166,0],[1832.7,308.8,190,0],[2497.5,320,190,1],[3057.2,299.8,190,0],[3649.6,379.5,145,0],[4156.2,299.7,230,0],[4767,352.4,190,0],[5297.4,291.6,190,0],[5846.1,291.6,190,0],[6508.5,291.6,230,1],[7096.3,291.6,190,0],[7653.4,328,520,0]],
-[[-100,328,430,0],[674.8,315.1,230,0],[1247.1,294.6,190,0],[1792.1,291.6,190,0],[2454.4,291.6,230,1],[3023.7,291.6,190,0],[3574,291.6,190,0],[4136.9,291.6,173.2,0],[4697.1,291.6,190,0],[5241.7,331.8,190,0],[5797.1,388.8,230,0],[6499.5,388.8,190,1],[7037.1,388.8,190,0],[7567,328,520,0]],
-[[-100,328,430,0],[663.7,320.1,230,0],[1246.7,333.3,190,0],[1775.9,291.6,190,0],[2445.5,325.2,230,1],[3024.8,291.6,190,0],[3584.6,291.6,190,0],[4133,361.7,230,0],[4712.6,388.8,190,0],[5267.9,388.8,190,0],[5800.6,356.7,230,0],[6385.9,317.1,190,0],[7043.5,291.6,190,1],[7595.1,291.6,190,0],[8135.3,328,520,0]],
-[[-100,328,430,0],[680,325.5,230,0],[1273.7,374.3,190,0],[1823.8,353,190,0],[2476.7,315.3,230,1],[3073.1,291.6,190,0],[3616.1,291.6,190,0],[4164.6,320.8,230,0],[4754.5,350.3,190,0],[5288.8,291.6,190,0],[5846.3,310.4,230,0],[6448.2,329.4,190,0],[7122.4,388.8,190,1],[7685,388.8,190,0],[8242.3,328,520,0]]
+[[-100,328,430],[428,350,300],[818,300,180],[1099.8,245,420],[1620.8,290,240],[1950.8,350,180],[2249.6,385,400],[2739.6,328,520]],
+[[-100,328,430],[434.8,280,260],[794.3,340,230],[1123.8,400,220],[1527.4,450,330],[1983.8,360,210],[2294.9,265,260],[2654.4,328,520]],
+[[-100,328,430],[510,240,230],[861.3,380,300],[1329.5,230,220],[1670.8,390,260],[2101.6,250,210],[2430.6,340,250],[2873.8,328,520]],
+[[-100,328,430],[489,390,230],[825.9,310,200],[1132,220,200],[1501.8,130,330],[2026.4,220,200],[2348,310,200],[2758.8,400,230],[3133.4,328,520]],
+[[-100,328,430],[528.7,420,170],[815.8,440,150],[1079.7,425,240],[1494.3,340,360],[2054.3,440,160],[2328.2,420,150],[2595.3,440,240],[3004.9,328,520]],
+[[-100,328,430],[469.8,280,240],[864.4,370,190],[1209,460,180],[1645.7,470,350],[2174.1,440,170],[2511.4,340,200],[2843.3,230,230],[3228.8,328,520]],
+[[-100,328,430],[494.9,230,220],[852.4,360,210],[1223.7,240,200],[1561.2,370,220],[1943.7,260,230],[2340.2,330,200],[2705.1,230,200],[3042.6,360,210],[3427.3,328,520]],
+[[-100,328,430],[521.1,430,210],[873.6,370,170],[1186.1,310,200],[1528.6,250,180],[1851.1,190,170],[2217.1,130,320],[2778.3,420,200],[3119.4,340,220],[3485.6,328,520]],
+[[-100,328,430],[576.4,300,200],[930,230,210],[1304.8,310,190],[1827.6,420,300],[2346.3,190,210],[2721.1,280,200],[3088.3,420,220],[3588.3,200,220],[4071.1,328,520]],
+[[-100,328,430],[552,170,200],[895.7,215,170],[1209.4,265,170],[1523.8,320,170],[1838.2,375,200],[2182.6,430,220],[2661.9,180,200],[3027.7,250,170],[3406,330,190],[3837.4,328,520]],
+[[-100,328,430],[487.5,330,120],[864,210,200],[1229.4,360,110],[1579.9,270,140],[1885.3,430,150],[2290.4,300,200],[2637.6,170,110],[3012.2,340,140],[3301.7,240,170],[3754.2,328,520]],
+[[-100,328,430],[520.2,410,200],[843.6,330,190],[1156.4,240,180],[1564.4,150,360],[2126.5,150,200],[2528.6,150,360],[3135.8,240,180],[3448.9,330,200],[3782,410,190],[4148.3,328,520]],
+[[-100,328,430],[624,230,170],[983.1,160,150],[1500.6,420,190],[1916.8,450,180],[2318.5,430,170],[2774.7,290,150],[3108.8,170,170],[3572.8,430,180],[3977.9,440,200],[4382.7,270,160],[4858.4,328,520]],
+[[-100,328,430],[694,430,170],[1104,390,180],[1641,440,150],[2031,400,320],[2708,450,160],[3105.6,390,150],[3612.6,440,170],[4020.2,380,150],[4530.7,450,180],[4948.3,390,160],[5447.7,328,520]],
+[[-100,328,430],[632.8,230,150],[969.3,390,170],[1421.3,180,140],[1747.8,420,180],[2227.4,310,170],[2566.9,220,180],[2993.4,400,150],[3309.4,270,150],[3705.9,440,190],[4061,300,150],[4531.3,328,520]],
+[[-100,328,430],[542.1,350,160],[900.4,240,150],[1249.8,140,160],[1777.3,450,170],[2131.9,465,150],[2464.7,450,160],[2809.3,465,180],[3283.6,330,140],[3646.7,220,150],[4022.2,130,170],[4523,300,160],[4895.1,328,520]],
+[[-100,328,430],[674.6,300,180],[1042.6,290,200],[1571.4,170,150],[1910.4,170,330],[2607.9,400,190],[2986.9,400,150],[3453.4,220,160],[3801.4,210,180],[4348.9,390,170],[4706.9,380,150],[5187.5,270,170],[5551.2,328,520]],
+[[-100,328,430],[668.5,420,170],[1021.6,350,160],[1364.7,280,150],[1698.8,215,150],[2086.7,165,170],[2578.9,140,320],[3227.6,165,150],[3626.6,215,150],[3971.2,280,160],[4326.8,350,160],[4682.4,420,170],[5163.1,328,520]],
+[[-100,328,430],[549.6,190,170],[967.7,400,160],[1273.1,180,150],[1745.6,410,330],[2285.7,200,150],[2683.8,430,170],[3001.7,230,150],[3390.3,420,160],[3756.8,190,160],[4164.9,390,170],[4486.1,220,150],[4958.6,400,160],[5346.5,328,520]],
+[[-100,328,430],[649.4,420,170],[981.4,320,150],[1295.1,240,150],[1767.6,430,160],[2087.9,310,150],[2398.2,190,150],[2786.8,440,170],[3117.9,330,150],[3429.9,230,170],[3819.1,160,200],[4243.1,400,160],[4564.2,290,160],[5035.9,328,520]],
+[[-100,328,430],[502.3,350,210],[896.5,300,170],[1280.1,370,180],[1674.4,270,170],[2100.7,390,190],[2532,230,170],[2996.9,420,180],[3438.5,190,170],[3942,440,200],[4425.5,170,170],[4963,430,180],[5335,260,190],[5795.4,328,520]],
+[[-100,328,430],[603.5,250,210],[972.2,170,160],[1294.2,130,180],[1736.6,150,160],[2190,230,170],[2532.8,340,190],[2894,430,160],[3317.7,465,340],[3938.3,440,170],[4266.2,350,160],[4582.4,240,190],[5021.8,160,160],[5479.5,290,200],[5847.3,328,520]],
+[[-100,328,430],[481.5,140,200],[852.4,180,160],[1209.7,240,180],[1588,310,160],[1972.1,390,190],[2409.9,460,170],[2870,470,360],[3515.8,450,160],[3904.3,350,180],[4289.9,250,160],[4655.5,150,190],[5161.3,430,180],[5611.1,300,170],[5951.2,328,520]]
 ];
 // Monsters, designed level by level. One word per platform between the portals: the letters stand on the platform,
 // after "+" hovers over the gap that follows. p purple, f fire (stomp) · b frost, g thorn (spikes) · a armored (dash) · v voidling.
 // A capital letter is the upgraded kind: crowned, faster, and fire spits more often, voidlings shoot.
 const MONSTERS=[
 "p p p p p p",
-"p p p+p p p+p p",
+"p p+p p+p p p p",
 "p p+p p Pp+p p P+p",
-"p P+p Pp p+P p Pp p+p",
-"b p+p bp b p bp+p b",
-"bp b+p p bp+b p pb b+p",
-"b pB+p p bB bp+b P B+b p",
-"Bp b+B pP B+p b pB B+b Pb",
-"g p+p g+p p g+p p+p g p+p",
+"p P+p pP p+P p Pp p+p",
+"b p bp+b pb b p+b pb",
+"bp b+p p bp+b p bp b+p",
+"b pB+p p Pb bp P+p B+b p",
+"Pp b+B pP B+p b pB B+b Pb",
+"g p+g g+p p g+p p+g p p+p",
 "p g+g p+f f g+p g f+p g p+f",
 "g+p f G+p p g+f G p+g f+p G",
-"f p+f a g+p f+f G a+p g P+f",
-"f g+f p+F a f+g F+g p g+F f+f g",
-"F g+f p+F a+g F g+F g F+p a+f F",
+"f p+f a pg+p f Gf+G a+p g P+f",
+"f g+f p+F a f+g F+g p g+F Ff g",
+"F g+f p+F ap+g F g+F g F+p a+f F",
 "g F+f P F+g a F+F G f+F a+G F",
 "F+G p F+f a+F G F+P a F+g P G+F G+f",
-"b f+G p+b F g+f B+p a f+B P+g F b+p",
-"p+f B g+p F+b a P+G b+F f+p G a+f B+p",
-"F p+B g b F+a G+f b f+p P+G B a+F g+p",
-"B f+G a b F+p G+a F+p p+B F+g b a+P F+g",
-"v v+v a v v+v a v+V a V+v v a+v V+v",
-"v+v a V v+V a v+v a V+v v+v a V a+v V",
-"V a+V v a V+v a V+V v a+v V+V v a V+v"
+"b P+G p+b Pb g+p B+p a p+B P+g P b+p",
+"p+p B g+p P+b a PG+b P+p G p+a B+p p",
+"P p+B g bP P+a G+p b p+P G+B p a+P g+p",
+"B p+G a b+P p+G a+P P p+B P b+p a+P P+g",
+"v v+a v a v+v a+v V a+V V+v v a+v V+v",
+"v+v a V v+V a+v V a V+v v a+V v a+v V",
+"V a+V v a V+v a+V V V+v a a+v V+V v a+V"
 ];
 // Every realm bends the ground its own way. One word per spot: a letter and the platform it belongs to.
 // m drifts up and down · c cracks under a hesitating foot and drops · s carries a spring mushroom · g lets a geyser erupt in the gap that follows.
 // Keep them away from the checkpoint, the golden egg and the heart of the same level.
-const FEATURES={3:"m2",4:"m1 m3",5:"c3 c6",6:"c3 c6 c7",7:"c2 c4 c8",8:"c2 c4 c7 c8",9:"s4 s7",10:"s4 s8",11:"s2 s6",12:"s6 s8",
-13:"g4 g7",14:"g1 g5 g7",15:"g3 g7 c9",16:"g2 g5 g7 g9",17:"m2 m5 m8",18:"m2 m5 m9",19:"m3 m6 c8 m9",20:"m2 c5 m7 m10",
-21:"m2 c4 m6 c8",22:"c2 m4 c6 m9 c11",23:"m2 c6 m8 c10"};
+const FEATURES={3:"m2",
+ 4:"m5",
+ 5:"c3 c7",
+ 6:"c2 c5 c7",
+ 7:"c2 c4 c8",
+ 8:"c2 c4 c8",
+ 9:"s4 s7",
+ 10:"s6",
+ 11:"s2 s6",
+ 12:"s5 s8",
+ 13:"g4",
+ 14:"g1 g5 g7",
+ 15:"g3 g7 c9",
+ 16:"g2 g5 g7 g9",
+ 17:"m2 m5 m8",
+ 18:"m2 m7 m10",
+ 19:"m3 m6 c8 m10",
+ 20:"m2 c5 m7 m12",
+ 21:"m2 c4 m6 c8",
+ 22:"c2 m4 c6 m9 c11",
+ 23:"m2 c5 m8 c10"};
 const CRACK_MS=850,CRACK_BACK=3600,GEYSER={cycle:3200,warn:1900,burst:2600};
 const kindOf=c=>({m:"drift",c:"crack"})[c];
 let springs=[],geysers=[];
@@ -580,34 +598,34 @@ function geyserHits(){for(const g of geysers){const t=geyserAt(g);
 // 18 shards per level, spread out along a nonstop route through the real physics. Generated by tests/solve.cjs:
 // run it again (then tests/solve-collector.cjs) whenever PLATFORMS or MONSTERS change. Pairs are x,y.
 const SHARD_TABLE=[
-[300,294,437,225,574,260,712,206,850,349,988,213,1126,349,1263,246,1411,219,1539,125,1675,345,1812,271,1948,233,2085,253,2222,253,2358,299,2495,224,2686,345],
-[200,200,364,240,528,342,692,219,856,138,1020,206,1184,284,1314,156,1512,91,1676,254,1840,168,2070,187,2234,347,2398,130,2535,250,2772,269,2936,148,3151,292],
-[200,294,340,294,480,235,619,231,759,229,871,229,1235,327,1375,193,1515,74,1657,312,1797,182,2019,243,2237,325,2377,121,2517,194,2671,401,2796,336,3018,334],
-[200,294,376,303,552,135,841,336,968,517,1217,331,1402,225,1697,264,1879,257,2055,223,2301,186,2523,267,2699,281,2875,200,3051,279,3233,250,3403,217,3585,299],
-[200,294,394,317,589,109,783,341,977,438,1202,318,1396,82,1627,256,1770,413,1979,265,2174,326,2368,141,2562,361,2757,218,2951,264,3145,157,3339,210,3531,346],
-[200,294,367,299,534,425,701,260,850,333,1072,269,1238,342,1405,215,1572,114,1739,370,1906,136,2134,340,2313,246,2541,318,2717,517,3012,349,3179,421,3440,318],
-[200,294,382,307,565,257,747,237,929,362,1232,355,1582,215,1749,142,1931,277,2171,435,2383,283,2753,443,2936,378,3236,204,3446,99,3601,213,3734,209,3965,192],
-[200,200,464,422,741,233,968,290,1217,281,1445,365,1673,150,1900,340,2128,170,2389,320,2617,208,3024,156,3230,49,3522,399,3686,203,3913,138,4141,413,4369,245],
-[300,157,549,291,798,270,1047,119,1320,247,1591,279,1840,219,2089,170,2295,232,2498,316,2875,324,3124,228,3373,235,3622,368,3877,358,4126,355,4375,166,4624,250],
-[200,142,486,444,810,233,1056,271,1348,355,1633,341,1979,155,2225,213,2511,202,2796,218,3081,304,3373,321,3658,190,3944,226,4229,100,4514,298,4800,190,5058,301],
-[200,170,480,244,747,220,1020,79,1293,207,1566,263,1840,294,2134,259,2456,288,2681,272,2954,410,3361,279,3652,282,3925,272,4199,125,4472,154,4745,152,5018,189],
-[347,266,608,317,871,323,1132,247,1392,226,1658,329,1920,329,2183,164,2639,246,2905,90,3166,220,3429,320,3689,275,3952,275,4460,201,4722,320,4984,164,5246,175],
-[347,266,617,312,889,358,1192,252,1518,88,1817,177,2110,131,2401,317,2870,242,3146,128,3419,244,3689,162,3965,185,4389,226,4660,172,4935,171,5209,280,5552,246],
-[347,232,636,249,923,323,1211,342,1497,337,1945,246,2233,203,2520,282,2806,215,3093,283,3381,183,3756,286,4047,234,4334,296,4621,187,4910,258,5323,259,5757,112],
-[347,232,633,244,923,355,1220,344,1564,208,1965,294,2251,221,2629,295,2996,258,3281,62,3570,272,3856,133,4246,154,4584,258,4870,229,5156,201,5443,112,5734,258],
-[349,262,623,107,1086,220,1369,323,1643,183,1921,346,2194,116,2645,262,2918,355,3192,184,3658,284,3937,312,4417,272,4691,493,4965,216,5613,417,5954,270,6227,170],
-[200,294,456,250,868,355,1174,225,1480,327,1920,312,2227,275,2532,305,2974,286,3501,307,3806,157,4145,211,4529,148,4833,306,5138,315,5591,238,5898,146,6204,355],
-[347,235,666,175,1083,215,1440,357,1758,327,2075,204,2641,362,3044,288,3366,248,3762,79,4151,226,4498,258,4842,143,5233,227,5551,264,5868,116,6185,206,6551,178],
-[471,245,882,293,1257,306,1711,216,2087,274,2463,256,2816,325,3216,226,3592,160,4002,208,4377,294,4792,138,5128,186,5691,236,6070,311,6446,277,6910,145,7420,302],
-[201,294,541,279,1103,213,1462,291,1862,275,2260,255,2853,347,3165,137,3561,357,4077,237,4473,332,4945,240,5338,258,5735,147,6131,166,6528,253,7016,272,7572,209],
-[306,212,659,183,1063,199,1457,293,2000,226,2355,158,2883,304,3244,258,3948,193,4307,185,4660,199,5062,238,5454,239,5914,282,6264,334,6713,355,7196,281,7549,244],
-[202,212,548,342,1038,159,1456,299,2003,258,2422,180,2839,273,3258,258,3693,172,4094,272,4536,278,5094,209,5636,424,6050,264,6612,283,7033,248,7500,254,7918,118],
-[202,294,649,186,1097,164,1647,380,1992,209,2439,153,2887,204,3463,314,3987,238,4423,260,4871,200,5320,258,6003,184,6349,272,6799,194,7247,237,7695,267,8166,238]
+[300,160,436,316,574,182,711,316,849,182,986,90,1124,204,1262,82,1397,120,1558,217,1673,256,1813,182,1944,139,2086,160,2214,184,2359,257,2508,273,2633,351],
+[200,294,328,294,455,152,583,173,713,223,983,236,1111,155,1238,286,1366,163,1497,342,1624,272,1752,338,1879,348,2007,319,2168,244,2286,224,2444,159,2571,51],
+[200,294,337,294,473,249,610,96,747,206,883,100,1020,175,1178,227,1314,62,1469,76,1603,21,1724,251,1940,286,2076,211,2213,79,2350,252,2486,204,2678,306],
+[200,170,349,268,495,344,662,254,780,248,1038,273,1184,102,1336,72,1481,-84,1657,22,1803,-6,1949,133,2243,70,2389,82,2535,186,2681,334,2826,218,2942,281],
+[200,294,355,295,510,342,701,314,856,271,977,328,1166,206,1299,301,1421,411,1673,232,1827,63,1961,118,2137,301,2292,159,2450,284,2602,202,2757,323,2911,178],
+[200,170,373,322,622,174,829,202,959,262,1163,329,1314,247,1466,259,1703,515,1855,360,2007,436,2158,254,2362,406,2514,374,2665,204,2778,174,2969,122,3121,207],
+[200,294,340,294,480,392,722,196,862,60,1044,204,1202,191,1342,70,1466,199,1846,359,1976,154,2334,222,2550,296,2842,122,2954,4,3121,-6,3270,326,3409,252],
+[200,193,464,454,622,268,780,246,1132,386,1378,156,1536,63,1736,218,1894,53,2052,-130,2210,91,2368,-121,2526,-39,2663,461,2874,312,3060,135,3190,149,3427,330],
+[200,294,473,206,643,136,880,149,1102,91,1308,283,1530,281,1752,39,1952,297,2222,122,2447,82,2668,192,2933,246,3154,307,3376,216,3597,-67,3825,94,4047,154],
+[200,170,388,179,577,127,801,147,971,110,1144,300,1369,157,1557,64,1815,391,2189,311,2377,184,2565,174,2753,68,2957,21,3145,58,3333,234,3582,222,3771,128],
+[200,294,388,142,577,188,728,46,1099,181,1287,215,1527,97,1679,151,1934,326,2122,411,2371,137,2571,-35,2781,140,2969,177,3179,280,3367,75,3555,252,3743,182],
+[200,294,357,294,511,372,666,184,824,184,1028,218,1318,134,1473,114,1629,116,1916,116,2343,84,2498,86,2888,107,3106,116,3340,206,3711,235,3827,98,3981,266],
+[207,185,499,66,815,196,1132,52,1382,9,1650,301,1899,343,2138,416,2375,322,2630,84,2954,224,3303,136,3537,230,3770,304,4129,319,4369,236,4601,244,4836,257],
+[202,294,478,203,834,239,1044,265,1319,324,1594,240,2005,254,2368,292,2642,327,2921,249,3274,324,3562,514,3837,267,4140,219,4414,226,4736,416,5136,356,5411,232],
+[207,185,417,186,708,124,923,109,1135,93,1379,68,1593,114,1805,225,2016,293,2227,276,2440,197,2762,106,2974,94,3291,284,3648,277,3913,406,4239,207,4449,208],
+[207,185,397,185,724,284,1022,104,1213,67,1432,74,1638,113,2300,372,2784,274,3015,431,3213,431,3428,185,3624,169,3815,69,4006,46,4208,37,4458,91,4869,247],
+[349,262,620,202,952,117,1263,253,1534,102,1920,127,2240,136,2512,150,2784,250,3159,304,3431,185,3708,137,3998,208,4272,266,4714,337,5022,186,5262,152,5533,239],
+[200,294,466,314,818,292,1277,177,1537,227,1872,158,2108,131,2415,87,2609,95,2852,-33,3114,117,3401,67,3808,181,4104,159,4311,160,4549,198,4791,191,5015,149],
+[432,119,739,124,957,366,1443,119,1662,130,2093,322,2638,66,2859,61,3085,81,3275,81,3528,279,3747,219,4140,147,4414,197,4655,137,4897,200,5116,264,5334,294],
+[350,262,561,501,902,247,1151,254,1429,136,1607,131,1953,396,2304,296,2569,187,2777,168,2989,214,3250,222,3458,196,3708,79,4035,94,4243,104,4745,201,4982,219],
+[348,262,625,241,1036,149,1493,336,1873,236,2229,248,2498,180,2772,94,3120,278,3345,177,3632,156,3904,162,4180,406,4454,206,4728,176,5166,396,5440,338,5759,195],
+[202,294,493,340,830,39,1215,-39,1459,14,1917,57,2232,107,2545,96,2853,261,3172,327,3484,338,3874,305,4193,334,4507,350,4820,174,5206,127,5518,130,5830,225],
+[202,294,453,294,770,115,1202,105,1488,206,1774,276,2097,282,2382,329,2822,407,3247,386,3695,303,4107,284,4468,173,4881,116,5129,136,5385,258,5634,266,5934,267]
 ];
 function placeShards(r){const t=SHARD_TABLE[level]||[];gems=[];for(let i=0;i<t.length;i+=2)gems.push({x:t[i],y:t[i+1],got:false,phase:r()*6,kind:(i>>1)%3})}
 // Optional routes and checkpoints.
-// How demanding the approach to platform i is: wide gap for this gear, glide gap, climb, narrow landing and monsters on the way.
-function hardness(i){const f=platforms[i],q=platforms[i-1],reach=jumpReach(gearFor(level).jumps,q.y-f.y,false);let h=(f.x-(q.x+q.w))/reach*4+(f.glide?2:0)+Math.max(0,q.y-f.y)/60+(f.w<190?1:0);
+// How demanding the approach to platform i is: wide gap for this gear, climb, narrow landing and monsters on the way.
+function hardness(i){const f=platforms[i],q=platforms[i-1],reach=jumpReach(gearFor(level).jumps,q.y-f.y);let h=(f.x-(q.x+q.w))/reach*4+Math.max(0,q.y-f.y)/60+(f.w<190?1:0);
  enemies.forEach(e=>{if(!e.dead&&e.baseX>q.x-60&&e.baseX<f.x+f.w)h+=e.type===5?2.5:e.armored?2.2:e.flying?1.2:1});return h}
 const EGG_COL=[["#ffd3e8","#ff4f9a","#ffffff"],["#ffe2a8","#ff8a1f","#fff3c4"],["#fff6a8","#f2c400","#ff7a2a"],["#d6ffb0","#4fc83a","#ffffff"],["#b6ffe6","#14b890","#e8fff6"],["#b8f0ff","#1ba8e6","#ffffff"],["#c4d2ff","#4466f0","#ffe27a"],["#e6c8ff","#9a45e8","#ffffff"],["#ffc0c0","#e63a3a","#fff0b0"],["#e8e8f0","#7a809c","#ffd25a"]];
 const EGG_LEVELS=10,JUMP_TOP=[0,140,267,394];
@@ -624,26 +642,25 @@ const dmgOf=lv=>[2,3,4,6][Math.min(3,gearFor(lv).spell)];
 const baseHp=t=>t===4?20:t===5?2:t===0?2:t===2?3:t===1?(level>=13?4:3):6;
 const FLY_HP=t=>t===0?1:t===2?3:level>=5?Math.max(t===1?4:6,dmgOf(level)+1):(t===1?4:6);
 const FLAG_LEVELS=[2,6,10,14,18,22],BOUNCE=48,clashGems=fl=>fl.some(e=>gems.some(g=>Math.hypot(g.x-e.baseX,g.y-e.baseY)<85));
-const flyer=(x,y,range)=>{const t=level>=20?5:level>=8?2:0;return{x,y,baseX:x,baseY:y,range,phase:0,hp:FLY_HP(t),armored:false,canStomp:true,speed:.0016,dead:false,type:t,flying:true,ph:0,pt:1800,vis:1500,hid:1000,nb:0,at:0,sides:[x,x]}};
+const flyer=(x,y,range)=>{const t=level>=20?5:level>=16?0:level>=8?2:0;return{x,y,baseX:x,baseY:y,range,phase:0,hp:FLY_HP(t),armored:false,canStomp:true,speed:.0016,dead:false,type:t,flying:true,ph:0,pt:1800,vis:1500,hid:1000,nb:0,at:0,sides:[x,x]}};
 // Gaps wide enough for a flag, hardest first.
 function hardGaps(){const out=[];for(let i=2;i<platforms.length-2;i++){const q=platforms[i-1],f=platforms[i],gap=f.x-(q.x+q.w);if(gap>=150&&!q.kind&&!f.kind&&!springs.some(s=>s.on===i-1)&&!geysers.some(g=>Math.abs(g.x-f.x)<gap))out.push({i,q,f,gap,x:q.x+q.w+gap/2,top:Math.min(q.y,f.y),low:Math.max(q.y,f.y),sc:hardness(i)})}return out.sort((a,b)=>b.sc-a.sc)}
 // Sky: the flag sits at the top of the screen; flyers are stacked up to it, each within reach of a bounce from the one below.
-function skyFlag(ok){const J=gearFor(level).jumps,R=JUMP_TOP[J]+BOUNCE;for(const g of hardGaps()){const a=g.top-112,fy=-80,n=Math.max(1,Math.ceil((a-fy)/(R*.8))),step=(a-fy)/n;if(a-fy>R*.8*4||g.top-a>JUMP_TOP[J]*.85)continue;const fl=[];for(let k=0;k<n;k++)fl.push(flyer(g.x+(k%2?(k%4===1?1:-1)*80:0),a-k*step,26));const fx=fl[n-1].baseX;if(!ok(fx,fy)||clashGems(fl))continue;return{x:fx,y:fy,base:g.f,keep:true,fly:fl}}return null}
+function skyFlag(ok){const J=gearFor(level).jumps,R=JUMP_TOP[J]+BOUNCE;for(const g of hardGaps()){const a=g.top-112,fy=-80,n=Math.max(1,Math.ceil((a-fy)/(R*.8))),step=(a-fy)/n;if(a-fy<110||a-fy>R*.8*4||g.top-a>JUMP_TOP[J]*.85)continue;const fl=[];for(let k=0;k<n;k++)fl.push(flyer(g.x+(k%2?(k%4===1?1:-1)*80:0),a-k*step,26));const fx=fl[n-1].baseX;if(!ok(fx,fy)||clashGems(fl))continue;return{x:fx,y:fy,base:g.f,keep:true,fly:fl}}return null}
 // Deep: the flag hangs far below the platforms, as deep as the gear can still climb out of, with a flying guard above it that must be shot first. Three jumps reach the very bottom.
 function deepFlag(ok){const J=gearFor(level).jumps,gt=GUARD(level);
  for(const g of hardGaps()){const fy=Math.min(535,Math.round(g.top-34+JUMP_TOP[J]*.8-35)),rise=fy+35-(g.top-34);if(fy<g.low+60||rise>JUMP_TOP[J]*.9||!(jumpReach(J,rise)>0)||g.gap/2>jumpReach(J,rise)*.8||!ok(g.x,fy))continue;const gd=[{x:g.x,y:fy-135,baseX:g.x,baseY:fy-135,range:32,phase:0,hp:FLY_HP(gt),armored:gt===4,canStomp:gt===0||gt===2,speed:.0016,dead:false,type:gt,flying:true,fixed:true}];if(clashGems(gd))continue;return{x:g.x,y:fy,base:g.f,keep:true,fly:gd}}return null}
 // Optional first-visit routes. Only a visible shell requires a dash.
-const hunts={
- 2:{x:2010,y:46},
- 4:{x:3010,y:-80,fly:[[3250,164],[3135,22]]},
- 6:{x:862,y:535},
- 8:{x:3150,y:-80},
- 10:{x:1195,y:-80,fly:[[1400,120,2]]},
- 12:{x:2026,y:535,shell:true,fly:[[1928,535,3],[2124,535,3]]},
- 15:{x:3411,y:535,shell:true},
- 18:{x:2410,y:-80,shell:true,fly:[[2640,95,2]]},
- 21:{x:5700,y:-80,shell:true,fly:[[5905,145,5]]},
- 23:{x:7217,y:535,shell:true,fly:[[6780,555,5],[7350,526,4]]}
+const hunts={2:{x:1921,y:186},
+ 4:{x:2653,y:535},
+ 6:{x:1517,y:535},
+ 8:{x:2658,y:47},
+ 10:{x:1452,y:-80,fly:[[1652,63,2]]},
+ 12:{x:3012,y:479,shell:true,fly:[[2914,479,3],[3110,479,3]]},
+ 15:{x:2870,y:535,shell:true},
+ 18:{x:2418,y:404,shell:true,fly:[[2618,242,0]]},
+ 21:{x:5239,y:-18,shell:true,fly:[[5439,91,5]]},
+ 23:{x:5476,y:535,shell:true,fly:[[5609,527,4]]}
 };
 // Every golden egg and checkpoint lies in a nook of solid rock that only opens to the right: whoever runs forward passes it by,
 // whoever wants it has to turn around. Walls stop the dash too.
@@ -715,7 +732,7 @@ function initLevel(){boss=null;bossBar();$("#leveltag").style.display="";const L
 if(level===BOSS_LEVEL){initBoss(L);return}
 player={x:100,y:GATE_Y-34,vx:0,vy:0,w:40,h:48,ground:true,inv:0,face:1,spell:0,jumps:0,air:0,buffer:0,boost:0,chain:0,stomped:false,dash:0};
 camera=0;worldTime=0;particles=[];bolts=[];eshots=[];dashReady=true;
-platforms=PLATFORMS[level].map(([x,y,w,glide],i,all)=>({x,y,w,h:i&&i===all.length-1?190:i?170:180,glide:!!glide}));
+platforms=PLATFORMS[level].map(([x,y,w],i,all)=>({x,y,w,h:i&&i===all.length-1?190:i?170:180}));
 const exit=platforms.at(-1);L.length=exit.x+545;
 platforms[0].y=exit.y=GATE_Y;placeFeatures();
 gems=[];enemies=[];
@@ -1425,7 +1442,7 @@ function jump(){if(!active||paused||player.dying>0)return;if(player.dash>0){play
 function cast(){if(!active||paused||player.dying>0)return;if(player.spell>0){player.queued=true;return}player.queued=false;const cooldown=[220,190,170,150][Math.min(3,upgrades.spell)];player.spell=cooldown;sfx("fire");visualFx("collect");const radius=upgrades.spell>=3?24:upgrades.spell>=2?15:upgrades.spell>=1?13:9;bolts.push({tier:Math.min(3,upgrades.spell),x:player.x+player.face*24,y:player.y-2,life:420+upgrades.spell*90,dir:player.face,damage:[2,3,4,6][Math.min(3,upgrades.spell)],pierce:upgrades.spell>=2,radius,speed:.9+upgrades.spell*.22});addBurst(player.x+player.face*20,player.y,BOLT_COL[Math.min(3,upgrades.spell)][3],6+Math.min(3,upgrades.spell)*2)}
 function dash(){
  if(!active||paused||player.dying>0||!upgrades.dash||!dashReady)return;
- dashReady=false;player.dashWait=boss?DASH_CD:450;player.dash=DASH_MS;player.bossDashHit=false;player.dashChainAwarded=false;player.inv=Math.max(player.inv,DASH_MS+(boss?500:90));player.trail=[];updateHud();sfx("dash");ring(player.x,player.y,"#ffb02e",90,7);dust(player.x-player.face*16,player.y,14,-player.face);
+ dashReady=false;player.dashWait=DASH_CD;player.dash=DASH_MS;player.bossDashHit=false;player.dashChainAwarded=false;player.inv=Math.max(player.inv,DASH_MS+90);player.trail=[];updateHud();sfx("dash");ring(player.x,player.y,"#ffb02e",90,7);dust(player.x-player.face*16,player.y,14,-player.face);
 }
 // Before Star Chain only a stomp can light the red third pip.
 function addChain(n){
@@ -1658,10 +1675,10 @@ function drawVoidling(e){const x=e.x-camera,y=e.y+Math.sin(worldTime*.004+e.phas
  for(let i=0;i<3;i++){const aa=t*.9+i*2.1;disc(ctx,Math.cos(aa)*30,Math.sin(aa)*18-4,2.2,"#d9c4ff")}
  ctx.restore()}
 
-function update(dt){player.lastX=player.x;player.lastY=player.y;player.dashFrame=player.dash>0;// In the levels the dash comes back on the ground, on a stomp or on smashed armour, so it can never replace the ground. The arena keeps its timer.
-if(!dashReady&&(player.dashWait-=dt)<=0&&(boss||player.ground)){if(upgrades.dash&&active){stars(player.x,player.y+14,"#ffb02e",5);tone(880,.09,"sine",.014)}dashReady=true;updateHud()}if(player.dying>0){player.dying-=dt;stepEffects(dt);if(player.dying<=0)respawn(player.safe);return}moveGround(dt);if(player.spell<=0&&(player.queued||kb.fire||holding("spell")))cast();if(player.ground&&!(player.dash>0)){const f=platforms[player.on];if(f&&!f.kind&&player.x>f.x+30&&player.x<f.x+f.w-30)player.safe={x:boss?player.x:Math.max(f.x+40,Math.min(player.x,f.x+f.w*.45)),y:f.y-34}}let L=levels[level],prevPlayerY=player.y,dir=(keys.r?1:0)-(keys.l?1:0);if(player.shelter){if(dir||bolts.length||!player.ground)player.shelter=false;player.inv=Math.max(player.inv,1500)}if(dir!==1)forward=false;player.vx+=(dir*.48-player.vx)*Math.min(1,dt*.012);if(dir)player.face=dir;player.x+=player.dash>0?player.face*DASH_V*dt:player.vx*dt*.55*CHAIN_SPEED[player.chain];if(player.boost>0){player.boost-=dt;if(player.boost<=0){player.chain--;if(player.chain>0)player.boost=upgrades.chain?CHAIN_MS_UP:CHAIN_MS;else player.stomped=false}if(Math.random()<.25)particles.push({x:player.x-player.face*20,y:player.y+8,vx:-player.face*2,vy:0,life:22,color:"#8ff6ff",r:3})}player.x=Math.max(20,Math.min(L.length-20,player.x));nookWalls(player.lastX);
+function update(dt){player.lastX=player.x;player.lastY=player.y;player.dashFrame=player.dash>0;// The dash comes back on the ground, on a stomp or on smashed armour, so it can never replace the ground.
+if(!dashReady&&(player.dashWait-=dt)<=0&&player.ground){if(upgrades.dash&&active){stars(player.x,player.y+14,"#ffb02e",5);tone(880,.09,"sine",.014)}dashReady=true;updateHud()}if(player.dying>0){player.dying-=dt;stepEffects(dt);if(player.dying<=0)respawn(player.safe);return}moveGround(dt);if(player.spell<=0&&(player.queued||kb.fire||holding("spell")))cast();if(player.ground&&!(player.dash>0)){const f=platforms[player.on];if(f&&!f.kind&&player.x>f.x+30&&player.x<f.x+f.w-30)player.safe={x:boss?player.x:Math.max(f.x+40,Math.min(player.x,f.x+f.w*.45)),y:f.y-34}}let L=levels[level],prevPlayerY=player.y,dir=(keys.r?1:0)-(keys.l?1:0);if(player.shelter){if(dir||bolts.length||!player.ground)player.shelter=false;player.inv=Math.max(player.inv,1500)}if(dir!==1)forward=false;player.vx+=(dir*.48-player.vx)*Math.min(1,dt*.012);if(dir)player.face=dir;player.x+=player.dash>0?player.face*DASH_V*dt:player.vx*dt*.55*CHAIN_SPEED[player.chain];if(player.boost>0){player.boost-=dt;if(player.boost<=0){player.chain--;if(player.chain>0)player.boost=upgrades.chain?CHAIN_MS_UP:CHAIN_MS;else player.stomped=false}if(Math.random()<.25)particles.push({x:player.x-player.face*20,y:player.y+8,vx:-player.face*2,vy:0,life:22,color:"#8ff6ff",r:3})}player.x=Math.max(20,Math.min(L.length-20,player.x));nookWalls(player.lastX);
 player.vy+=.0024*dt;
-if(player.dash>0){player.dash-=dt;player.vy=0;if(player.dash<=0)player.jumps=boss?0:Math.max(0,Math.min(player.jumps,upgrades.jumps-1))}
+if(player.dash>0){player.dash-=dt;player.vy=0;if(player.dash<=0)player.jumps=Math.max(0,Math.min(player.jumps,upgrades.jumps-1))}
 player.y+=player.vy*dt;
 // Preserve the actual in-air landing state before platform collision can zero vy or snap y.
 const landingY=player.y,landingVy=player.vy;
@@ -1681,7 +1698,7 @@ gems.forEach(g=>{if(!g.got&&!throughPlatform(g)&&Math.hypot(player.x-g.x,player.
  if(player.chain&&dir===1&&player.vx>0)player.boost=upgrades.chain?CHAIN_MS_UP:CHAIN_MS;
  updateHud();addBurst(g.x,g.y,"#fff1a0",18);ring(g.x,g.y,"#fff6b0",40,4);stars(g.x,g.y,"#ffeaa0",5);if(shards===SHARDS_NEEDED){if(player.chain)player.boost+=1000;sfx("open");ring(player.x,player.y,"#8df7ff",90,5)}visualFx("collect");sfx("gem");}})
 if(heart&&!heart.got&&Math.hypot(player.x-heart.x,player.y-heart.y)<34){heart.got=true;hearts.add(level);lives++;updateHud();addBurst(heart.x,heart.y,"#ff7fa8",36);ring(heart.x,heart.y,"#ff9fc4",100,6);sfx("heart");stars(heart.x,heart.y,"#fff",9);}
-enemies.forEach(e=>{if(e.dead)return;if(e.type===2&&!e.armored){e.fs=Math.max(0,(e.fs??500+e.phase*90)-dt);if(e.fs<=0&&fireSpit(e))e.fs=e.fierce?1900:2800;}if(e.type===5){e.pt-=dt;if(e.pt<=0){if(e.ph===0){e.ph=1;e.pt=380}else if(e.ph===1){if(!e.flying)e.sides=[e.x,2*e.cx-e.x];e.ph=3;e.pt=e.hid;e.dest=Math.abs(player.x-e.sides[0])<=Math.abs(player.x-e.sides[1])?0:1}else if(e.ph===3){e.ph=2;e.pt=380;e.at=e.dest;if(e.flying)e.baseX=e.sides[e.at]}else{e.ph=0;e.pt=e.vis;if(!e.flying)e.phase=Math.asin(Math.max(-1,Math.min(1,(e.sides[e.at]-e.cx)/e.range)))-worldTime*e.speed;voidShots(e)}}e.intang=e.ph!==0;if(e.intang){if(e.flying)e.x=e.baseX;else if(e.ph===2)e.x=e.sides[e.at];return}}e.x=e.baseX+Math.sin(worldTime*e.speed+e.phase)*e.range;const reach=Math.abs(player.x-e.x),overlapX=reach<34,previousFeet=prevPlayerY+22,currentFeet=landingY+22,enemyTop=e.y-30;const stomp=e.canStomp&&reach<54&&landingVy>0&&previousFeet<=e.y+14&&currentFeet>=enemyTop-12;if(stomp&&!player.dashFrame){kill(e,2);dashReady=true;updateHud();dust(e.x,e.y+16,12);player.y=e.y-40;player.vy=-.48;player.ground=false;player.inv=Math.max(player.inv,350);player.jumps=0;player.dash=0;visualFx("hit");return}if(player.dashFrame){if(reach<44&&Math.abs(player.y-e.y)<44){const plate=e.armored;kill(e,3);if(plate&&!boss){dashReady=true;updateHud()}}return}if(!overlapX)return;const verticalOverlap=landingY+22>e.y-18&&landingY-24<e.y+18;if(!verticalOverlap)return;if(player.inv>0)return;player.vy=-.22;player.ground=false;player.inv=700;player.vx=-player.face*.24;lives--;updateHud();lifeLost();if(lives<=0){end(false);return}addBurst(player.x,player.y,"#ff6fba",16);addBurst(e.x,e.y,"#fff0a0",8)});
+enemies.forEach(e=>{if(e.dead)return;if(e.type===2&&!e.armored){e.fs=Math.max(0,(e.fs??500+e.phase*90)-dt);if(e.fs<=0&&fireSpit(e))e.fs=e.fierce?1900:2800;}if(e.type===5){e.pt-=dt;if(e.pt<=0){if(e.ph===0){e.ph=1;e.pt=380}else if(e.ph===1){if(!e.flying)e.sides=[e.x,2*e.cx-e.x];e.ph=3;e.pt=e.hid;e.dest=Math.abs(player.x-e.sides[0])<=Math.abs(player.x-e.sides[1])?0:1}else if(e.ph===3){e.ph=2;e.pt=380;e.at=e.dest;if(e.flying)e.baseX=e.sides[e.at]}else{e.ph=0;e.pt=e.vis;if(!e.flying)e.phase=Math.asin(Math.max(-1,Math.min(1,(e.sides[e.at]-e.cx)/e.range)))-worldTime*e.speed;voidShots(e)}}e.intang=e.ph!==0;if(e.intang){if(e.flying)e.x=e.baseX;else if(e.ph===2)e.x=e.sides[e.at];return}}e.x=e.baseX+Math.sin(worldTime*e.speed+e.phase)*e.range;const reach=Math.abs(player.x-e.x),overlapX=reach<34,previousFeet=prevPlayerY+22,currentFeet=landingY+22,enemyTop=e.y-30;const stomp=e.canStomp&&reach<54&&landingVy>0&&previousFeet<=e.y+14&&currentFeet>=enemyTop-12;if(stomp&&!player.dashFrame){kill(e,2);dashReady=true;updateHud();dust(e.x,e.y+16,12);player.y=e.y-40;player.vy=-.48;player.ground=false;player.inv=Math.max(player.inv,350);player.jumps=0;player.dash=0;visualFx("hit");return}if(player.dashFrame){if(reach<44&&Math.abs(player.y-e.y)<44){const plate=e.armored;kill(e,3);if(plate){dashReady=true;updateHud()}}return}if(!overlapX)return;const verticalOverlap=landingY+22>e.y-18&&landingY-24<e.y+18;if(!verticalOverlap)return;if(player.inv>0)return;player.vy=-.22;player.ground=false;player.inv=700;player.vx=-player.face*.24;lives--;updateHud();lifeLost();if(lives<=0){end(false);return}addBurst(player.x,player.y,"#ff6fba",16);addBurst(e.x,e.y,"#fff0a0",8)});
 // Shadow shots: aimed once when a Voidling appears, slow enough to read. A light blast breaks one, a dash cuts through, anything else costs a life.
 eshots=eshots.filter(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.x<camera-60||q.x>camera+W+60||q.y<-VIEW_TOP-40||q.y>H+80||player.dying>0)return false;const b=bolts.find(m=>!m.hit&&Math.hypot(m.x-q.x,m.y-q.y)<20);if(b){b.hit=true;addBurst(q.x,q.y,"#c9a6ff",10);return false}if(Math.hypot(player.x-q.x,player.y-q.y)>22)return true;if(player.dash>0){addBurst(q.x,q.y,"#c9a6ff",10);return false}if(player.inv>0)return true;player.vy=-.22;player.ground=false;player.inv=700;player.vx=-player.face*.24;lives--;updateHud();lifeLost();if(lives<=0){end(false);return false}addBurst(player.x,player.y,"#ff6fba",16);return false});
 bolts.forEach(b=>{if(b.hit)return;b.x+=dt*(b.speed||.9)*b.dir;b.life-=dt;if(boss)bossBolt(b);if(b.hit)return;for(const e of enemies){if(!e.dead&&!e.intang&&Math.abs(e.x-b.x)<(34+(b.radius||9))&&Math.abs(e.y-b.y)<(40+(b.radius||9))){if(e.armored){addBurst(e.x,e.y,"#ffd36a",8);monsterSound(e,"hit");b.hit=true;return}e.maxhp??=e.hp;e.hp-=b.damage;
@@ -1698,7 +1715,7 @@ function renderBetween(){const k=acc/STEP,p=player,dx=p.x-p.lastX,dy=p.y-p.lastY
  const x=p.x,y=p.y,c=camera;p.x+=dx*k;if(!p.ground)p.y+=dy*k;if(!boss&&c>0&&c<levels[level].length-W)camera+=dx*k;render();p.x=x;p.y=y;camera=c}
 function loop(t){loopScheduled=false;if(!active||paused)return;refreshRunTimer();let ft=Math.min(100,Math.max(0,t-last));last=t;tune(ft);pace+=(ft-pace)*.06;const near=Math.round(ft/STEP)*STEP;if(Math.abs(pace-Math.round(pace/STEP)*STEP)<.3&&Math.abs(ft-near)<1.5){owed+=ft-near;ft=near;if(Math.abs(owed)>STEP){const d=Math.sign(owed)*STEP;ft=Math.max(0,ft+d);owed-=d}}acc+=ft;while(acc>=STEP&&active&&!paused){runTime+=STEP;sampleRace();worldTime+=STEP;update(STEP);acc-=STEP}if(paused)acc=0;renderBetween();scheduleLoop()}
 // Fill in both when the Supabase project exists. Empty = no world record is shown or sent.
-const SUPA_URL="https://ehslqycogkxjplirqzmq.supabase.co",SUPA_KEY="sb_publishable_A37SqoQTgE8t2Tt_PQq3Sg_ZCNEiYuy",RUN_VERSION="12";
+const SUPA_URL="https://ehslqycogkxjplirqzmq.supabase.co",SUPA_KEY="sb_publishable_A37SqoQTgE8t2Tt_PQq3Sg_ZCNEiYuy",RUN_VERSION="13";
 let worldRecord=null,splits=[],delta="";
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 // Display and audio preferences, stored separately from runs.

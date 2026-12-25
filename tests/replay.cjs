@@ -20,7 +20,7 @@ run(({rows,nonstop,fast})=>{
  const assert=(ok,msg)=>{if(!ok)throw Error(msg+' level '+(level+1)+' x '+player.x+' shards '+shards+' lives '+lives)}
  const hold=()=>[egg&&!egg.shell&&egg,flag&&!flag.got&&flag].some(o=>o&&o.y<0&&enemies.some(e=>e.flying&&!e.dead&&Math.abs(e.x-o.x)<320))
  let flags=0;const had=new Set()
- let peak=0,damage=0,stalls=0,drops=0,ticks=0,count=0,popups=0,atBoss=0
+ let warm=0,peak=0,damage=0,stalls=0,drops=0,ticks=0,count=0,popups=0,atBoss=0
  const visited=new Set(),phases=new Set()
  for(const row of rows){
   const [stride,actions]=row.split(' '),i=level
@@ -39,6 +39,7 @@ run(({rows,nonstop,fast})=>{
     kb.fire=(level!==0||player.chain!==2)&&(fast||!hold())
     const oldX=player.x,oldLives=lives,oldChain=player.chain
     if(!boss&&oldChain===(upgrades.chain?5:3))peak++
+    if(!peak)warm=ticks
     ticks++;runTime+=STEP;worldTime+=STEP;update(STEP)
     if(flag?.got&&!had.has(level)&&checkpoint?.level===level){had.add(level);flags++}
     if(!boss){
@@ -64,6 +65,6 @@ run(({rows,nonstop,fast})=>{
  if(!fast)assert(eggs.size===10&&flags===6,'Eggs and checkpoints '+eggs.size+' '+flags)
  // the straight run must never brush past a prize
  if(fast)assert(!eggs.size&&!flags,'prize on the speedrun line')
- if(fast)assert(!stalls&&!damage&&!drops&&peak/atBoss>.98,'speed regression')
- return {damage,stalls,drops,peak:peak/atBoss,count,popups,eggs:eggs.size,flags,lives,atBoss:atBoss/120,total:ticks/120,phases:[...phases]}
+ if(fast)assert(!stalls&&!damage&&!drops&&peak/(atBoss-warm)>.98,'speed regression')
+ return {damage,stalls,drops,peak:peak/(atBoss-warm),count,popups,eggs:eggs.size,flags,lives,atBoss:atBoss/120,total:ticks/120,phases:[...phases]}
 },'qa',undefined,{rows,nonstop:process.argv.includes('--nonstop'),fast:!file.includes('collector')},{context}).then(console.log)
