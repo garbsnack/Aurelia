@@ -6,7 +6,7 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
-V78.1 Startskärmen: AMELYNE och THE UNYIELDING LIGHT störst på skärmen (variabeln --t styr titel, undertitel och krona), Cinzel 700 och 900 med hopslagna bokstavsformer, lugnare startknapp. Endast CSS och typsnitt. keyboard, features och devices klarade i Chromium. index.html är V77.
+V78.2 Startskärmen: samma lätta, glödande stil som V78, bara ett steg större (variabeln --t styr titel, undertitel och krona), Cinzel 500. Användaren tyckte att fet stil och stor ruta var för mycket. Endast CSS och typsnitt. keyboard och devices klarade i Chromium. index.html är V77.
 
 V78 backup/amelyne-v78 (bara development.html, index.html är V77). Alla 23 banor omritade i tests/levels.cjs: egen form, rytm och idé per bana, plattformshöjd 130–470. Ändra banorna där och kör levels, solve, solve-boss, solve-collector och alla tester i den ordningen. Ingen eld i Dreamdrift (17–20). Dashen har samma regel hos bossen som på banorna, nya bossrutter från tests/solve-boss.cjs. Testspelare med slarv: 0–2 dödsfall på bana 1–8, 0–4 på 9–12, i snitt cirka 2–6 på 13–21 med stor spridning, bana 22 cirka 1. RUN_VERSION 13. Alla tester klarade i Chromium: tre nonstop 225,4 s till bossen, 0 skador före bossen, 0 stopp, 0 tappade pluppar, samlarrutten 10 ägg och 6 checkpoints utan tappad fart. Kopia före ombyggnaden: backup/before-level-rebuild. Kvar: fysisk telefon och platta, topplistans insändning, spelportaler.
 
