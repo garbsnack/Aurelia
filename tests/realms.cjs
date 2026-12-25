@@ -26,7 +26,8 @@ run(()=>{
    count[p.kind]++
   }
   go(l)
-  for(const s of springs){stand(s.on);player.x=s.x;tick(1);check(player.vy<-1&&player.jumps===1&&!player.ground,'launch');let top=player.y;for(let k=0;k<90;k++){tick(1);top=Math.min(top,player.y)}check(platforms[s.on].y-34-top>230,'height');count.spring++}
+  for(const s of springs){stand(s.on);player.x=s.x;tick(2);check(player.vy<-1&&!player.ground&&player.jumps===0,'walking onto it launches too');stand(s.on);player.x=s.x-60;tick(5);check(player.ground,'beside it nothing happens')
+   Object.assign(player,{y:platforms[s.on].y-90,vy:.1,ground:false,jumps:1,x:s.x});for(let k=0;k<40&&player.vy>=0;k++)tick(1);check(player.vy<-1&&!player.ground&&player.jumps===0,'launch keeps every jump');let top=player.y;for(let k=0;k<90;k++){tick(1);top=Math.min(top,player.y)}check(platforms[s.on].y-34-top>250||top<=30-VIEW_TOP,'height');count.spring++}
   go(l)
   for(const g of geysers){
    const at=t=>{enemies=[];worldTime=GEYSER.cycle*3-g.shift%GEYSER.cycle+t;Object.assign(player,{x:g.x,y:g.top+40,vx:0,vy:0,inv:0,dash:0,dying:0,ground:false});lives=9;update(STEP)}

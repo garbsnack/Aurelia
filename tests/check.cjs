@@ -22,27 +22,31 @@ async function main(){
   for(let i=1;i<=23;i++){
    go(i)
    // purple and fire are stomped; frost and thorn have spikes
-   const allowed=i<5?[0]:i<9?[0,1]:i<10?[0,3]:i<12?[0,2,3]:i<13?[0,2,3,4]:i<21?[0,1,2,3,4]:[4,5]
-   const roster=enemies.filter(e=>!(flag&&e.flying&&Math.abs(e.x-flag.x)<200))
+   const allowed=i<5?[0]:i<9?[0,1]:i<12?[2,3]:i<13?[2,3,4]:i<17?[2,3,4]:i<21?[0,1,3,4]:[4,5]
+   const roster=enemies.filter(e=>!e.step)
    check(roster.every(e=>allowed.includes(e.type)),'chapter')
    if(i===1)check(!enemies.some(e=>e.flying),'no flyers on the first level')
    if(i<3)check(!roster.some(e=>e.fierce),'no upgraded monsters yet')
    if(i<13)check(!roster.some(e=>e.fierce&&e.type===2),'upgraded fire starts in the lava')
    if(i<=20){
     const stomp=roster.filter(e=>e.canStomp).length/roster.length
-    check(i<5?stomp===1:stomp>=.35&&stomp<=.7,'mix '+stomp.toFixed(2))
+    check(i<5?stomp===1:i<17?stomp>=.35&&stomp<=.7:stomp>=.1,'mix '+stomp.toFixed(2))
    }
+   if(i>16&&i<21)check(roster.every(e=>e.fierce||e.armored),'only upgraded monsters and armour in Dreamdrift')
    let streak=0
    for(const e of roster.slice().sort((a,b)=>a.baseX-b.baseX)){
     streak=e.canStomp?0:streak+1
-    if(i<=20)check(streak<=4,"hazard streak "+i)
+    if(i<=16)check(streak<=4,"hazard streak "+i)
    }
    if(i>=21)check(enemies.filter(e=>e.armored).length>=4,'late armor')
    const xs=gems.map(g=>g.x).sort((a,b)=>a-b)
    check(xs.every((x,k)=>!k||x-xs[k-1]>=109),'shards in a clump')
    for(const g of gems)for(const e of enemies)check(Math.hypot(Math.max(0,Math.abs(g.x-e.baseX)-e.range),Math.max(0,e.baseY-(e.lift==='leap'?LEAP.height:e.lift?SWOOP:0)-g.y,g.y-e.baseY-(e.lift==='swoop'?SWOOP:0)))>52,'shard on a monster at '+g.x)
-   for(const n of nooks){check(platforms.every(p=>n.x+58<p.x||n.x-70>p.x+p.w||n.y+70<p.y-14||n.y-72>p.y+70),'nook in a platform at '+n.x)
-    check(enemies.every(e=>Math.abs(e.baseX-n.x)>(e.baseX<n.x?66:58)+e.range*.2||Math.abs(e.baseY-n.y)>80),'monster in a nook at '+n.x)}
+   // prizes lie free, and only their own guards are near them
+   for(const o of [egg,flag].filter(Boolean)){
+    check(platforms.every(p=>o.x+16<p.x||o.x-16>p.x+p.w||o.y+20<p.y-40||o.y-18>p.y+66),'prize in a platform '+o.x)
+    check(enemies.every(e=>e.step||Math.abs(e.baseX-o.x)>90||Math.abs(e.baseY-o.y)>90),'stranger at a prize '+o.x)}
+   if(heart)check(enemies.every(e=>Math.hypot(e.baseX-heart.x,e.baseY-heart.y)>60),'monster on a heart')
    for(const w of MONSTERS[i-1].split(' '))check(new Set(w.split('+')[0]).size===w.split('+')[0].length,'twins '+w)
    for(const o of [flag,heart,egg].filter(Boolean))check(geysers.every(g=>Math.abs(g.x-o.x)>60),'geyser on an extra')
    if(flag)check(!platforms.some(p=>p.kind&&Math.abs(p.x+p.w/2-flag.spawn.x)<2),'checkpoint on loose ground')

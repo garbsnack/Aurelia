@@ -18,7 +18,7 @@ run(({rows,nonstop,fast})=>{
  sound=false
  startGame()
  const assert=(ok,msg)=>{if(!ok)throw Error(msg+' level '+(level+1)+' x '+player.x+' shards '+shards+' lives '+lives)}
- const hold=()=>[egg&&!egg.shell&&egg,flag&&!flag.got&&flag].some(o=>o&&o.y<0&&enemies.some(e=>e.flying&&!e.dead&&Math.abs(e.x-o.x)<320))
+ const hold=()=>[egg,flag&&!flag.got&&flag].some(o=>o&&enemies.some(e=>e.step&&e.canStomp&&!e.dead&&Math.abs(e.x-o.x)<320))
  let flags=0;const had=new Set()
  let warm=0,peak=0,damage=0,stalls=0,drops=0,ticks=0,count=0,popups=0,atBoss=0
  const visited=new Set(),phases=new Set()

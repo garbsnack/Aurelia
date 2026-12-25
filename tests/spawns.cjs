@@ -14,7 +14,8 @@ run(()=>{
    const p=platforms[i];if(way==='ride'&&p.kind!=='crack')continue
    worldTime=i*900+f*2000;lives=way==='ad'?1:9
    // the last firm ground on the way here, then the spot itself
-   for(let q=0;q<=i;q++)if(!platforms[q].kind||q===i){const o=platforms[q];Object.assign(player,{x:o.x+o.w*f,y:o.y-34,vx:0,vy:0,ground:true,on:q,inv:9e9,jumps:0});tick(3)}
+   // nobody comes back on top of a mushroom, the safe spot is always well before it
+   for(let q=0;q<=i;q++)if(!platforms[q].kind||q===i){const o=platforms[q],m=springs.find(s=>s.on===q);let x=o.x+o.w*f;if(m&&Math.abs(x-m.x)<60)x=m.x-60;Object.assign(player,{x,y:o.y-34,vx:0,vy:0,ground:true,on:q,inv:9e9,jumps:0});tick(3)}
    if(way==='ride')tick(400);else if(!(player.dying>0)){player.y=H+80;player.ground=false;tick(1)}
    for(let k=0;k<200&&active&&player.dying>0;k++)tick(1)
    if(way==='ad'){if(active)fail('still alive',i);$('#revive').click();calm(i,way,1)}else calm(i,way,8)

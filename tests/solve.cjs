@@ -37,7 +37,7 @@ run(({seed,first})=>{
     if(!step(a,stat)||(strict&&stat.drops))continue
     const path=n.path+a
     if(stat.done)return{path,drops:stat.drops,peak:stat.peak,s:copy()}
-    const p=player,score=p.x*1.5+stat.peak*3+p.chain*200+p.boost*.04-stat.drops*3000+bonus()-(a?3:0)-enemies.filter(e=>!e.dead&&e.x>p.x-40&&e.x<p.x+260).length*6
+    const p=player,score=p.x*1.5+(p.sprung||0)*600+stat.peak*3+p.chain*200+p.boost*.04-stat.drops*3000+bonus()-(a?3:0)-enemies.filter(e=>!e.dead&&e.x>p.x-40&&e.x<p.x+260).length*6
     const key=[p.x/14|0,p.y/18|0,Math.round(p.vy*5),p.jumps,p.chain,p.dash>0?1:0,dashReady?1:0,shards].join()
     const old=next.get(key)
     if(!old||old.score<score)next.set(key,{s:copy(),path,drops:stat.drops,peak:stat.peak,score})
@@ -52,7 +52,7 @@ run(({seed,first})=>{
   for(let i=0;i<platforms.length-1;i++){
    const a=platforms[i],b=platforms[i+1],gx=(a.x+a.w+b.x)/2,hi=Math.min(a.y,b.y),lo=Math.max(a.y,b.y)
    const kinds=['arc','high','low',...(level>0?['dip','dip']:[])].filter(k=>k!==last)
-   const kind=kinds[r()*kinds.length|0];last=kind
+   const canyon=springs.some(q=>q.on===i)&&b.x-a.x-a.w>500,kind=canyon?'high':kinds[r()*kinds.length|0];last=kind
    list.push({x:gx,y:kind==='arc'?hi-105:kind==='high'?hi-(upgrades.jumps>1?215:150):kind==='dip'?Math.min(480,lo+40):hi-55,kind})
    if(i){const m=enemies.find(e=>!e.flying&&e.canStomp&&e.x>a.x&&e.x<a.x+a.w)
     list.push(m&&r()<.5?{x:m.x+30,y:m.y-95,kind:'stomp'}:{x:a.x+a.w*(.25+r()*.5),y:a.y-36,kind:'row'})}

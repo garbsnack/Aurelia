@@ -38,8 +38,10 @@ PLATFORMS och MONSTERS i development.html styr banorna. Efter en ändring: `node
 
 `node tests/realms.cjs` kontrollerar svävande och spruckna plattformar, studssvampar och gejsrar. FEATURES räknas som PLATFORMS: kör solve.cjs och solve-collector.cjs efter ändring.
 
-`node tests/spawns.cjs` dör vid varje plattform och kontrollerar återkomsten. `node tests/nooks.cjs` kontrollerar att ägg och checkpoints inte går att ta utan att vända. Båda tar några minuter.
+`node tests/spawns.cjs` dör vid varje plattform och kontrollerar återkomsten. `node tests/prizes.cjs` söker efter en felfri fullfartsrunda som tar varje ägg och checkpoint, ingen får finnas. Hjärtan får gå att ta i farten. Båda tar några minuter.
 
 `node tests/refresh.cjs` kontrollerar att spelet går lika fort på 30–360 Hz.
 
 Banorna ritas i `node tests/levels.cjs` (PLATFORMS, MONSTERS, FEATURES och hunts skrivs därifrån till development.html, översikt i levels.svg i tempmappen). Därefter `solve.cjs`, `solve-boss.cjs`, `solve-collector.cjs` och alla tester.
+
+`PART=/tmp/rader node tests/solve-collector.cjs` sparar färdiga rader; kör igen med färre rader för att bara räkna om resten.
