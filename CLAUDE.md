@@ -6,6 +6,8 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
+V84 Jonas: ägg och flaggor hade för liten marginal mot falldöden, man stannade efter portalen, inget lagg, menystjärnan ska vara spelets egen. Låga priser flyttade upp till högst y 515 (falldöd 610; förut upp till 600); tests/eggs-back.cjs testar nu alla 10 ägg och 6 flaggor utan att sjunka under y 540. tests/prizes.cjs: 0 ägg/flaggor i full fart. Hållen tangent/knapp gäller vidare genom uppgraderingsrutan. Menyn: spelets emblemstjärna bakom genomskinlig ruta, animationerna billigare (28 → cirka 45 bilder/s i mjukvarurendering, spelet 60). RUN_VERSION 18. Alla tester klarade i Chromium (check, combat, checkpoints, realms, features, gates, keyboard, refresh, devices, practice, spawns, samlarrutt, 3× nonstop). Kvar: provspelning, lagg på fysisk enhet, supabase.sql körd.
+
 V83.1 Jonas: stjärnan på startskärmen syntes inte. Ny stor stjärna i SVG (.msstar): guldspetsar åt sidorna, diagonalt och uppåt/nedåt, glöd och små gnistor som andas. Endast startskärmens bakgrund. check, devices, features, keyboard, practice i Chromium. På små liggande mobiler täcker rutan det mesta.
 
 V83 Jonas: äggen ska vara jävligt svåra men gå att ta utan att dö. Förut räckte det att dyka, nudda och dö. Nu bärs ägget (player.carry) och räknas först när man står på mark; förlorat liv skickar tillbaka det. Samma geometri som V82. RUN_VERSION 17. Alla tester klarade i Chromium: check (nya kontroller för bärande och tappat ägg), features, combat, checkpoints, realms, gates, keyboard, refresh, devices, practice, spawns, eggs-back (10/10), prizes (0), replay samlarrutt (10 ägg) och 3× --nonstop. solve-collector tar nu cirka 40 min. Kvar: provspelning.
