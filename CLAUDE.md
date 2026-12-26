@@ -6,6 +6,8 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
+V83 Jonas: äggen ska vara jävligt svåra men gå att ta utan att dö. Förut räckte det att dyka, nudda och dö. Nu bärs ägget (player.carry) och räknas först när man står på mark; förlorat liv skickar tillbaka det. Samma geometri som V82. RUN_VERSION 17. Alla tester klarade i Chromium: check (nya kontroller för bärande och tappat ägg), features, combat, checkpoints, realms, gates, keyboard, refresh, devices, practice, spawns, eggs-back (10/10), prizes (0), replay samlarrutt (10 ägg) och 3× --nonstop. solve-collector tar nu cirka 40 min. Kvar: provspelning.
+
 V82 Jonas: alla ägg ska kunna tas utan att dö. Uppmätt: bana 6 och 18 gick i praktiken inte. Bana 6-ägget flyttat 100 px åt höger, bana 18-ägget upp till y 420 i gapet (tests/levels.cjs). Nytt tests/eggs-back.cjs: alla 10 ägg tas och spelaren landar utan att förlora liv. Fortfarande inget ägg eller checkpoint i full fart. RUN_VERSION 16. Alla tester klarade i Chromium inklusive solve, solve-collector och replay (samlarrutten 10 ägg). Testdatorn är inte en människa: provspelning återstår.
 
 V81.2 Portaler stod stilla när enheten bad om minskad rörelse (uppmätt). Portaler, monsteranimationer och startmenyns effekter rör sig nu alltid; skakningar, fartstreck och blixtar är fortfarande av i det läget. devices.cjs täcker övningslistan (19 storlekar). check, features, devices, keyboard, practice, gates, realms, combat och replay --nonstop klarade i Chromium. Ej testat i Safari eller på fysisk enhet.

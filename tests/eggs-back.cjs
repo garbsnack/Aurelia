@@ -10,7 +10,7 @@ run(({N,W0})=>{
  // start on the platforms around the egg
  let nodes=[];const base=copy()
  for(const p of platforms)for(let x=p.x+40;x<p.x+p.w-30;x+=90)if(Math.abs(x-e.x)<560){paste(base);Object.assign(player,{x,y:p.y-34,safe:{x,y:p.y-34},ground:true,on:platforms.indexOf(p),jumps:0,vx:0,vy:0,air:0});camera=Math.max(0,x-W*.35);nodes.push({s:copy(),path:'',x:x-e.x|0,y:p.y})}
- const t0=Date.now()
+ const t0=Date.now(),p0=()=>player.carry
  for(let d=0;d<200&&Date.now()-t0<150000;d++){const next=new Map()
   for(const n of nodes)for(let a=0;a<9;a++){
    if(a%3===2&&(!upgrades.dash||!n.s.dashReady))continue;if(a%3===1&&n.s.player.jumps>=upgrades.jumps)continue
@@ -19,7 +19,7 @@ run(({N,W0})=>{
    if(bad)continue
    const path=n.path+a
    if(done)return{ok:true,start_dx:n.x,plats_y:n.y,steg:path.length,jumps:[...path].filter(c=>c%3==1).length,dash:[...path].filter(c=>c%3==2).length,path,taken_mellan:upgrades.jumps}
-   const p=player,got=!egg,near=got?Math.min(...platforms.map(q=>Math.hypot(Math.max(q.x-p.x,0,p.x-q.x-q.w),Math.max(0,p.y-(q.y-34))*1.5))):Math.hypot(e.x-p.x,(e.y-p.y)*1.3)
+   const p=player,got=!egg||!!p0(),near=got?Math.min(...platforms.map(q=>Math.hypot(Math.max(q.x-p.x,0,p.x-q.x-q.w),Math.max(0,p.y-(q.y-34))*1.5))):Math.hypot(e.x-p.x,(e.y-p.y)*1.3)
    const v=(got?5000:0)-near-(p.jumps||0)*4
    const k=[p.x/12|0,p.y/14|0,Math.round(p.vy*5),p.jumps,dashReady?1:0,got?1:0].join(),o=next.get(k)
    if(!o||o.v<v)next.set(k,{s:copy(),v,path,x:n.x,y:n.y})}

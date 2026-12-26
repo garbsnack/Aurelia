@@ -40,9 +40,11 @@ run(({done_})=>{
     const reach=q=>Math.hypot(q.x-p.x,(q.y-p.y)*1.3)
     // over a mushroom the way up starts with the mushroom
     const pad=o&&o.y<60&&!guard&&springs.find(q=>Math.abs(q.x-o.x)<330&&p.y>120&&!(p.vy<-.3&&p.sprung))
-    const far=guard?reach({x:guard.x,y:guard.y-70})+200:pad?reach({x:pad.x,y:pad.y-50})+300:!o?reach({x:portal.x,y:GATE_Y-30}):reach(o)
+    // a carried egg only counts on solid ground, so head for it
+    const down=o&&o===egg&&p.carry&&Math.min(...platforms.map(q=>Math.hypot(Math.max(q.x-p.x,0,p.x-q.x-q.w),Math.max(0,p.y-(q.y-34))*1.5)))
+    const far=o===egg&&p.carry?down-3000:guard?reach({x:guard.x,y:guard.y-70})+200:pad?reach({x:pad.x,y:pad.y-50})+300:!o?reach({x:portal.x,y:GATE_Y-30}):reach(o)
     const score=shards*3000+(need-prizes().length)*9000-far-(guard?900:0)-(start.lives-lives)*2500-(p.dying>0?4000:0)+(p.jumps<upgrades.jumps?20:0)
-    const k=[p.x/14|0,p.y/18|0,Math.round(p.vy*5),p.jumps,p.dash>0?1:0,dashReady?1:0,shards,prizes().length,lives,guard?1:0].join()
+    const k=[p.x/14|0,p.y/18|0,Math.round(p.vy*5),p.jumps,p.dash>0?1:0,dashReady?1:0,shards,prizes().length,lives,guard?1:0,p.carry?1:0].join()
     const old=next.get(k)
     if(!old||old.score<score)next.set(k,{s:copy(),path,score})
    }

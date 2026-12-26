@@ -19,8 +19,8 @@ run(({width,from})=>{
     for(let j=0;j<6;j++){kb.fire=!enemies.some(e=>e.step&&e.canStomp&&!e.dead&&Math.abs(e.x-x)<320);worldTime+=STEP;update(STEP);if(lives<L||player.dying>0||player.chain<c){bad=true;break}}
     if(bad||!got()&&player.x>x+40||player.x>portal.x-40)continue
     const t=got();if(t&&player.ground){hit=player.x;break}
-    const near=Math.hypot(x-player.x,(y-player.y)*(Math.abs(x-player.x)<420?1.4:.15)),v=(t?5000:0)-near+player.boost*.02-(t?0:(player.jumps||0)*4)
-    const k=[player.x/12|0,player.y/14|0,Math.round(player.vy*6),player.jumps,dashReady?1:0,t?1:0].join(),q=next.get(k)
+    const held=kind==='egg'&&player.carry,near=held?Math.min(...platforms.map(q=>Math.hypot(Math.max(q.x-player.x,0,player.x-q.x-q.w),Math.max(0,player.y-(q.y-34))*1.5))):Math.hypot(x-player.x,(y-player.y)*(Math.abs(x-player.x)<420?1.4:.15)),v=(t||held?5000:0)-near+player.boost*.02-(t?0:(player.jumps||0)*4)
+    const k=[player.x/12|0,player.y/14|0,Math.round(player.vy*6),player.jumps,dashReady?1:0,t?1:0,player.carry?1:0].join(),q=next.get(k)
     if(!q||q.v<v)next.set(k,{s:copy(),v})}
    if(hit||!next.size)break
    nodes=[...next.values()].sort((p,q)=>q.v-p.v).slice(0,width)}

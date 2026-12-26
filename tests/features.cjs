@@ -87,6 +87,7 @@ async function main(){
    render()
    if(egg.shell)dash()
    update(STEP)
+   player.ground=true;updateExtras()
    if(egg||!eggs.has(n-1))throw Error('mobile egg '+n)
   }
   console.log('mobile eggs',eggs.size)

@@ -74,6 +74,8 @@ async function main(){
     player.lastX=player.x;player.lastY=player.y;player.dashFrame=false;
     if(shell)check(!touchesEgg(),"locked")
     update(STEP)
+    check(player.carry&&egg&&!eggs.has(level),'carried until landing')
+    player.ground=true;updateExtras()
     if(!shell&&!eggs.has(level))throw Error('egg '+n)
     check(!egg&&eggs.has(n-1)&&player.dash<=0,'final dash')
    }
@@ -84,7 +86,10 @@ async function main(){
    go(n)
    Object.assign(player,{x:egg.x,y:eggY()+28,vy:0})
    update(STEP)
-   check(!egg&&eggs.has(n-1),'ordinary egg contact')
+   check(player.carry&&egg,'ordinary egg contact')
+   if(n===2){const L=lives;lives--;lifeLost();Object.assign(player,{x:egg.x-300,lastX:egg.x-300});updateExtras();check(egg&&!player.carry&&!eggs.has(n-1),'a lost life sends the egg back');lives=L;Object.assign(player,{x:egg.x,y:eggY()+28,vy:0,lastX:egg.x,lastY:eggY()+28});updateExtras()}
+   player.ground=true;updateExtras()
+   check(!egg&&eggs.has(n-1),'egg counts on landing')
   }
   check(lives>10&&$('#lives').textContent.split('♥').length-1===lives&&$('#lives').textContent.split('\n').length===Math.ceil(lives/11),'every heart shown in rows of eleven')
   go(12)
