@@ -14,6 +14,8 @@ const desk=[[640,360],[800,600],[1024,600],[1366,657],[1920,950],[2560,1330],[34
    await outside('start')
    await game('sound=false;openOptions()');await outside('options')
    await page.evaluate(()=>document.querySelector('#options').close())
+   await page.evaluate(()=>document.querySelector('#practice').click());await outside('practice')
+   await page.evaluate(()=>document.querySelector('#practiceView [data-lv]').click());await outside('practice play')
    await game('startGame()');await outside('play')
    await page.evaluate(()=>document.querySelector('#pause').click());await outside('pause')
    if(mobile){

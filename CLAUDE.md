@@ -6,6 +6,8 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
+V81.2 Portaler stod stilla när enheten bad om minskad rörelse (uppmätt). Portaler, monsteranimationer och startmenyns effekter rör sig nu alltid; skakningar, fartstreck och blixtar är fortfarande av i det läget. devices.cjs täcker övningslistan (19 storlekar). check, features, devices, keyboard, practice, gates, realms, combat och replay --nonstop klarade i Chromium. Ej testat i Safari eller på fysisk enhet.
+
 V81.1 Grönt = gå vidare (Begin Journey, From checkpoint, Play efter uppgradering); Practice och LEVELS lila. Endast CSS. check, features, devices, keyboard, practice, gates klarade i Chromium.
 
 V81 backup/amelyne-v81 (development.html, index.html är V77). Övningsläge (knapp på startskärmen, LEVELS i HUD; upplåsta banor = nådda i riktig runda; egna banbästa i amelyne-practice-15, ingen ranking, obegränsade liv, start från stillastående). Egna tangenter i inställningarna (P, Esc, R, M reserverade). Handkontroll: A hopp, X eld, B/RB/RT dash, Start paus, Back fråga om omstart. R frågar fortfarande (Jonas vill inte ha direkt omstart). RUN_VERSION 15 oförändrad, banor orörda. supabase.sql ska köras av Jonas; den stoppar bara orimliga tider, riktigt skydd kräver omspelning på server. Alla tester klarade i Chromium inklusive nya tests/practice.cjs; felfri hel runda 263,5 s, 0 skador. Handkontroll endast simulerad. Kvar: provspelning, fysisk platta, riktig handkontroll, supabase.sql körd, lås 1.0, spelportaler.
