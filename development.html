@@ -209,8 +209,10 @@ body.inrun:has(#overlay:not(.hidden)) #touch{visibility:visible}body.inrun #righ
 #overlay #restartRun.primary{background:linear-gradient(#d4fcff,#8fb4ff 58%,#a77cf0);color:#1d1450;border-color:#eafcff;box-shadow:none;text-shadow:none}
 #restartRun .button-key{color:#1d1450;background:#e8fbff}
 /* Every menu: each button has its own colour. Gold = continue (ad), green = checkpoint / play again, blue = replay from beginning, pink = send time. */
-#overlay #again.primary{background:linear-gradient(#e6ffd0,#8fe39a 58%,#3fb39a);color:#0f3a35;border-color:#f0ffe0;box-shadow:none;text-shadow:none}
-#again .button-key{color:#0f3a35;background:#efffe0}
+/* Green is the colour of going on: begin, continue, play. */
+#overlay .panel #start.primary,#overlay #again.primary,#overlay #upgradeGo.primary{background:linear-gradient(#f3ffe4,#b4ec8a 58%,#5fae4e);color:#163a0e;border-color:#f6fff0;box-shadow:none;text-shadow:none}
+#start .button-key,#upgradeGo .button-key{color:#163a0e;background:#efffe0}
+#again .button-key{color:#163a0e;background:#efffe0}
 #overlay #send.primary{background:linear-gradient(#ffe0f2,#ff9ccc 58%,#d95fb0);color:#4a1038;border-color:#fff0f8;box-shadow:none;text-shadow:none}
 @media (max-height:500px){.panel.start .secondary{flex-direction:row;gap:8px;margin-top:2px}}
 #overlay .panel,#overlay .panel *{touch-action:pan-y!important}
@@ -387,9 +389,9 @@ body:has(#boardView) #touch,body:has(#confirmView) #touch{visibility:hidden}
 #practiceView .lv button:disabled{opacity:.3}
 #practiceView #practiceBack{margin-top:10px;padding:9px 40px;border-radius:25px;border:1px solid #f0fdff;background:linear-gradient(#e4fbff,#8fd8f0 58%,#4a9fc8);color:#0c3350;font:900 14px "Exo 2",sans-serif}
 #overlay .panel.start .actions{display:flex;flex-direction:column;align-items:center;justify-content:center}
-#overlay .panel.start #practice.primary{display:block;margin:8px auto 0;min-height:36px;padding:6px 30px;font-size:14px;background:linear-gradient(#f3ffe4,#b4ec8a 58%,#5fae4e);color:#163a0e;border-color:#f6fff0;text-shadow:none}
+#overlay .panel.start #practice.primary{display:block;margin:8px auto 0;min-height:36px;padding:6px 30px;font-size:14px;background:linear-gradient(#7a56e8,#4a27b0);color:#fff;border-color:#9a84ee;text-shadow:0 1px 2px #14063f}
 @media (max-height:500px){#overlay .panel.start #practice.primary{margin-top:5px;min-height:30px;padding:3px 24px;font-size:12px}}
-#plist{display:none;pointer-events:auto;font:900 11px "Exo 2",sans-serif;padding:4px 12px;border-radius:14px;border:1px solid #f6fff0;background:linear-gradient(#f3ffe4,#b4ec8a 58%,#5fae4e);color:#163a0e}
+#plist{display:none;pointer-events:auto;font:900 11px "Exo 2",sans-serif;padding:4px 12px;border-radius:14px;border:1px solid #9a84ee;background:linear-gradient(#7a56e8,#4a27b0);color:#fff}
 body.practice #plist{display:block}
 body:has(#practiceView) #touch{visibility:hidden}
 #options .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;border-top:1px solid #fadd8055;margin-top:4px;padding-top:4px}
