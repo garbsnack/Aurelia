@@ -640,7 +640,7 @@ const SHARD_TABLE=[
 [200,174,438,137,678,113,1025,157,1264,229,1503,109,1842,143,2097,354,2338,292,2604,276,2987,186,3231,144,3587,248,3830,204,4068,227,4307,406,4546,407,4836,353],
 [347,266,523,167,721,316,895,242,1071,187,1250,124,1424,223,1600,324,1778,416,2290,372,2465,416,2761,413,2989,399,3170,303,3419,204,3791,160,4194,96,4407,125],
 [349,235,487,134,626,184,772,148,915,148,1156,280,1283,281,1436,136,2037,136,2193,137,2318,294,2858,366,3068,138,3275,139,3590,149,3830,181,4360,295,4500,286],
-[347,263,487,275,681,302,1059,199,1226,94,1393,113,1643,85,1809,94,2206,95,2437,76,2823,70,3063,59,3475,94,3663,131,3836,119,4017,249,4711,388,4879,307],
+[347,263,487,275,657,261,1059,199,1214,85,1368,159,1749,107,1994,100,2201,81,2439,87,2817,94,2973,171,3469,150,3667,119,3822,174,4019,246,4717,386,4874,432],
 [432,119,743,97,960,309,1177,366,1394,335,1608,458,1828,376,2087,282,2306,193,2679,94,3207,196,3426,122,3975,97,4194,8,4412,24,4706,154,4954,155,5195,368],
 [348,232,544,313,808,312,1195,258,1453,136,1653,382,1853,326,2058,396,2351,277,2674,174,2873,232,3074,279,3324,224,3772,196,4382,157,4606,366,4935,223,5190,224],
 [348,262,622,240,1073,155,1467,336,1734,330,1982,182,2273,297,2681,141,2948,122,3216,304,3484,263,3812,111,4086,328,4355,387,4622,197,4890,210,5160,396,5429,399],
@@ -660,12 +660,12 @@ const FLY_HP=t=>t===0?1:t===2?3:level>=5?Math.max(t===1?4:6,dmgOf(level)+1):(t==
 // Optional first-visit routes. Only a visible shell requires a dash.
 const hunts={2:{x:1632,y:-70,fly:[[1802,150,"p"]]},
  4:{x:2965,y:562,fly:[[2889,546,"p"],[3041,546,"p"]]},
- 6:{x:1874,y:580,fly:[[1796,570,"b"],[1952,570,"b"]]},
+ 6:{x:1974,y:580,fly:[[1896,570,"b"],[2052,570,"b"]]},
  8:{x:3392,y:570,fly:[[3314,560,"b"],[3470,560,"b"]]},
  10:{x:2233,y:-95},
  12:{x:3643,y:552,fly:[[3583,552,"g"],[3703,552,"g"]],shell:true},
  15:{x:3350,y:562,shell:true},
- 18:{x:2606,y:562,fly:[[2416,350,"P"]],shell:true},
+ 18:{x:2959,y:420,fly:[[2839,330,"P"]],shell:true},
  21:{x:3950,y:-95,fly:[[4140,110,"v"]],shell:true},
  23:{x:3479,y:582,fly:[[3399,570,"a"],[3559,570,"a"]],shell:true}
 };
@@ -1714,7 +1714,7 @@ function renderBetween(){const k=acc/STEP,p=player,dx=p.x-p.lastX,dy=p.y-p.lastY
  const x=p.x,y=p.y,c=camera;p.x+=dx*k;if(!p.ground)p.y+=dy*k;if(!boss&&c>0&&c<levels[level].length-W)camera+=dx*k;render();p.x=x;p.y=y;camera=c}
 function loop(t){loopScheduled=false;pollPad();if(!active||paused)return;if(practice>=0&&lives<3){lives=3;updateHud()}refreshRunTimer();let ft=Math.min(100,Math.max(0,t-last));last=t;tune(ft);pace+=(ft-pace)*.06;const near=Math.round(ft/STEP)*STEP;if(Math.abs(pace-Math.round(pace/STEP)*STEP)<.3&&Math.abs(ft-near)<1.5){owed+=ft-near;ft=near;if(Math.abs(owed)>STEP){const d=Math.sign(owed)*STEP;ft=Math.max(0,ft+d);owed-=d}}acc+=ft;while(acc>=STEP&&active&&!paused){runTime+=STEP;sampleRace();worldTime+=STEP;update(STEP);acc-=STEP}if(paused)acc=0;renderBetween();scheduleLoop()}
 // Fill in both when the Supabase project exists. Empty = no world record is shown or sent.
-const SUPA_URL="https://ehslqycogkxjplirqzmq.supabase.co",SUPA_KEY="sb_publishable_A37SqoQTgE8t2Tt_PQq3Sg_ZCNEiYuy",RUN_VERSION="15";
+const SUPA_URL="https://ehslqycogkxjplirqzmq.supabase.co",SUPA_KEY="sb_publishable_A37SqoQTgE8t2Tt_PQq3Sg_ZCNEiYuy",RUN_VERSION="16";
 let worldRecord=null,splits=[],delta="",practice=-1;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 // Display and audio preferences, stored separately from runs.

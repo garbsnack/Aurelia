@@ -6,6 +6,8 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
+V82 Jonas: alla ägg ska kunna tas utan att dö. Uppmätt: bana 6 och 18 gick i praktiken inte. Bana 6-ägget flyttat 100 px åt höger, bana 18-ägget upp till y 420 i gapet (tests/levels.cjs). Nytt tests/eggs-back.cjs: alla 10 ägg tas och spelaren landar utan att förlora liv. Fortfarande inget ägg eller checkpoint i full fart. RUN_VERSION 16. Alla tester klarade i Chromium inklusive solve, solve-collector och replay (samlarrutten 10 ägg). Testdatorn är inte en människa: provspelning återstår.
+
 V81.2 Portaler stod stilla när enheten bad om minskad rörelse (uppmätt). Portaler, monsteranimationer och startmenyns effekter rör sig nu alltid; skakningar, fartstreck och blixtar är fortfarande av i det läget. devices.cjs täcker övningslistan (19 storlekar). check, features, devices, keyboard, practice, gates, realms, combat och replay --nonstop klarade i Chromium. Ej testat i Safari eller på fysisk enhet.
 
 V81.1 Grönt = gå vidare (Begin Journey, From checkpoint, Play efter uppgradering); Practice och LEVELS lila. Endast CSS. check, features, devices, keyboard, practice, gates klarade i Chromium.
