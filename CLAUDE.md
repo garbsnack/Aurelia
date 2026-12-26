@@ -6,6 +6,8 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
+V84.3 Jonas: samma antal stjärnor som förut (9), bättre spridning, inga utanför manteln och inget hack. drawCape: varje stjärna har en fast plats mellan mantelns överkant och en mjuk linje innanför vågfållen. Nytt tests/cape.cjs (8500 bildrutor): 9 stjärnor, 0 hörn utanför, 0 dolda, största rörelse 1,6 px per fysiksteg. check, features, practice, gates, replay --nonstop klarade i Chromium. Kvar: användarens kontroll.
+
 V84.2 Jonas: stjärnorna på manteln inte jämnt fördelade över hela ytan. 13 stjärnor (CAPE_STARS) sprids nu efter area över den synliga delen av mantelns faktiska kontur varje bildruta (drawCape). check, features, practice, gates, replay --nonstop klarade i Chromium; poser granskade på bild.
 
 V84.1 Jonas: "inte bra, menyn syns ju inte" (V84:s stora stjärna bakom genomskinlig ruta). Rutan är tät igen, jättestjärnan borttagen, spelets emblemstjärna hel och centrerad i rutan i stället för kronan. check, devices, features, keyboard, practice klarade i Chromium; mätt 517–1279 px höjd och mobil 844×390/932×430. Endast startskärmen.
