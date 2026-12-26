@@ -1234,7 +1234,8 @@ function drawThorn(e,x,y){const angry=e.fierce,t=worldTime*(angry?.009:.006)+e.p
 // Hero: round and white with a small gold crown, no ears. A shimmering blue cape trails behind her, swinging out the other way when she turns and lifting when she falls.
 // The face follows what she is doing: bright when jumping, fierce when firing or dashing, determined when running, wincing when hurt, wide-eyed when falling.
 // The cape of the cover: deep blue, gold hem, gold stars. It always sweeps back from the shoulders; the faster she runs the longer and livelier it gets.
-const STAR_UV=[[.08,.22,.65],[.08,.75,.7],[.25,.48,.8],[.42,.2,.65],[.43,.78,.7],[.60,.48,.85],[.77,.22,.65],[.78,.76,.65],[.91,.45,.6]];
+// [share of the visible cape counted from the tip, share of its height there]: single stars and pairs in turn, so they cover all of it.
+const CAPE_STARS=[[.05,.5],[.17,.24],[.17,.76],[.31,.5],[.43,.16],[.43,.84],[.55,.5],[.66,.2],[.67,.79],[.78,.5],[.88,.18],[.88,.82],[.96,.34]];
 function drawCape(cx,cy,t){
  const m=Math.min(1,Math.abs(cx)),sw=.32+m*.68+player.chain*.054,fl=1.6+m*6+player.chain*.78+(boss?.ph===3?4:0),lift=cy*7,w=k=>Math.sin(t*.02+k*1.7)*fl;
  // long flowing royal mantle: wide at the shoulders, wavy hem, trails behind when running
@@ -1242,12 +1243,23 @@ function drawCape(cx,cy,t){
  const g=ctx.createLinearGradient(-30,-12,10,26);g.addColorStop(0,"#7a2fd0");g.addColorStop(1,"#2b1480");
  ctx.save();ctx.shadowBlur=0;ctx.fillStyle=g;ctx.strokeStyle="#ffd25a";ctx.lineWidth=2.4;ctx.lineJoin="round";ctx.lineCap="round";
  ctx.beginPath();ctx.moveTo(-15,-8);ctx.bezierCurveTo(-25-sw*6,-11,T[0]+16,T[1]-7,T[0],T[1]);
- {let px=T[0],py=T[1];const dx=L[0]-T[0],dy=L[1]-T[1],ln=Math.hypot(dx,dy)||1;for(let i=1;i<=4;i++){const u=i/4,x=T[0]+dx*u,y=T[1]+dy*u,o=(i%2?1:-1)*4.2*(.7+m*.5);ctx.quadraticCurveTo((px+x)/2+(-dy/ln)*o+Math.sin(t*.02+i),(py+y)/2+(dx/ln)*o,x,y);px=x;py=y}}
+ const hem=[];{let px=T[0],py=T[1];const dx=L[0]-T[0],dy=L[1]-T[1],ln=Math.hypot(dx,dy)||1;for(let i=1;i<=4;i++){const u=i/4,x=T[0]+dx*u,y=T[1]+dy*u,o=(i%2?1:-1)*4.2*(.7+m*.5),c=[(px+x)/2+(-dy/ln)*o+Math.sin(t*.02+i),(py+y)/2+(dx/ln)*o];ctx.quadraticCurveTo(c[0],c[1],x,y);hem.push([[px,py],c,[x,y]]);px=x;py=y}}
  ctx.quadraticCurveTo(-4,L[1]+1,12,17);ctx.bezierCurveTo(18,4,14,-4,10,-8);ctx.closePath();ctx.fill();ctx.stroke();
- // four stars at fixed places on the mantle (a staggered diamond, evenly spread). They follow the cape's own shape, never jump or disappear, and sit well inside it in every pose.
- const Pa=[-24,-6],Pb=[-18,20],bil=(u,v)=>{const ax=Pa[0]+(T[0]-Pa[0])*u,ay=Pa[1]+(T[1]-Pa[1])*u,bx=Pb[0]+(L[0]-Pb[0])*u,by=Pb[1]+(L[1]-Pb[1])*u;return[ax+(bx-ax)*v,ay+(by-ay)*v]};
- ctx.fillStyle="#fff2b0";
- for(const[u,v,k]of STAR_UV){const[x,y]=bil(u*(.78+.22*m),.5+(v-.5)*(.66+.26*m)),sz=(3.1+m)*k;ctx.beginPath();for(let i=0;i<8;i++){const an=i*Math.PI/4,rr=i%2?sz*.24:sz;ctx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}ctx.closePath();ctx.fill()}
+ // The stars are spread by area over the part of the cape that shows beside the body, measured on this frame's outline,
+ // so they fill it evenly in every pose and move smoothly with the cloth.
+ const edge=[],bez=(p,n)=>{for(let i=0;i<=n;i++){const u=i/n,v=1-u;edge.push(p.length===4?[0,1].map(k=>v*v*v*p[0][k]+3*v*v*u*p[1][k]+3*v*u*u*p[2][k]+u*u*u*p[3][k]):[0,1].map(k=>v*v*p[0][k]+2*v*u*p[1][k]+u*u*p[2][k]))}};
+ bez([[-15,-8],[-25-sw*6,-11],[T[0]+16,T[1]-7],T],12);for(const q of hem)bez(q,5);bez([L,[-4,L[1]+1],[12,17]],12);bez([[12,17],[18,4],[14,-4],[10,-8]],6);
+ const x0=Math.min(...edge.map(q=>q[0]))+3,N=32,cols=[];let total=0;
+ for(let i=0;i<N;i++){const x=x0+(-4-x0)*(i+.5)/N,ys=[];
+  for(let j=0;j<edge.length;j++){const p=edge[j],q=edge[(j+1)%edge.length];if((p[0]<=x)!==(q[0]<=x))ys.push(p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0]))}
+  const top=Math.min(...ys)+2.5,low=Math.max(...ys)-2.5,e=Math.abs(x)<24?27*Math.sqrt(1-x*x/576):0;
+  // above and below the body
+  const parts=(e?[[top,Math.min(low,-e)],[Math.max(top,e),low]]:[[top,low]]).filter(r=>r[1]>r[0]),len=parts.reduce((n,r)=>n+r[1]-r[0],0);
+  cols.push({x,parts,len});total+=len}
+ ctx.fillStyle="#fff2b0";const sz=2.3+m*.9;
+ for(const[u,v]of CAPE_STARS){let left=u*total,i=0;while(i<N-1&&left>cols[i].len)left-=cols[i++].len;
+  const c=cols[i],x=c.x+(-4-x0)/N*((c.len?left/c.len:.5)-.5);let d=v*c.len,y=0;for(const r of c.parts){y=r[0]+Math.min(d,r[1]-r[0]);if(d<=r[1]-r[0])break;d-=r[1]-r[0]}
+  if(!c.len)continue;ctx.beginPath();for(let k=0;k<8;k++){const an=k*Math.PI/4,rr=k%2?sz*.26:sz;ctx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}ctx.closePath();ctx.fill()}
  ctx.restore()}
 function drawHero(){let x=player.x-camera,y=player.y;ctx.save();if(player.hurt>0&&Math.floor(player.hurt/130)%2)ctx.globalAlpha=.15;ctx.translate(x,y);ctx.scale(player.face,1);let bob=Math.sin(worldTime*.012)*2;ctx.translate(0,bob);ctx.shadowColor="#fff0a5";ctx.shadowBlur=GLOW*(18);
  // cape first, behind everything

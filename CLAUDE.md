@@ -6,6 +6,8 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
+V84.2 Jonas: stjärnorna på manteln inte jämnt fördelade över hela ytan. 13 stjärnor (CAPE_STARS) sprids nu efter area över den synliga delen av mantelns faktiska kontur varje bildruta (drawCape). check, features, practice, gates, replay --nonstop klarade i Chromium; poser granskade på bild.
+
 V84.1 Jonas: "inte bra, menyn syns ju inte" (V84:s stora stjärna bakom genomskinlig ruta). Rutan är tät igen, jättestjärnan borttagen, spelets emblemstjärna hel och centrerad i rutan i stället för kronan. check, devices, features, keyboard, practice klarade i Chromium; mätt 517–1279 px höjd och mobil 844×390/932×430. Endast startskärmen.
 
 V84 Jonas: ägg och flaggor hade för liten marginal mot falldöden, man stannade efter portalen, inget lagg, menystjärnan ska vara spelets egen. Låga priser flyttade upp till högst y 515 (falldöd 610; förut upp till 600); tests/eggs-back.cjs testar nu alla 10 ägg och 6 flaggor utan att sjunka under y 540. tests/prizes.cjs: 0 ägg/flaggor i full fart. Hållen tangent/knapp gäller vidare genom uppgraderingsrutan. Menyn: spelets emblemstjärna bakom genomskinlig ruta, animationerna billigare (28 → cirka 45 bilder/s i mjukvarurendering, spelet 60). RUN_VERSION 18. Alla tester klarade i Chromium (check, combat, checkpoints, realms, features, gates, keyboard, refresh, devices, practice, spawns, samlarrutt, 3× nonstop). Kvar: provspelning, lagg på fysisk enhet, supabase.sql körd.
