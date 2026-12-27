@@ -824,12 +824,12 @@ const TUNES={0:{ms:390,n:[392,494,587,659,587,494,440,587,659,784,659,587]},5:{m
 // Note names to frequencies, e.g. "E5".
 const pf=n=>{const m=/^([A-G])([#b]?)(\d)$/.exec(n);return 440*Math.pow(2,((+m[3]+1)*12+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0)-69)/12)};
 const bars=a=>a.map(b=>b.split(" "));
-// Chapter 2, Moonsilver Vale: a slow 6/8 lilt in E Dorian. Glassy celesta notes over a deep drone, a moonbeam sweep every fourth bar, echoes on the second pass.
-const MOON=bars(["B4 . E5 . G5 .","F#5 . E5 . B4 .","B4 . E5 . A5 .","G5 . F#5 . E5 .","C#5 . E5 . G5 .","A5 . G5 F#5 E5 .","D5 . B4 . A4 .","B4 . . . . ."]),MOON_ROOT=["E2","E2","E2","E2","A2","A2","D3","E2"];
-function moonScore(now){musicDue=now+175;const st=musicStep%6,bar=Math.floor(musicStep/6)%8,pass=Math.floor(musicStep/48)%2,n=MOON[bar][st];musicStep++;
- if(n!=="."){const f=pf(n);tone(f,.55,"triangle",.012);tone(f*4,.14,"sine",.0035)}
- if(st===0)tone(pf(MOON_ROOT[bar]),1.9,"triangle",.012);
- if(st===0&&bar%4===3)sweep(1900,650,1.1,"sine",.006)}
+// Chapter 2, Moonsilver Vale: an ice lullaby in A Lydian, 3/4. Pure celesta bells in the middle register, a soft echo as in an ice cave and a small frost sparkle at the end of each half.
+const MOON=bars(["C#5 . E5 . A5 .","G#5 . . E5 D#5 E5","F#5 . D#5 . B4 .","C#5 . . . . .","C#5 . E5 . A5 .","B5 . . G#5 F#5 G#5","A5 . F#5 . D#5 .","E5 . . . . ."]),MOON_HARP=bars(["A3 E4 C#4","C#4 G#4 E4","B3 F#4 D#4","A3 E4 C#4","A3 E4 C#4","E4 B4 G#4","B3 F#4 D#4","E4 B4 G#4"]);
+function moonScore(now){musicDue=now+215;const st=musicStep%6,bar=Math.floor(musicStep/6)%8,pass=Math.floor(musicStep/48)%2,n=MOON[bar][st];musicStep++;
+ if(n!=="."){const f=pf(n);tone(f,1,"sine",.012);tone(f*2,.22,"sine",.002);tone(f,.7,"sine",.0032,.43);if(pass&&st===0)tone(f/2,1,"sine",.0042)}
+ if(st%2===0)tone(pf(MOON_HARP[bar][st/2]),st?.7:1.3,"sine",st?.004:.0064);
+ if(bar%4===3&&st===2)["E5","G#5","B5","D#6"].forEach((m,i)=>tone(pf(m),.8,"sine",.0032,i*.11))}
 // Chapter 3, Comet Garden: a bouncing D Lydian tune of plucked notes, an oom-pah bass and a shooting star falling after the peak of every phrase.
 const COMET=bars(["D5 . F#5 D5 . A5 . F#5","G#5 . F#5 E5 . D5 . .","A5 . G#5 F#5 . E5 F#5 G#5","A5 . . . D6 . . .","B4 D5 F#5 . B5 . A5 F#5","G#5 . E5 . C#5 . E5 .","F#5 G#5 A5 B5 C#6 B5 A5 G#5","F#5 . D5 . . . . ."]),COMET_ROOT=["D3","D3","E3","D3","B2","B2","E3","A2"];
 function cometScore(now){musicDue=now+150;const st=musicStep%8,bar=Math.floor(musicStep/8)%8,pass=Math.floor(musicStep/64)%2,n=COMET[bar][st];musicStep++;
@@ -915,18 +915,22 @@ function stopMusic(){clearInterval(victoryTimer);victoryTimer=null;clearInterval
 // Each monster kind has its own voice for being shot, stomped and defeated.
 const VOICE_OF=[
  // 0 purple blob: wet and wobbly
- {hit(){sweep(520,240,.1,"sine",.05);sweep(330,480,.09,"sine",.03,.06)},die(){sweep(440,110,.22,"sine",.055);tone(620,.08,"sine",.03,.16)},stomp(){noise(.09,600,.08);sweep(330,70,.18,"sine",.08);sweep(180,520,.12,"sine",.045,.12)}},
+ {hit(){sweep(520,240,.1,"sine",.05);sweep(330,480,.09,"sine",.03,.06)},die(){sweep(440,110,.22,"sine",.055);tone(620,.08,"sine",.03,.16)}},
  // 1 frost spike: glassy
  {hit(){tone(1568,.09,"triangle",.03);tone(2093,.12,"sine",.022,.025)},die(){noise(.22,6500,.05);[2093,1568,1175,880].forEach((f,i)=>tone(f,.16,"triangle",.028,i*.045))}},
  // 2 orange imp: squeaky and springy
- {hit(){sweep(620,1180,.08,"square",.022);sweep(1000,700,.07,"square",.015,.07)},die(){sweep(900,260,.2,"square",.028);sweep(260,720,.14,"triangle",.04,.18)},stomp(){noise(.07,1100,.08);sweep(700,120,.11,"square",.035);sweep(160,900,.2,"triangle",.055,.09);sweep(1100,1500,.07,"square",.018,.24)}},
+ {hit(){sweep(620,1180,.08,"square",.022);sweep(1000,700,.07,"square",.015,.07)},die(){sweep(900,260,.2,"square",.028);sweep(260,720,.14,"triangle",.04,.18)}},
  // 3 green thorn: croaking
  {hit(){sweep(170,120,.08,"sawtooth",.045);sweep(190,130,.09,"sawtooth",.04,.09)},die(){sweep(260,55,.34,"sawtooth",.045);noise(.2,800,.07,.05)}},
  // 4 armoured: metal
  {hit(){tone(415,.18,"triangle",.04);tone(1127,.14,"square",.012);tone(1693,.09,"sine",.02);noise(.04,3500,.06)},die(){[311,523,847,1290].forEach((f,i)=>tone(f,.3,"triangle",.03,i*.03));noise(.25,2500,.09)}}
 ];
-VOICE_OF[5]={hit(){sweep(980,420,.1,"sine",.03)},die(){[1318,988,740,554].forEach((f,i)=>tone(f,.2,"triangle",.026,i*.05));noise(.16,2400,.04)},stomp(){noise(.08,900,.06);sweep(700,120,.2,"sine",.06)}};
-function monsterSound(e,what){if(!sound)return;const v=VOICE_OF[e.armored?4:e.type];(v[what]||v.die)()}
+VOICE_OF[5]={hit(){sweep(980,420,.1,"sine",.03)},die(){[1318,988,740,554].forEach((f,i)=>tone(f,.2,"triangle",.026,i*.05));noise(.16,2400,.04)}};
+function monsterSound(e,what){if(!sound)return;VOICE_OF[e.armored?4:e.type][what]()}
+// Stomp reward: a deep thump, a bouncy pop and a bright three-note chime that climbs with each stomp in a row.
+let stompRun=0,stompAt=-1e9;
+function stompSound(){if(!sound)return;const now=performance.now();stompRun=now-stompAt<2500?Math.min(stompRun+1,5):0;stompAt=now;const f=523.25*Math.pow(2,[0,2,4,7,9,12][stompRun]/12);
+ sweep(210,58,.18,"sine",.13);noise(.05,800,.09);sweep(280,760,.09,"sine",.055,.025);[1,1.26,1.5].forEach((m,i)=>tone(f*m,i<2?.2:.42,"sine",i<2?.034:.042,.05+i*.055))}
 function addBurst(x,y,color="#fff0a0",n=14){n=Math.ceil(n*FX);for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,v=1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:35+Math.random()*30,color,r:1.5+Math.random()*3})}}
 // Scenery and platforms are painted once into off-screen canvases, then only copied each frame.
 const sky=document.createElement("canvas"),strips=[document.createElement("canvas"),document.createElement("canvas")],slabs=new Map();
@@ -1459,7 +1463,7 @@ function addChain(n){
   if(!reduced.matches&&!lean)ring(player.x,player.y,"#fff8ac",214,7,18);
  }if(c>=3){sweep(660,1320,.22,"sine",.045,.07);sweep(990,1980,.24,"sine",.035,.14)}ring(player.x,player.y,player.chain>=3?"#ff6fd8":"#ffe35c",70+player.chain*20,4+player.chain)}}
 function kill(e,n){if(n===2)ring(e.x,e.y-16,"#86f9ff",72,4);if(e.armored){burstPlate(e);sweep(185,65,.2,"triangle",.07);noise(.12,720,.06)}
- e.dead=true;score+=100;addBurst(e.x,e.y,"#f4a8ff",30);addBurst(e.x,e.y,"#fff0a0",18);stars(e.x,e.y,"#fff6b0",9);monsterSound(e,n===2?"stomp":"die");if(n||upgrades.chain)addChain(n)}
+ e.dead=true;score+=100;addBurst(e.x,e.y,"#f4a8ff",30);addBurst(e.x,e.y,"#fff0a0",18);stars(e.x,e.y,"#fff6b0",9);if(n===2)stompSound();else monsterSound(e,"die");if(n||upgrades.chain)addChain(n)}
 function throughPlatform(g){return platforms.some(p=>{const a=player.y-p.y,b=g.y-p.y;if(a*b>=0)return false;const x=player.x+(g.x-player.x)*(a/(a-b));return x>p.x&&x<p.x+p.w})}
 function lifeLost(){clean=untouched=false;flawless=0;player.jumpAfterDash=false;player.buffer=0;player.chain=0;player.stomped=false;player.boost=0;player.dash=0;player.trail=[];sfx("lost");player.hurt=1500;ring(player.x,player.y,"#ff4f7d",110,6);addBurst(player.x,player.y,"#ff4f7d",26);const c=$("#lives").parentNode,v=$("#hurtfx");for(const el of [c,v]){el.classList.remove("go");void el.offsetWidth;el.classList.add("go")}}
 // Every way back into play ends here. The hero belongs to no platform until she lands, broken ground is whole again,

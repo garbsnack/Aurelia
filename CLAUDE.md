@@ -6,6 +6,8 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
+V86 Jonas: stompljudet mer givande, isbanans (Moonsilver Vale) melodi skar och ska vara ismagisk och ljuv. stompSound(): djup duns, studsig popp och treklang som stiger för varje stomp i rad (2,5 s), ersätter monstrens egna stompljud. moonScore: ny vals i A-lydisk, rena sinusklockor i mellanregistret med ekon och frostgnistor; energi över 2 kHz 4,7 → 0 % (mätt). check, combat, audio, features, practice, replay --nonstop, portals klarade i Chromium. Ej avlyssnat av människa. index.html orörd. Admin-HTML skickas bara i chatten, laddas aldrig upp.
+
 V85.4 Jonas: bad bara om tydligare text, inte tjockare eller annan stil (V85.2 och V85.3 var fel och är återställda). development.html = V85.1 utom att glöden runt .title och .sub är utbytt mot en 1 px mörk kant; samma typsnitt, tjocklek, storlek och färg. Övriga skärmar som i V85.1. check, devices, features, keyboard, practice, replay --nonstop, portals klarade i Chromium; före/efter granskad på bild. Lärdom: ändra bara det han ber om.
 
 V85.3 Jonas: även rubriken AMELYNE. .title: Cinzel 700, glöden borta, samma guldtoning, mörk kant, samma bredd som underrubriken. Cinzel 700 kördes genom removeOverlaps (annars streck i Y). .logo/.kicker på övriga skärmar: diset borta, mörk kant. check, devices, features, keyboard, practice, replay --nonstop, portals klarade i Chromium; startskärm och Practice granskade på bild. Kvar: användarens kontroll.
