@@ -6,6 +6,8 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
+V85.3 Jonas: även rubriken AMELYNE. .title: Cinzel 700, glöden borta, samma guldtoning, mörk kant, samma bredd som underrubriken. Cinzel 700 kördes genom removeOverlaps (annars streck i Y). .logo/.kicker på övriga skärmar: diset borta, mörk kant. check, devices, features, keyboard, practice, replay --nonstop, portals klarade i Chromium; startskärm och Practice granskade på bild. Kvar: användarens kontroll.
+
 V85.2 Jonas: underrubriken THE UNYIELDING LIGHT disig; ska vara klarast, samma stil och färg. .sub: inbäddad Cinzel 700 ("Cinzel Sub"), glödfiltret borta, skarp mörk kant, samma bredd som titeln. Endast startskärmen. devices, features, keyboard, practice, replay --nonstop, portals klarade i Chromium; före/efter granskad på bild. Kvar: användarens kontroll.
 
 V85.1 Jonas: mätaren ska inte följa med efter förlorat liv; ägg, checkpoints och hjärtan har inget med speedrunning att göra; ett hjärta per kapitel med chans att ta dem. Kedjan nollas igen. Sex hjärtan (bana 3, 6, 9, 15, 18, 23). Flyttade ägg (bana 6, 8, 23) och hjärtan: tests/prizes.cjs ger 0 ägg, checkpoints och hjärtan i full fart, tests/eggs-back.cjs (nu även heart) når dem utan att förlora liv. RUN_VERSION 20. Alla tester klarade i Chromium. Kvar: användarens kontroll, spel-ID, uppladdning av de nya zip-filerna.
