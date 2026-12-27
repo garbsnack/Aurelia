@@ -1,13 +1,13 @@
 // Every egg and checkpoint must be takeable without ever sinking near the death line (FLOOR, default 540; a fall kills below 610)
-// and the player back on solid ground without losing a life. usage: node tests/eggs-back.cjs LEVEL [egg|flag] [width]
+// and the player back on solid ground without losing a life. usage: node tests/eggs-back.cjs LEVEL [egg|flag|heart] [width]
 const run=require('./game.cjs')
 const N=+process.argv[2],KIND=process.argv[3]||'egg',WIDTH=+process.argv[4]||60,FLOOR=+process.env.FLOOR||540
 run(({N,W0,KIND,FLOOR})=>{
  sound=false;sfx=monsterSound=addBurst=ring=stars=dust=updateHud=burstPlate=eggFinale=nextLevel=()=>{}
  const copy=()=>({ground:platforms.map(p=>[p.y,p.ct]),player:{...player,safe:{...player.safe},trail:[]},enemies:enemies.map(e=>({...e})),bolts:bolts.map(b=>({...b})),eshots:eshots.map(q=>({...q})),camera,worldTime,lives,dashReady,egg,fg:flag&&flag.got})
  const paste=s=>{platforms.forEach((p,i)=>{[p.y,p.ct]=s.ground[i]});player={...s.player,safe:{...s.player.safe},trail:[]};enemies=s.enemies.map(e=>({...e}));bolts=s.bolts.map(b=>({...b}));eshots=s.eshots.map(q=>({...q}));camera=s.camera;worldTime=s.worldTime;lives=s.lives;dashReady=s.dashReady;egg=s.egg;if(flag)flag.got=s.fg;checkpoint=null;eggs.clear();particles=[]}
- eggs.clear();__AMELYNE_QA_SET_LEVEL__(N);const want=KIND==='flag'?flag:egg;if(!want)return 'no '+KIND
- const e={x:want.x,y:want.y},has=()=>KIND==='flag'?!flag.got:!!egg
+ eggs.clear();hearts.clear();__AMELYNE_QA_SET_LEVEL__(N);const want=KIND==='flag'?flag:KIND==='heart'?heart:egg;if(!want)return 'no '+KIND
+ const e={x:want.x,y:want.y},has=()=>KIND==='flag'?!flag.got:KIND==='heart'?!heart.got:!!egg
  // start on the platforms around the egg
  let nodes=[];const base=copy()
  for(const p of platforms)for(let x=p.x+40;x<p.x+p.w-30;x+=90)if(Math.abs(x-e.x)<560){paste(base);Object.assign(player,{x,y:p.y-34,safe:{x,y:p.y-34},ground:true,on:platforms.indexOf(p),jumps:0,vx:0,vy:0,air:0});camera=Math.max(0,x-W*.35);nodes.push({s:copy(),path:'',x:x-e.x|0,y:p.y})}

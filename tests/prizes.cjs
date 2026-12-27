@@ -1,12 +1,12 @@
 // How hard each egg, checkpoint and heart is. A search plays towards every prize at full speed without ever turning, stopping or losing a link,
-// and has to be back on solid ground afterwards. Eggs and checkpoints may not be taken like that. usage: node tests/prizes.cjs [width] [first level]
+// and has to be back on solid ground afterwards. None of them may be taken like that. usage: node tests/prizes.cjs [width] [first level] [last level]
 const run=require('./game.cjs')
-run(({width,from})=>{
+run(({width,from,to})=>{
  sound=false;const nothing=()=>{},out=[],failed=[]
  sfx=monsterSound=addBurst=ring=stars=dust=updateHud=burstPlate=eggFinale=nextLevel=nothing
  const copy=()=>({ground:platforms.map(p=>[p.y,p.ct]),player:{...player,safe:{...player.safe},trail:[]},enemies:enemies.map(e=>({...e})),got:gems.map(g=>g.got),bolts:bolts.map(b=>({...b})),eshots:eshots.map(q=>({...q})),camera,worldTime,shards,lives,dashReady,egg,flag:flag&&flag.got,heart:heart&&heart.got})
  const paste=s=>{platforms.forEach((p,i)=>{[p.y,p.ct]=s.ground[i]});player={...s.player,safe:{...s.player.safe},trail:[]};enemies=s.enemies.map(e=>({...e}));gems.forEach((g,i)=>g.got=s.got[i]);bolts=s.bolts.map(b=>({...b}));eshots=s.eshots.map(q=>({...q}));camera=s.camera;worldTime=s.worldTime;shards=s.shards;lives=s.lives;dashReady=s.dashReady;egg=s.egg;if(flag)flag.got=s.flag;if(heart)heart.got=s.heart;eggs.clear();hearts.clear();checkpoint=null;particles=[]}
- for(let l=from;l<=23;l++)for(const kind of ['egg','flag','heart']){
+ for(let l=from;l<=to;l++)for(const kind of ['egg','flag','heart']){
   eggs.clear();hearts.clear();checkpoint=null;__AMELYNE_QA_SET_LEVEL__(l)
   const o={egg,flag,heart}[kind];if(!o)continue
   const x=o.x,y=o.y,got=()=>kind==='egg'?!egg:o.got||heart?.got&&kind==='heart'
@@ -25,7 +25,7 @@ run(({width,from})=>{
    if(hit||!next.size)break
    nodes=[...next.values()].sort((p,q)=>q.v-p.v).slice(0,width)}
   const line=l+' '+kind+(hit?' can be taken in full flight':' needs a turn, a stop or a lost link')
-  out.push(line);if(hit&&kind!=='heart')failed.push(line)
+  out.push(line);if(hit)failed.push(line)
  }
- return out.join('\n')+'\n'+failed.length+' of the eggs and checkpoints lie on a perfect run'
-},'qa',undefined,{width:+process.argv[2]||90,from:+process.argv[3]||1}).then(console.log)
+ return out.join('\n')+'\n'+failed.length+' of the eggs, checkpoints and hearts lie on a perfect run'
+},'qa',undefined,{width:+process.argv[2]||90,from:+process.argv[3]||1,to:+process.argv[4]||23}).then(console.log)

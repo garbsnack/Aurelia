@@ -626,7 +626,7 @@ const SHARD_TABLE=[
 [200,170,352,275,504,338,656,312,807,292,971,309,1111,107,1263,227,1415,315,1566,508,1885,306,2037,183,2189,329,2341,228,2511,295,2644,453,2917,406,3069,303],
 [200,294,364,168,528,280,701,172,865,168,1029,213,1202,128,1399,337,1521,500,1685,465,1849,353,2013,319,2177,423,2435,406,2599,222,2829,308,3157,124,3321,39],
 [200,170,370,315,540,196,710,13,880,64,1065,202,1235,188,1466,206,1636,31,1843,337,2013,219,2216,112,2353,296,2681,335,2933,122,3103,-57,3309,221,3443,343],
-[200,193,464,454,762,323,971,250,1181,209,1518,153,1727,175,1937,140,2146,150,2368,157,2577,-81,2787,-101,2996,107,3160,454,3415,291,3679,218,3889,182,4098,197],
+[200,193,464,454,762,323,971,250,1181,209,1518,153,1727,175,1937,140,2146,150,2368,157,2577,-81,2787,-101,2996,107,3206,321,3461,312,3670,289,3880,172,4032,334],
 [200,294,419,183,701,192,947,82,1175,345,1445,276,1691,75,1988,315,2295,-23,2480,66,2726,22,2972,169,3218,305,3464,296,3710,94,3956,86,4202,90,4448,219],
 [200,294,440,62,613,22,786,136,1084,181,1290,131,1497,272,1712,286,1919,393,2125,174,2331,259,2538,53,2687,-54,3066,74,3291,141,3497,102,3704,-29,3910,205],
 [200,294,440,180,619,159,829,176,1132,334,1284,222,1494,166,1739,348,1912,208,2122,132,2331,167,2541,109,2750,87,2960,31,3182,8,3412,191,3643,134,3895,79],
@@ -638,7 +638,7 @@ const SHARD_TABLE=[
 [349,235,487,134,626,184,772,148,915,148,1156,280,1283,281,1436,136,2037,136,2193,137,2318,294,2858,366,3068,138,3275,139,3590,149,3830,181,4360,295,4500,286],
 [201,294,365,295,487,284,769,314,1182,229,1367,172,1744,122,1910,131,2117,131,2339,57,2613,-20,2933,78,3142,155,3305,168,3512,181,3915,257,4500,386,4664,300],
 [207,167,424,132,904,161,1104,194,1388,101,1588,224,1980,282,2179,284,2533,136,3031,164,3230,177,3432,386,3633,304,3881,210,4147,323,4439,211,4655,212,4894,368],
-[348,232,544,313,808,312,1195,258,1453,136,1731,412,1951,318,2324,204,2666,189,2888,339,3166,421,3393,224,3771,196,3993,27,4397,65,4617,371,4936,216,5183,180],
+[348,232,544,313,808,312,1195,258,1453,136,1683,470,1947,324,2324,204,2666,189,2888,339,3166,421,3393,224,3771,196,3993,27,4397,65,4617,371,4936,216,5183,180],
 [348,262,622,240,1073,155,1467,336,1734,330,1982,182,2273,297,2681,141,2948,122,3216,304,3484,263,3812,111,4086,328,4355,387,4622,197,4890,210,5160,396,5429,399],
 [202,294,514,208,831,78,1291,136,1795,46,2170,141,2485,36,2853,196,3179,258,3611,377,4103,431,4417,293,4715,277,5305,114,5603,23,5918,126,6231,118,6543,216],
 [202,294,531,173,836,74,1219,162,1683,193,1996,276,2409,276,2660,230,2989,307,3318,436,3830,279,4172,314,4647,343,5095,184,5539,47,5868,370,6195,425,6547,266]
@@ -656,14 +656,14 @@ const FLY_HP=t=>t===0?1:t===2?3:level>=5?Math.max(t===1?4:6,dmgOf(level)+1):(t==
 // Optional first-visit routes. Only a visible shell requires a dash.
 const hunts={2:{x:1632,y:-70,fly:[[1802,150,"p"]]},
  4:{x:2965,y:500,fly:[[2889,486,"p"],[3041,486,"p"]]},
- 6:{x:2642,y:475,fly:[[2564,465,"b"],[2720,465,"b"]]},
- 8:{x:3392,y:515,fly:[[3314,505,"b"],[3470,505,"b"]]},
+ 6:{x:2642,y:515,fly:[[2564,465,"b"],[2720,465,"b"]]},
+ 8:{x:3252,y:515,fly:[[3174,505,"b"],[3330,505,"b"]]},
  10:{x:2233,y:-95},
  12:{x:3643,y:500,fly:[[3583,500,"g"],[3703,500,"g"]],shell:true},
  15:{x:3350,y:500,shell:true},
  18:{x:2829,y:420,fly:[[2709,330,"P"]],shell:true},
  21:{x:3950,y:-95,fly:[[4140,110,"v"]],shell:true},
- 23:{x:2366,y:495,fly:[[2286,483,"a"],[2446,483,"a"]],shell:true}
+ 23:{x:2306,y:515,fly:[[2226,483,"a"],[2386,483,"a"]],shell:true}
 };
 // One checkpoint per chapter (x, y, the platform to come back to) and the extra hearts. Drawn in tests/levels.cjs, like the eggs:
 // eggs are the hardest to reach, then the checkpoints, then the hearts.
@@ -674,14 +674,12 @@ const FLAGS={3:{x:1686,y:-98,fly:[[1846,130,"p"]],on:4},
  19:{x:1894,y:515,fly:[[1774,494,"G"]],on:4},
  23:{x:4515,y:495,fly:[[4395,483,"V"]],on:9}
 };
-const HEARTS={3:[1189,442],
- 6:[810,432],
+const HEARTS={3:[1535,470],
+ 6:[605,400],
  9:[3443,30],
- 12:[2381,212],
- 15:[3934,500],
- 18:[3893,412],
- 20:[1668,492],
- 23:[1247,302]
+ 15:[4042,490],
+ 18:[4220,515],
+ 23:[912,400]
 };
 // Guards and stepping stones of a prize. They hold their place, and ordinary flyers keep away from them.
 function placeGuards(prize){
@@ -1463,12 +1461,12 @@ function addChain(n){
 function kill(e,n){if(n===2)ring(e.x,e.y-16,"#86f9ff",72,4);if(e.armored){burstPlate(e);sweep(185,65,.2,"triangle",.07);noise(.12,720,.06)}
  e.dead=true;score+=100;addBurst(e.x,e.y,"#f4a8ff",30);addBurst(e.x,e.y,"#fff0a0",18);stars(e.x,e.y,"#fff6b0",9);monsterSound(e,n===2?"stomp":"die");if(n||upgrades.chain)addChain(n)}
 function throughPlatform(g){return platforms.some(p=>{const a=player.y-p.y,b=g.y-p.y;if(a*b>=0)return false;const x=player.x+(g.x-player.x)*(a/(a-b));return x>p.x&&x<p.x+p.w})}
-function lifeLost(){player.kept=Math.max(player.kept||0,player.chain);clean=untouched=false;flawless=0;player.jumpAfterDash=false;player.buffer=0;player.chain=0;player.stomped=false;player.boost=0;player.dash=0;player.trail=[];sfx("lost");player.hurt=1500;ring(player.x,player.y,"#ff4f7d",110,6);addBurst(player.x,player.y,"#ff4f7d",26);const c=$("#lives").parentNode,v=$("#hurtfx");for(const el of [c,v]){el.classList.remove("go");void el.offsetWidth;el.classList.add("go")}}
+function lifeLost(){clean=untouched=false;flawless=0;player.jumpAfterDash=false;player.buffer=0;player.chain=0;player.stomped=false;player.boost=0;player.dash=0;player.trail=[];sfx("lost");player.hurt=1500;ring(player.x,player.y,"#ff4f7d",110,6);addBurst(player.x,player.y,"#ff4f7d",26);const c=$("#lives").parentNode,v=$("#hurtfx");for(const el of [c,v]){el.classList.remove("go");void el.offsetWidth;el.classList.add("go")}}
 // Every way back into play ends here. The hero belongs to no platform until she lands, broken ground is whole again,
 // and nothing can hurt her before she moves or fires.
 function settle(){player.on=-1;player.ground=true;player.shelter=true;player.chain=0;player.stomped=false;player.flung=false;player.boost=0;player.dash=0;player.jumpAfterDash=false;player.queued=false;player.buffer=0;dashReady=true;eshots=[];
  platforms.forEach(p=>{if(p.kind==="crack"){p.ct=0;p.y=p.y0}});updateHud()}
-function respawn(spot){if(lives<=0){end(false);return}eshots=[];if(boss){boss.orbs=[];boss.beams=[];boss.waves=[]}const at=spot||{x:100,y:GATE_Y-34};player.x=at.x;player.y=at.y;player.safe={x:at.x,y:at.y};player.vx=0;player.vy=0;player.dying=0;player.ground=true;player.jumps=0;player.air=0;player.inv=1500;player.hurt=1500;enemies.forEach(e=>{if(Math.abs(e.x-at.x)<230)e.dead=true});camera=0;camera=Math.max(0,Math.min(levels[level].length-W,at.x-W*.35));settle();if(player.kept){player.chain=player.kept;player.stomped=player.chain>=3;player.boost=upgrades.chain?CHAIN_MS_UP:CHAIN_MS;player.kept=0}ring(player.x,player.y,"#a4faff",80,4);sfx("respawn")}
+function respawn(spot){if(lives<=0){end(false);return}eshots=[];if(boss){boss.orbs=[];boss.beams=[];boss.waves=[]}const at=spot||{x:100,y:GATE_Y-34};player.x=at.x;player.y=at.y;player.safe={x:at.x,y:at.y};player.vx=0;player.vy=0;player.dying=0;player.ground=true;player.jumps=0;player.air=0;player.inv=1500;player.hurt=1500;enemies.forEach(e=>{if(Math.abs(e.x-at.x)<230)e.dead=true});camera=0;camera=Math.max(0,Math.min(levels[level].length-W,at.x-W*.35));settle();ring(player.x,player.y,"#a4faff",80,4);sfx("respawn")}
 // The egg hatches: the two halves of the shell tumble apart and a chick flaps up and away.
 function eggPop(){const x=egg.x,y=eggY(),c=EGG_COL[Object.keys(hunts).indexOf(String(level+1))];ring(x,y,"#ffe27a",90,5);stars(x,y,"#fff6b0",14);
  for(const d of[-1,1])particles.push({shell:d,x,y,vx:d*2.4,vy:d<0?-3.2:-1.6,life:58,color:c[1]});
@@ -1732,7 +1730,7 @@ function renderBetween(){const k=acc/STEP,p=player,dx=p.x-p.lastX,dy=p.y-p.lastY
  const x=p.x,y=p.y,c=camera;p.x+=dx*k;if(!p.ground)p.y+=dy*k;if(!boss&&c>0&&c<levels[level].length-W)camera+=dx*k;render();p.x=x;p.y=y;camera=c}
 function loop(t){loopScheduled=false;pollPad();if(!active||paused)return;if(practice>=0&&lives<3){lives=3;updateHud()}refreshRunTimer();let ft=Math.min(100,Math.max(0,t-last));last=t;tune(ft);pace+=(ft-pace)*.06;const near=Math.round(ft/STEP)*STEP;if(Math.abs(pace-Math.round(pace/STEP)*STEP)<.3&&Math.abs(ft-near)<1.5){owed+=ft-near;ft=near;if(Math.abs(owed)>STEP){const d=Math.sign(owed)*STEP;ft=Math.max(0,ft+d);owed-=d}}acc+=ft;while(acc>=STEP&&active&&!paused){runTime+=STEP;sampleRace();worldTime+=STEP;update(STEP);acc-=STEP}if(paused)acc=0;renderBetween();scheduleLoop()}
 // Fill in both when the Supabase project exists. Empty = no world record is shown or sent.
-const SUPA_URL="https://ehslqycogkxjplirqzmq.supabase.co",SUPA_KEY="sb_publishable_A37SqoQTgE8t2Tt_PQq3Sg_ZCNEiYuy",RUN_VERSION="19";
+const SUPA_URL="https://ehslqycogkxjplirqzmq.supabase.co",SUPA_KEY="sb_publishable_A37SqoQTgE8t2Tt_PQq3Sg_ZCNEiYuy",RUN_VERSION="20";
 let worldRecord=null,splits=[],delta="",practice=-1;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 // Display and audio preferences, stored separately from runs.
