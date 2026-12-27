@@ -6,6 +6,8 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
+V85.4 Jonas: bad bara om tydligare text, inte tjockare eller annan stil (V85.2 och V85.3 var fel och är återställda). development.html = V85.1 utom att glöden runt .title och .sub är utbytt mot en 1 px mörk kant; samma typsnitt, tjocklek, storlek och färg. Övriga skärmar som i V85.1. check, devices, features, keyboard, practice, replay --nonstop, portals klarade i Chromium; före/efter granskad på bild. Lärdom: ändra bara det han ber om.
+
 V85.3 Jonas: även rubriken AMELYNE. .title: Cinzel 700, glöden borta, samma guldtoning, mörk kant, samma bredd som underrubriken. Cinzel 700 kördes genom removeOverlaps (annars streck i Y). .logo/.kicker på övriga skärmar: diset borta, mörk kant. check, devices, features, keyboard, practice, replay --nonstop, portals klarade i Chromium; startskärm och Practice granskade på bild. Kvar: användarens kontroll.
 
 V85.2 Jonas: underrubriken THE UNYIELDING LIGHT disig; ska vara klarast, samma stil och färg. .sub: inbäddad Cinzel 700 ("Cinzel Sub"), glödfiltret borta, skarp mörk kant, samma bredd som titeln. Endast startskärmen. devices, features, keyboard, practice, replay --nonstop, portals klarade i Chromium; före/efter granskad på bild. Kvar: användarens kontroll.
