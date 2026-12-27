@@ -714,13 +714,13 @@ function placeExtras(){
 }
 function updateExtras(){const near=(o,r)=>o&&Math.hypot(player.x-o.x,player.y-o.y)<r;
  // a touched egg is only carried: it counts on solid ground, and a lost life sends it back
- if(egg&&!player.carry&&touchesEgg()){player.carry=true;player.glitter=worldTime+960;stars(egg.x,egg.y,"#fff6b0",10);ring(egg.x,egg.y,"#ffe27a",60,4)}
- if(egg&&player.carry&&player.ground&&!(player.dying>0)){player.carry=false;player.glitter=worldTime+960;const ex=player.x,ey=player.y-30;eggs.add(level);lives++;addBurst(ex,ey,"#ffe27a",44);stars(ex,ey,"#fff6b0",14);ring(ex,ey,"#ffe27a",110,6);ring(ex,ey,"#ffffff",60,4);const all=eggs.size===EGG_LEVELS;if(!all)sfx("egg");if(all){stars(ex,ey,"#ffe27a",26);ring(ex,ey,"#ffb42e",170,8)}egg=null;updateHud();if(all)eggFinale();else eggToast(eggs.size)}
+ if(egg&&!player.carry&&touchesEgg()){player.carry=true;player.glitter=worldTime+960;stars(egg.x,egg.y,"#fff6b0",14);ring(egg.x,egg.y,"#ffe27a",90,5);sfx("egg");eggToast("LAND TO KEEP THE EGG")}
+ if(egg&&player.carry&&player.ground&&!(player.dying>0)){player.carry=false;player.glitter=worldTime+960;const ex=player.x,ey=player.y-30;eggs.add(level);lives++;addBurst(ex,ey,"#ffe27a",44);stars(ex,ey,"#fff6b0",14);ring(ex,ey,"#ffe27a",110,6);ring(ex,ey,"#ffffff",60,4);const all=eggs.size===EGG_LEVELS;if(!all)sfx("kept");if(all){stars(ex,ey,"#ffe27a",26);ring(ex,ey,"#ffb42e",170,8)}egg=null;updateHud();if(all)eggFinale();else eggToast("EASTER EGG "+eggs.size+"/"+EGG_LEVELS)}
  if(flag&&!flag.got&&near(flag,36)){flag.got=true;checkpoint={level,gear:{...upgrades},taken:gems.map(g=>g.got),x:flag.spawn.x,y:flag.spawn.y,lives,used:false,hearts:new Set(hearts),eggs:new Set(eggs)};ring(flag.x,flag.y,"#7dffb0",110,6);stars(flag.x,flag.y,"#d8ffe6",12);sfx("open")}
  if(level>0&&keys.l&&player.x<=40&&!boss&&!(player.dying>0)){homeLevel=homeLevel<0?level:homeLevel;travel(level-1)}}
 // All ten golden eggs: its own screen, drifting eggs inside the panel only, then the run goes on.
 function showPerk(html,cls){const p=document.createElement("div");p.id="perk";if(cls)p.className=cls;p.innerHTML=html;$("#perk")?.remove();document.body.appendChild(p);setTimeout(()=>p.remove(),4800)}
-function eggToast(n){$("#eggtoast")?.remove();const t=document.createElement("div");t.id="eggtoast";t.innerHTML="<i></i>EASTER EGG "+n+"/"+EGG_LEVELS;t.firstChild.style.background="radial-gradient(circle at 35% 30%,"+EGG_COL[Object.keys(hunts).indexOf(String(level+1))][0]+","+EGG_COL[Object.keys(hunts).indexOf(String(level+1))][1]+")";document.body.appendChild(t);setTimeout(()=>t.remove(),2500)}
+function eggToast(text){$("#eggtoast")?.remove();const t=document.createElement("div");t.id="eggtoast";t.innerHTML="<i></i>"+text;t.firstChild.style.background="radial-gradient(circle at 35% 30%,"+EGG_COL[Object.keys(hunts).indexOf(String(level+1))][0]+","+EGG_COL[Object.keys(hunts).indexOf(String(level+1))][1]+")";document.body.appendChild(t);setTimeout(()=>t.remove(),2500)}
 function eggFinale(){$("#eggtoast")?.remove();sfx("eggs");const sp=[[8,12],[92,18],[16,78],[84,74],[50,4],[3,50],[97,52]].map((q,k)=>'<b style="--k:'+k+';left:'+q[0]+'%;top:'+q[1]+'%"></b>').join("");showPerk('<div class="egg-row">'+Array.from({length:EGG_LEVELS},(_,k)=>'<i style="--k:'+k+'"></i>').join("")+'</div><div class="perk-t">ALL 10 EASTER EGGS!</div><div class="perk-s">LEGENDARY COLLECTOR</div>'+sp,"eggs")}
 function travel(to){forward=false;const back=to<level,vx=player.vx;saveProg();level=to;if(level>=homeLevel)homeLevel=-1;shards=0;initLevel();if(back){const f=platforms[platforms.length-1];player.x=Math.max(f.x+30,portal.x-170);player.y=f.y-34;player.safe={x:player.x,y:player.y};player.face=-1;camera=Math.max(0,player.x-W*.4)}player.vx=vx;updateHud();showRecords();sfx("open");ring(player.x,player.y,"#9fd8ff",100,6)}
 function drawExtras(){const t=worldTime;ctx.save();
@@ -802,6 +802,7 @@ function sfx(kind){
  if(kind==="death"){[392,330,294].forEach((f,i)=>tone(f,.22,"sine",.014,i*.08));tone(196,.32,"triangle",.012,.12)}
  if(kind==="respawn"){[440,554,659].forEach((f,i)=>tone(f,.24,"sine",.016,i*.075));tone(220,.35,"triangle",.01,.08)}
  if(kind==="upgrade"){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.25,"sine",.03,i*.06));tone(262,.4,"triangle",.018,.1)}
+ if(kind==="kept")["G5","B5","D6"].forEach((n,i)=>tone(pf(n),.3,"sine",.03,i*.05));
  if(kind==="egg"){["G5","D6","G6","B6","D7"].forEach((n,i)=>tone(pf(n),.55,"sine",.028,i*.06));["G4","B4","D5"].forEach(n=>tone(pf(n),.7,"triangle",.012,.03));sweep(220,80,.3,"sine",.05);noise(.25,7500,.01,.04)}
  if(kind==="eggs"){vip=true;setTimeout(()=>vip=false,4000);
   ["G5","A5","B5","D6","E6","G6","A6","B6","D7","G7"].forEach((n,i)=>{tone(pf(n),.42,"sine",.022,i*.07);tone(pf(n)*2,.12,"sine",.003,i*.07)});
@@ -2125,7 +2126,7 @@ if(new URLSearchParams(location.search).has("qa")){
  document.body.appendChild(qa);const [go,menu,nine,ten]=qa.querySelectorAll("button");
  go.onclick=()=>{if(!active)startGame();window.__AMELYNE_QA_SET_LEVEL__(Number(qa.querySelector("select").value));};
  menu.onclick=()=>location.reload();
- nine.onclick=()=>{assisted=true;eggToast(9)};
+ nine.onclick=()=>{assisted=true;eggToast("EASTER EGG 9/10")};
  ten.onclick=()=>{assisted=true;eggFinale()};
 }
 // Practice: any level you have reached, on its own clock. Nothing here counts for the leaderboard.

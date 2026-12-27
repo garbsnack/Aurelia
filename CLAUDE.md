@@ -6,6 +6,8 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
+V84.6 Jonas: delay när man plockar upp ägg. Sedan V83 kom ljud, räknare och banner först vid landning. Nu kommer äggklangen, stjärnorna och texten LAND TO KEEP THE EGG direkt vid beröringen; vid landning kort bekräftelse (sfx kept) och EASTER EGG n/10. Regeln att ägget räknas först på mark är oförändrad. check, features, practice, audio, eggs-back, replay --nonstop och samlarrutten klarade i Chromium. Kvar: användarens kontroll; inget hack uppmätt på fysisk enhet.
+
 V84.5 Jonas valde stjärnförslag 3, men bättre i stillastående. drawCape: CAPE_STARS = [spring a, spring b, stå a, stå b], glider mellan dem med farten (smoothstep av m); under-kurvan L[1]+6+5*m*m*m. tests/cape.cjs: 9 stjärnor, 0 utanför, 0 dolda, största rörelse 1,75 px. check, features, practice, gates, replay --nonstop klarade i Chromium. Kvar: användarens kontroll.
 
 V84.4 Jonas: skarpa ljud, särskilt shardsen, ska vara harmoniska (ersätter kravet att bevara V51-shardljudet). Shard: mjuk C-durkrusning (C5 E5 G5 C6 + C4, bara sinus). Alla effekter: inga såg/fyrkantvågor, inget över 1600 Hz, mjukare anslag, dämpat brus; ljust filter 4000 Hz. Mätt med nya tests/soft.cjs (andel energi över 2,5 kHz): boost 19→3 %, dash 18→7 %, crack 18→4 %, äggfinal 11→0 %. check, combat, features, audio, practice, gates, replay --nonstop klarade i Chromium. Ej avlyssnat av människa.
