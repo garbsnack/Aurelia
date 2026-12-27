@@ -3,7 +3,7 @@
 const run=require('./game.cjs')
 run(({width,from})=>{
  sound=false;const nothing=()=>{},out=[],failed=[]
- sfx=monsterSound=addBurst=ring=stars=dust=updateHud=burstPlate=eggToast=eggFinale=nextLevel=nothing
+ sfx=monsterSound=addBurst=ring=stars=dust=updateHud=burstPlate=eggFinale=nextLevel=nothing
  const copy=()=>({ground:platforms.map(p=>[p.y,p.ct]),player:{...player,safe:{...player.safe},trail:[]},enemies:enemies.map(e=>({...e})),got:gems.map(g=>g.got),bolts:bolts.map(b=>({...b})),eshots:eshots.map(q=>({...q})),camera,worldTime,shards,lives,dashReady,egg,flag:flag&&flag.got,heart:heart&&heart.got})
  const paste=s=>{platforms.forEach((p,i)=>{[p.y,p.ct]=s.ground[i]});player={...s.player,safe:{...s.player.safe},trail:[]};enemies=s.enemies.map(e=>({...e}));gems.forEach((g,i)=>g.got=s.got[i]);bolts=s.bolts.map(b=>({...b}));eshots=s.eshots.map(q=>({...q}));camera=s.camera;worldTime=s.worldTime;shards=s.shards;lives=s.lives;dashReady=s.dashReady;egg=s.egg;if(flag)flag.got=s.flag;if(heart)heart.got=s.heart;eggs.clear();hearts.clear();checkpoint=null;particles=[]}
  for(let l=from;l<=23;l++)for(const kind of ['egg','flag','heart']){
@@ -19,8 +19,8 @@ run(({width,from})=>{
     for(let j=0;j<6;j++){kb.fire=!enemies.some(e=>e.step&&e.canStomp&&!e.dead&&Math.abs(e.x-x)<320);worldTime+=STEP;update(STEP);if(lives<L||player.dying>0||player.chain<c){bad=true;break}}
     if(bad||!got()&&player.x>x+40||player.x>portal.x-40)continue
     const t=got();if(t&&player.ground){hit=player.x;break}
-    const held=kind==='egg'&&player.carry,near=held?Math.min(...platforms.map(q=>Math.hypot(Math.max(q.x-player.x,0,player.x-q.x-q.w),Math.max(0,player.y-(q.y-34))*1.5))):Math.hypot(x-player.x,(y-player.y)*(Math.abs(x-player.x)<420?1.4:.15)),v=(t||held?5000:0)-near+player.boost*.02-(t?0:(player.jumps||0)*4)
-    const k=[player.x/12|0,player.y/14|0,Math.round(player.vy*6),player.jumps,dashReady?1:0,t?1:0,player.carry?1:0].join(),q=next.get(k)
+    const near=Math.hypot(x-player.x,(y-player.y)*(Math.abs(x-player.x)<420?1.4:.15)),v=(t?5000:0)-near+player.boost*.02-(t?0:(player.jumps||0)*4)
+    const k=[player.x/12|0,player.y/14|0,Math.round(player.vy*6),player.jumps,dashReady?1:0,t?1:0].join(),q=next.get(k)
     if(!q||q.v<v)next.set(k,{s:copy(),v})}
    if(hit||!next.size)break
    nodes=[...next.values()].sort((p,q)=>q.v-p.v).slice(0,width)}

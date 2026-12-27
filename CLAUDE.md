@@ -6,9 +6,11 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
+V84.8 Jonas: ägget ska bara plockas, med ljud och en kul bildeffekt. Ägget räknas direkt vid beröring (ersätter V83-regeln om landning; dör man sedan behåller man ägget). player.carry, bannern (#eggtoast, eggToast) och QA-knappen EGGS 9/10 borttagna. Ny eggPop: skalhalvorna flyger isär och en gul kyckling flaxar upp. check, features, practice, audio, replay --nonstop och samlarrutten klarade i Chromium. Kvar: användarens kontroll.
+
 V84.7 Jonas: ägget på huvudet någon sekund är dåligt. Ägget försvinner nu direkt vid beröring med klang, effekter och EASTER EGG n/10; inget bärs synligt. Det räknas fortfarande tyst vid landning, och dör man innan dyker det upp igen (tionde äggets finalruta kommer vid landning).
 
-V84.6 Jonas: delay när man plockar upp ägg. Sedan V83 kom ljud, räknare och banner först vid landning. Nu kommer äggklangen, stjärnorna och texten LAND TO KEEP THE EGG direkt vid beröringen; vid landning kort bekräftelse (sfx kept) och EASTER EGG n/10. Regeln att ägget räknas först på mark är oförändrad. check, features, practice, audio, eggs-back, replay --nonstop och samlarrutten klarade i Chromium. Kvar: användarens kontroll; inget hack uppmätt på fysisk enhet.
+V84.6 Jonas: delay när man plockar upp ägg. Sedan V83 kom ljud, räknare och banner först vid landning. Nu kommer äggklangen, stjärnorna och texten LAND TO KEEP THE EGG direkt vid beröringen; vid landning kort bekräftelse (sfx kept) och EASTER EGG n/10. Regeln att ägget räknas först på mark är oförändrad. check, features, practice, audio, replay --nonstop och samlarrutten klarade i Chromium. Kvar: användarens kontroll; inget hack uppmätt på fysisk enhet.
 
 V84.5 Jonas valde stjärnförslag 3, men bättre i stillastående. drawCape: CAPE_STARS = [spring a, spring b, stå a, stå b], glider mellan dem med farten (smoothstep av m); under-kurvan L[1]+6+5*m*m*m. tests/cape.cjs: 9 stjärnor, 0 utanför, 0 dolda, största rörelse 1,75 px. check, features, practice, gates, replay --nonstop klarade i Chromium. Kvar: användarens kontroll.
 

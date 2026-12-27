@@ -94,8 +94,6 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 #perk .perk-t{font-size:clamp(15px,2.8vh,21px);font-weight:1000;letter-spacing:1px;color:#fff3a6}
 #perk .perk-s{font-size:clamp(10px,1.7vh,12px);font-weight:800;color:#fff;margin-top:3px}
 #perk .egg-row{margin:0 0 6px}
-#eggtoast{position:fixed;left:50%;top:max(66px,calc(env(safe-area-inset-top) + 58px));z-index:30;pointer-events:none;display:flex;align-items:center;gap:8px;padding:6px 15px 6px 11px;border-radius:999px;border:1.5px solid #fff3a8;background:linear-gradient(145deg,#8060d6f2,#34216eef);box-shadow:0 0 18px #ffe58acc;color:#fff3a6;font-weight:800;font-size:13px;letter-spacing:.8px;white-space:nowrap;transform:translateX(-50%);animation:toastIn .35s cubic-bezier(.16,1.3,.35,1) both,toastOut .5s 1.9s forwards}
-#eggtoast i{width:14px;height:19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe0,#ffb727);border:1.5px solid #fff}
 @keyframes toastIn{from{transform:translate(-50%,-14px) scale(.7);opacity:0}to{transform:translate(-50%,0) scale(1);opacity:1}}
 @keyframes toastOut{to{transform:translate(-50%,-10px);opacity:0}}
 #perk.eggs{bottom:auto;top:max(60px,calc(env(safe-area-inset-top) + 52px));width:min(400px,calc(100vw - 40px));padding:12px 16px 11px;border-radius:22px;border:2px solid #ffe27a;background:linear-gradient(160deg,#5a34b8f5,#1d0f52f5);box-shadow:0 0 44px #ffd04acc,inset 0 0 22px #ffd04a33;animation:perkIn .5s cubic-bezier(.16,1.3,.35,1) both,perkOut .7s 4.1s forwards}
@@ -310,7 +308,7 @@ body.inrun:has(#overlay:not(.hidden)) #touch{visibility:visible}body.inrun #righ
 .panel.start #start span{position:relative;z-index:1}
 /* Desktop: every menu, popup and label scales with the window so nothing is tiny on a big screen. */
 @media (hover:hover) and (pointer:fine){
- #hud,#leveltag,#bossbar,#toast,#keyguide,#overlay .panel,#confirmView .panel,#boardView .panel,#perk,#eggtoast{zoom:var(--ui,1)}
+ #hud,#leveltag,#bossbar,#toast,#keyguide,#overlay .panel,#confirmView .panel,#boardView .panel,#perk{zoom:var(--ui,1)}
  #overlay:not(.hidden) .panel,#confirmView .panel,#boardView .panel{max-height:calc((100dvh - 24px)/var(--ui,1))}
  #leveltag,#bossbar,#keyguide{transform-origin:center}
 }
@@ -348,7 +346,7 @@ html,body,.logo,.kicker,.primary,.secondary,.button-key,.keyhint{font-family:"Co
 
 /* Tablets: the touch controls grow with the rest of the interface. */
 #options{zoom:var(--ui,1)}
-@media (pointer:coarse){#hud,#leveltag,#bossbar,#toast,#overlay .panel,#confirmView .panel,#boardView .panel,#perk,#eggtoast,#touch #directionPad,#touch #rightActions{zoom:var(--ui,1)}}
+@media (pointer:coarse){#hud,#leveltag,#bossbar,#toast,#overlay .panel,#confirmView .panel,#boardView .panel,#perk,#touch #directionPad,#touch #rightActions{zoom:var(--ui,1)}}
 /* The pause label sits above the desktop key legend instead of on top of it. */
 @media (hover:hover) and (pointer:fine){#root #toast{bottom:70px}}
 @media (pointer:coarse) and (max-width:620px){#root #toast{bottom:104px}}
@@ -713,19 +711,17 @@ function placeExtras(){
  if(homeLevel>=0){gems.forEach(g=>g.got=true);shards=SHARDS_NEEDED}
 }
 function updateExtras(){const near=(o,r)=>o&&Math.hypot(player.x-o.x,player.y-o.y)<r;
- // a touched egg is gone at once, but counts first on solid ground: a lost life puts it back
- if(egg&&!player.carry&&touchesEgg()){player.carry=true;player.glitter=worldTime+960;stars(egg.x,egg.y,"#fff6b0",14);ring(egg.x,egg.y,"#ffe27a",90,5);sfx("egg");eggToast("EASTER EGG "+(eggs.size+1)+"/"+EGG_LEVELS)}
- if(egg&&player.carry&&player.ground&&!(player.dying>0)){player.carry=false;eggs.add(level);lives++;egg=null;updateHud();if(eggs.size===EGG_LEVELS)eggFinale()}
+ // a touched egg is picked up for good: one chime and a hatching chick
+ if(egg&&touchesEgg()){eggPop();sfx("egg");eggs.add(level);lives++;egg=null;updateHud();if(eggs.size===EGG_LEVELS)eggFinale()}
  if(flag&&!flag.got&&near(flag,36)){flag.got=true;checkpoint={level,gear:{...upgrades},taken:gems.map(g=>g.got),x:flag.spawn.x,y:flag.spawn.y,lives,used:false,hearts:new Set(hearts),eggs:new Set(eggs)};ring(flag.x,flag.y,"#7dffb0",110,6);stars(flag.x,flag.y,"#d8ffe6",12);sfx("open")}
  if(level>0&&keys.l&&player.x<=40&&!boss&&!(player.dying>0)){homeLevel=homeLevel<0?level:homeLevel;travel(level-1)}}
 // All ten golden eggs: its own screen, drifting eggs inside the panel only, then the run goes on.
 function showPerk(html,cls){const p=document.createElement("div");p.id="perk";if(cls)p.className=cls;p.innerHTML=html;$("#perk")?.remove();document.body.appendChild(p);setTimeout(()=>p.remove(),4800)}
-function eggToast(text){$("#eggtoast")?.remove();const t=document.createElement("div");t.id="eggtoast";t.innerHTML="<i></i>"+text;t.firstChild.style.background="radial-gradient(circle at 35% 30%,"+EGG_COL[Object.keys(hunts).indexOf(String(level+1))][0]+","+EGG_COL[Object.keys(hunts).indexOf(String(level+1))][1]+")";document.body.appendChild(t);setTimeout(()=>t.remove(),2500)}
-function eggFinale(){$("#eggtoast")?.remove();sfx("eggs");const sp=[[8,12],[92,18],[16,78],[84,74],[50,4],[3,50],[97,52]].map((q,k)=>'<b style="--k:'+k+';left:'+q[0]+'%;top:'+q[1]+'%"></b>').join("");showPerk('<div class="egg-row">'+Array.from({length:EGG_LEVELS},(_,k)=>'<i style="--k:'+k+'"></i>').join("")+'</div><div class="perk-t">ALL 10 EASTER EGGS!</div><div class="perk-s">LEGENDARY COLLECTOR</div>'+sp,"eggs")}
+function eggFinale(){sfx("eggs");const sp=[[8,12],[92,18],[16,78],[84,74],[50,4],[3,50],[97,52]].map((q,k)=>'<b style="--k:'+k+';left:'+q[0]+'%;top:'+q[1]+'%"></b>').join("");showPerk('<div class="egg-row">'+Array.from({length:EGG_LEVELS},(_,k)=>'<i style="--k:'+k+'"></i>').join("")+'</div><div class="perk-t">ALL 10 EASTER EGGS!</div><div class="perk-s">LEGENDARY COLLECTOR</div>'+sp,"eggs")}
 function travel(to){forward=false;const back=to<level,vx=player.vx;saveProg();level=to;if(level>=homeLevel)homeLevel=-1;shards=0;initLevel();if(back){const f=platforms[platforms.length-1];player.x=Math.max(f.x+30,portal.x-170);player.y=f.y-34;player.safe={x:player.x,y:player.y};player.face=-1;camera=Math.max(0,player.x-W*.4)}player.vx=vx;updateHud();showRecords();sfx("open");ring(player.x,player.y,"#9fd8ff",100,6)}
 function drawExtras(){const t=worldTime;ctx.save();
  if(level>0&&!boss)drawGate(30-camera,platforms[0].y-48,1,-1);
- if(egg&&!player.carry&&Math.abs(egg.x-camera-W/2)<W/2+64){const x=egg.x-camera,y=eggY(),c=EGG_COL[Object.keys(hunts).indexOf(String(level+1))];ctx.shadowColor=c[1];ctx.shadowBlur=GLOW*18;const g=ctx.createRadialGradient(x-5,y-8,2,x,y,20);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,13,17,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.save();ctx.clip();ctx.strokeStyle=c[2];ctx.fillStyle=c[2];ctx.lineWidth=3;const pt=level%3;if(pt===0){ctx.beginPath();ctx.moveTo(x-14,y+1);for(let k=1;k<=7;k++)ctx.lineTo(x-14+k*4,y+(k%2?-4:3));ctx.stroke()}else if(pt===1){for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(x-14,y+k*7);ctx.lineTo(x+14,y+k*7);ctx.stroke()}}else{for(const q of[[-6,-8],[5,-6],[-4,3],[6,5],[0,11]]){ctx.beginPath();ctx.arc(x+q[0],y+q[1],2.2,0,Math.PI*2);ctx.fill()}}ctx.fillStyle="#ffffff55";ctx.beginPath();ctx.ellipse(x-5,y-9,3,5,-.5,0,Math.PI*2);ctx.fill();ctx.restore();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,13,17,0,0,Math.PI*2);ctx.stroke();
+ if(egg&&Math.abs(egg.x-camera-W/2)<W/2+64){const x=egg.x-camera,y=eggY(),c=EGG_COL[Object.keys(hunts).indexOf(String(level+1))];ctx.shadowColor=c[1];ctx.shadowBlur=GLOW*18;const g=ctx.createRadialGradient(x-5,y-8,2,x,y,20);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,13,17,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.save();ctx.clip();ctx.strokeStyle=c[2];ctx.fillStyle=c[2];ctx.lineWidth=3;const pt=level%3;if(pt===0){ctx.beginPath();ctx.moveTo(x-14,y+1);for(let k=1;k<=7;k++)ctx.lineTo(x-14+k*4,y+(k%2?-4:3));ctx.stroke()}else if(pt===1){for(let k=-1;k<=1;k++){ctx.beginPath();ctx.moveTo(x-14,y+k*7);ctx.lineTo(x+14,y+k*7);ctx.stroke()}}else{for(const q of[[-6,-8],[5,-6],[-4,3],[6,5],[0,11]]){ctx.beginPath();ctx.arc(x+q[0],y+q[1],2.2,0,Math.PI*2);ctx.fill()}}ctx.fillStyle="#ffffff55";ctx.beginPath();ctx.ellipse(x-5,y-9,3,5,-.5,0,Math.PI*2);ctx.fill();ctx.restore();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,13,17,0,0,Math.PI*2);ctx.stroke();
   ctx.globalAlpha=1;if(egg.shell){ctx.fillStyle="#bfe9ff40";ctx.strokeStyle="#e8fbff";ctx.lineWidth=2.5;ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;ctx[i?"lineTo":"moveTo"](x+Math.cos(a)*28,y+Math.sin(a)*28)}ctx.closePath();ctx.fill();ctx.stroke()}}
  if(flag&&Math.abs(flag.x-camera-W/2)<W/2+70){const x=flag.x-camera,y=flag.y;ctx.shadowColor=flag.got?"#4dff9a":"#ffffff";ctx.shadowBlur=GLOW*(flag.got?18:8);ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-9,y-18);ctx.lineTo(x-9,y+18);ctx.stroke();ctx.fillStyle=flag.got?"#4dff9a":"#c9c4e8";ctx.beginPath();ctx.moveTo(x-9,y-18);ctx.quadraticCurveTo(x+4,y-20+Math.sin(t*.008)*3,x+16,y-10);ctx.lineTo(x-9,y-2);ctx.closePath();ctx.fill();ctx.stroke()}
  ctx.restore()}
@@ -1467,12 +1463,16 @@ function addChain(n){
 function kill(e,n){if(n===2)ring(e.x,e.y-16,"#86f9ff",72,4);if(e.armored){burstPlate(e);sweep(185,65,.2,"triangle",.07);noise(.12,720,.06)}
  e.dead=true;score+=100;addBurst(e.x,e.y,"#f4a8ff",30);addBurst(e.x,e.y,"#fff0a0",18);stars(e.x,e.y,"#fff6b0",9);monsterSound(e,n===2?"stomp":"die");if(n||upgrades.chain)addChain(n)}
 function throughPlatform(g){return platforms.some(p=>{const a=player.y-p.y,b=g.y-p.y;if(a*b>=0)return false;const x=player.x+(g.x-player.x)*(a/(a-b));return x>p.x&&x<p.x+p.w})}
-function lifeLost(){player.carry=false;clean=untouched=false;flawless=0;player.jumpAfterDash=false;player.buffer=0;player.chain=0;player.stomped=false;player.boost=0;player.dash=0;player.trail=[];sfx("lost");player.hurt=1500;ring(player.x,player.y,"#ff4f7d",110,6);addBurst(player.x,player.y,"#ff4f7d",26);const c=$("#lives").parentNode,v=$("#hurtfx");for(const el of [c,v]){el.classList.remove("go");void el.offsetWidth;el.classList.add("go")}}
+function lifeLost(){clean=untouched=false;flawless=0;player.jumpAfterDash=false;player.buffer=0;player.chain=0;player.stomped=false;player.boost=0;player.dash=0;player.trail=[];sfx("lost");player.hurt=1500;ring(player.x,player.y,"#ff4f7d",110,6);addBurst(player.x,player.y,"#ff4f7d",26);const c=$("#lives").parentNode,v=$("#hurtfx");for(const el of [c,v]){el.classList.remove("go");void el.offsetWidth;el.classList.add("go")}}
 // Every way back into play ends here. The hero belongs to no platform until she lands, broken ground is whole again,
 // and nothing can hurt her before she moves or fires.
 function settle(){player.on=-1;player.ground=true;player.shelter=true;player.chain=0;player.stomped=false;player.flung=false;player.boost=0;player.dash=0;player.jumpAfterDash=false;player.queued=false;player.buffer=0;dashReady=true;eshots=[];
  platforms.forEach(p=>{if(p.kind==="crack"){p.ct=0;p.y=p.y0}});updateHud()}
 function respawn(spot){if(lives<=0){end(false);return}eshots=[];if(boss){boss.orbs=[];boss.beams=[];boss.waves=[]}const at=spot||{x:100,y:GATE_Y-34};player.x=at.x;player.y=at.y;player.safe={x:at.x,y:at.y};player.vx=0;player.vy=0;player.dying=0;player.ground=true;player.jumps=0;player.air=0;player.inv=1500;player.hurt=1500;enemies.forEach(e=>{if(Math.abs(e.x-at.x)<230)e.dead=true});camera=0;camera=Math.max(0,Math.min(levels[level].length-W,at.x-W*.35));settle();ring(player.x,player.y,"#a4faff",80,4);sfx("respawn")}
+// The egg hatches: the two halves of the shell tumble apart and a chick flaps up and away.
+function eggPop(){const x=egg.x,y=eggY(),c=EGG_COL[Object.keys(hunts).indexOf(String(level+1))];ring(x,y,"#ffe27a",90,5);stars(x,y,"#fff6b0",14);
+ for(const d of[-1,1])particles.push({shell:d,x,y,vx:d*2.4,vy:d<0?-3.2:-1.6,life:58,color:c[1]});
+ particles.push({chick:true,x,y,vx:0,vy:-3.4,life:84})}
 function ring(x,y,color,size,width,life=26){particles.push({ring:size,w:width,x,y,vx:0,vy:0,life,max:life,color,r:0})}
 function dust(x,y,n,dir){for(let i=0;i<n;i++){const d=dir||(i%2?1:-1);particles.push({soft:true,x:x+d*6,y,vx:d*(.6+Math.random()*2),vy:-Math.random()*1.2,life:18+Math.random()*14,color:"#eafcff",r:2+Math.random()*3})}}
 function stars(x,y,color,n){n=Math.ceil(n*FX);for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.random()*.4,v=3+Math.random()*3;particles.push({star:true,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:30+Math.random()*16,color,r:5+Math.random()*4})}}
@@ -1480,14 +1480,23 @@ function stepEffects(dt){{const p=player,run=Math.max(-1,Math.min(1,p.vx/.48)),t
  if(player.boost>0||player.dash>0){if((player.ghost=(player.ghost||0)+dt)>42){player.ghost=0;(player.trail||(player.trail=[])).push({x:player.x,y:player.y});if(player.trail.length>9)player.trail.shift()}}else player.trail=[];
  if(boss?.s==="die"&&boss.st<420)dt*=.28;let alive=0;
  for(const p of particles){
-  if(p.plate)p.vy+=dt*.019;
+  if(p.plate||p.shell)p.vy+=dt*.019;
+  if(p.chick)p.vy+=(-1.5-p.vy)*dt*.004;
   p.x+=p.vx*dt*.06;p.y+=p.vy*dt*.06;p.life-=dt*.06;
   if(p.life>0)particles[alive++]=p
  }
  particles.length=alive;
  if(particles.length>(TOUCH?170:320))particles.splice(0,particles.length-(TOUCH?170:320))}
 function drawEffect(p){const x=p.x-camera,pad=(p.ring||0)+60;if(x< -pad||x>W+pad)return;const a=Math.max(0,Math.min(1,p.life/(p.ring?p.max:30)));ctx.globalAlpha=a*(p.soft?.55:1);ctx.shadowBlur=0;
- if(p.ring){ctx.strokeStyle=p.color;ctx.lineWidth=p.w*a+1;ctx.beginPath();ctx.arc(x,p.y,8+p.ring*(1-a),0,7);ctx.stroke()}
+ if(p.shell){ctx.save();ctx.translate(x,p.y);ctx.rotate(p.shell*(58-p.life)*.09);ctx.fillStyle=p.color;ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();
+  if(p.shell<0){ctx.ellipse(0,0,13,17,0,Math.PI,0);for(let k=1;k<=6;k++)ctx.lineTo(13-k*13/3,k%2?-5:0)}else{ctx.ellipse(0,0,13,17,0,0,Math.PI);for(let k=1;k<=6;k++)ctx.lineTo(-13+k*13/3,k%2?5:0)}
+  ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+ else if(p.chick){const flap=Math.sin(p.life*.75),grow=Math.min(1,(84-p.life)/10+.4);ctx.save();ctx.translate(x,p.y);ctx.scale(grow,grow);
+  ctx.fillStyle="#ffd83d";for(const d of[-1,1]){ctx.save();ctx.translate(d*10,2);ctx.rotate(d*(-.2-flap*.7));ctx.beginPath();ctx.ellipse(d*6,0,8,4.5,0,0,7);ctx.fill();ctx.restore()}
+  ctx.fillStyle="#ffe86b";ctx.beginPath();ctx.arc(0,0,12,0,7);ctx.fill();
+  ctx.fillStyle="#35235f";for(const d of[-1,1]){ctx.beginPath();ctx.arc(d*4.5,-3,2,0,7);ctx.fill()}
+  ctx.fillStyle="#ff9d2e";ctx.beginPath();ctx.moveTo(-3.5,1);ctx.lineTo(3.5,1);ctx.lineTo(0,6);ctx.closePath();ctx.fill();ctx.restore()}
+ else if(p.ring){ctx.strokeStyle=p.color;ctx.lineWidth=p.w*a+1;ctx.beginPath();ctx.arc(x,p.y,8+p.ring*(1-a),0,7);ctx.stroke()}
  else if(p.plate){
   ctx.save();ctx.translate(x,p.y);ctx.rotate(p.life*.26);ctx.fillStyle=p.color;ctx.strokeStyle="#394164";ctx.lineWidth=1.6;
   ctx.beginPath();ctx.moveTo(-6,-5);ctx.lineTo(7,-2);ctx.lineTo(-3,9);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()
@@ -2121,11 +2130,10 @@ if(new URLSearchParams(location.search).has("qa")){
  window.__AMELYNE_QA_DETAIL__=()=>({level:level+1,gems:gems.map(g=>({...g})),enemies:enemies.map(e=>({...e})),platforms:platforms.map(p=>({...p}))});
  window.__AMELYNE_QA_CHAIN__=(enabled,actions=[])=>{assisted=true;const savedLevel=level,savedGear=upgrades.chain,saved={chain:player.chain,boost:player.boost,stomped:player.stomped};try{level=enabled?18:0;upgrades.chain=enabled?1:0;player.chain=0;player.boost=0;player.stomped=false;return actions.map(n=>{addChain(n);return {chain:player.chain,boost:player.boost}})}finally{level=savedLevel;upgrades.chain=savedGear;Object.assign(player,saved)}};
  const qa=document.createElement("div");qa.id="qaPanel";qa.style.cssText="position:fixed;top:8px;left:8px;z-index:99999;background:#17102e;color:white;padding:8px;border:1px solid gold";
- qa.innerHTML='<select aria-label="QA level">'+Array.from({length:24},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join("")+'</select><button>GO</button><button>MENU</button><button>EGGS 9/10</button><button>EGGS 10/10</button>';
- document.body.appendChild(qa);const [go,menu,nine,ten]=qa.querySelectorAll("button");
+ qa.innerHTML='<select aria-label="QA level">'+Array.from({length:24},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join("")+'</select><button>GO</button><button>MENU</button><button>EGGS 10/10</button>';
+ document.body.appendChild(qa);const [go,menu,ten]=qa.querySelectorAll("button");
  go.onclick=()=>{if(!active)startGame();window.__AMELYNE_QA_SET_LEVEL__(Number(qa.querySelector("select").value));};
  menu.onclick=()=>location.reload();
- nine.onclick=()=>{assisted=true;eggToast("EASTER EGG 9/10")};
  ten.onclick=()=>{assisted=true;eggFinale()};
 }
 // Practice: any level you have reached, on its own clock. Nothing here counts for the leaderboard.

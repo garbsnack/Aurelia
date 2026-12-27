@@ -3,7 +3,7 @@
 const run=require('./game.cjs')
 const N=+process.argv[2],KIND=process.argv[3]||'egg',WIDTH=+process.argv[4]||60,FLOOR=+process.env.FLOOR||540
 run(({N,W0,KIND,FLOOR})=>{
- sound=false;sfx=monsterSound=addBurst=ring=stars=dust=updateHud=burstPlate=eggToast=eggFinale=nextLevel=()=>{}
+ sound=false;sfx=monsterSound=addBurst=ring=stars=dust=updateHud=burstPlate=eggFinale=nextLevel=()=>{}
  const copy=()=>({ground:platforms.map(p=>[p.y,p.ct]),player:{...player,safe:{...player.safe},trail:[]},enemies:enemies.map(e=>({...e})),bolts:bolts.map(b=>({...b})),eshots:eshots.map(q=>({...q})),camera,worldTime,lives,dashReady,egg,fg:flag&&flag.got})
  const paste=s=>{platforms.forEach((p,i)=>{[p.y,p.ct]=s.ground[i]});player={...s.player,safe:{...s.player.safe},trail:[]};enemies=s.enemies.map(e=>({...e}));bolts=s.bolts.map(b=>({...b}));eshots=s.eshots.map(q=>({...q}));camera=s.camera;worldTime=s.worldTime;lives=s.lives;dashReady=s.dashReady;egg=s.egg;if(flag)flag.got=s.fg;checkpoint=null;eggs.clear();particles=[]}
  eggs.clear();__AMELYNE_QA_SET_LEVEL__(N);const want=KIND==='flag'?flag:egg;if(!want)return 'no '+KIND
@@ -11,7 +11,7 @@ run(({N,W0,KIND,FLOOR})=>{
  // start on the platforms around the egg
  let nodes=[];const base=copy()
  for(const p of platforms)for(let x=p.x+40;x<p.x+p.w-30;x+=90)if(Math.abs(x-e.x)<560){paste(base);Object.assign(player,{x,y:p.y-34,safe:{x,y:p.y-34},ground:true,on:platforms.indexOf(p),jumps:0,vx:0,vy:0,air:0});camera=Math.max(0,x-W*.35);nodes.push({s:copy(),path:'',x:x-e.x|0,y:p.y})}
- const t0=Date.now(),p0=()=>player.carry
+ const t0=Date.now(),p0=()=>false
  for(let d=0;d<200&&Date.now()-t0<150000;d++){const next=new Map()
   for(const n of nodes)for(let a=0;a<9;a++){
    if(a%3===2&&(!upgrades.dash||!n.s.dashReady))continue;if(a%3===1&&n.s.player.jumps>=upgrades.jumps)continue
