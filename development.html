@@ -475,7 +475,7 @@ const chapters=[
 const levels=chapters.flatMap((ch,ci)=>ch.names.map((name,j)=>({name,chapter:ch.chapter,chapterIndex:ci,stage:j+1,baseLength:3300+ci*250+j*110,length:3300+ci*250+j*110,sky1:ch.sky1,sky2:ch.sky2,sun:ch.sun,ground:ch.ground,seed:ch.seed+j*13,difficulty:Math.round((ci*4+j+1)*1.45)})));
 let player, platforms, gems, enemies, portal, upgrades={jumps:1,spell:0,dash:0,chain:0},lives=3;
 let dashReady=true;
-const CHAIN_SPEED=[1,1.18,1.28,1.38,1.46,1.54],CHAIN_MS=2400,CHAIN_MS_UP=4000,DASH_MS=220,DASH_CD=450,DASH_V=.95;
+const CHAIN_SPEED=[1,1.18,1.28,1.38,1.46,1.54],CHAIN_MS=3200,CHAIN_MS_UP=4800,DASH_MS=220,DASH_CD=450,DASH_V=.95;
 const GATE_Y=328,WORLD_H=540,STEP=1000/120,VIEW_TOP=140,VIEW_H=750;
 const TOUCH=matchMedia("(pointer:coarse)").matches,GLOW=TOUCH?0:1,FX=TOUCH?.55:1;if(TOUCH)document.documentElement.classList.add("touch");addEventListener("keydown",e=>{if(e.key&&e.key.length<=6&&!e.isTrusted===false)document.documentElement.classList.add("kbd")},{once:true});
 const QP=parseFloat(new URLSearchParams(location.search).get("q"))||0;let maxD=QP||3,slow=0,frames=0;
@@ -508,17 +508,17 @@ const PLATFORMS=[
 [[-100,328,430],[484.8,280,240],[895.9,370,190],[1257,460,180],[1698.9,470,350],[2246.4,440,170],[2601.7,340,200],[2947.7,230,260],[3379.9,328,520]],
 [[-100,328,430],[505.7,230,220],[872.1,360,210],[1253.9,240,200],[1600.3,370,220],[1993.4,260,230],[2400.7,330,200],[2776.4,230,200],[3122.8,360,210],[3518.8,328,520]],
 [[-100,328,430],[603,430,210],[1016.6,370,170],[1390.2,310,200],[1793.8,250,180],[2177.4,190,170],[2627.4,130,320],[3291.9,420,200],[3693.4,340,220],[4122.3,328,520]],
-[[-100,328,430],[576.4,300,200],[930,230,210],[1304.8,310,190],[1827.6,420,300],[2672.6,190,210],[3047.4,280,200],[3414.6,420,220],[4179.6,200,220],[4662.4,328,520]],
+[[-100,328,430],[548,300,200],[883.9,230,210],[1239.7,310,190],[1724.1,420,300],[2569.1,190,210],[2924.9,280,200],[3272.8,420,220],[4037.8,200,220],[4490.3,328,520]],
 [[-100,328,430],[552,170,200],[895.7,215,170],[1209.4,265,170],[1523.8,320,170],[1838.2,375,200],[2182.6,430,220],[2947.6,180,200],[3313.4,250,170],[3691.7,330,190],[4123.1,328,520]],
 [[-100,328,430],[474.3,330,120],[829.4,210,200],[1181,330,110],[1528.9,400,140],[1814.7,430,210],[2569.7,230,200],[2909.7,170,110],[3262.3,340,140],[3539.4,240,220],[4018.4,328,520]],
 [[-100,328,430],[511.1,410,200],[828.6,330,190],[1135.5,240,180],[1532.7,150,360],[2085.2,150,200],[2477.7,150,360],[3073.2,240,180],[3380,330,200],[3706.8,410,190],[4064.7,328,520]],
 [[-100,328,430],[605.6,230,170],[952.8,160,150],[1447.3,420,190],[1849.4,450,180],[2237.2,430,170],[2675.6,290,150],[2998.2,170,170],[3443.8,430,180],[3834.8,440,200],[4226.8,270,160],[4682.7,328,520]],
 [[-100,328,430],[691,430,170],[1097.6,390,180],[1634.6,440,150],[2021.2,400,320],[2695.3,450,160],[3089.5,390,150],[3596.5,440,170],[4000.7,380,150],[4508.3,450,180],[4922.5,390,160],[5421.9,328,520]],
 [[-100,328,430],[664.1,230,150],[1045.6,390,170],[1526.8,180,140],[1898.3,420,180],[2408.9,310,170],[2789.4,220,180],[3275.4,400,150],[3631.4,270,150],[4087.4,440,190],[4482.3,300,150],[4985.7,328,520]],
-[[-100,328,430],[538.5,350,160],[893.5,240,150],[1239.6,140,160],[1767.1,450,170],[2118.7,465,150],[2448.4,450,160],[2790,465,180],[3259.4,330,140],[3618.8,220,150],[3990.5,130,170],[4485.8,300,160],[4854.3,328,520]],
+[[-100,328,430],[520.9,350,160],[859.4,240,150],[1188.9,140,160],[1690,450,170],[2026.2,465,150],[2340.7,450,160],[2666.9,465,180],[3111.8,330,140],[3452.6,220,150],[3805.6,130,170],[4273.3,300,160],[4624.2,328,520]],
 [[-100,328,430],[626.6,300,180],[939.8,290,200],[1422.8,170,150],[1706.6,170,330],[2352.9,400,190],[2676.7,400,150],[3099.1,220,160],[3392.3,210,180],[3888.6,390,170],[4191.8,380,150],[4626.3,270,170],[4933.5,328,520]],
-[[-100,328,430],[646.7,420,170],[988,350,160],[1319.3,280,150],[1641.5,215,150],[2014.1,165,170],[2485.5,140,320],[3113,165,150],[3495.9,215,150],[3828,280,160],[4170.9,350,160],[4513.8,420,170],[4974.4,328,520]],
-[[-100,328,430],[553.6,190,170],[976.3,400,160],[1284.4,180,150],[1762.9,410,330],[2306.8,200,150],[2709.5,430,170],[3030.1,230,150],[3423.2,420,160],[3793.5,190,160],[4206.2,390,170],[4530.2,220,150],[5008.7,400,160],[5400.8,328,520]],
+[[-100,328,430],[619.4,420,170],[946,350,160],[1262.6,280,150],[1570,215,150],[1923.4,165,170],[2368.8,140,320],[2969.8,165,150],[3332.6,215,150],[3649,280,160],[3976.2,350,160],[4303.4,420,170],[4739,328,520]],
+[[-100,328,430],[529.2,190,170],[924.3,400,160],[1216.2,180,150],[1658.8,410,330],[2179.4,200,150],[2554.5,430,170],[2858.7,230,150],[3225.3,420,160],[3572.7,190,160],[3957.8,390,170],[4265,220,150],[4707.6,400,160],[5074.4,328,520]],
 [[-100,328,430],[674,420,170],[1018.5,320,150],[1344.8,240,150],[1842.1,430,160],[2174.7,310,150],[2497.3,190,150],[2904.3,440,170],[3247.8,330,150],[3572.3,230,170],[3978.4,160,200],[4419.6,400,160],[4753.1,290,160],[5248.8,328,520]],
 [[-100,328,430],[496.6,350,210],[884.7,300,170],[1261.2,370,180],[1648.4,270,170],[2066.2,390,190],[2489.5,230,170],[2944.6,420,180],[3377.4,190,170],[3869.8,440,240],[4395.3,215,170],[4925,430,180],[5290.6,260,190],[5741.9,328,520]],
 [[-100,328,430],[664.2,250,210],[1068.1,170,190],[1456.1,130,210],[1986.8,150,160],[2505.4,230,170],[2886.6,340,190],[3285.8,430,160],[3768.1,465,340],[4451,440,170],[4813.9,350,160],[5164.8,240,190],[5659.6,160,160],[6183.4,290,200],[6588.5,328,520]],
@@ -627,18 +627,18 @@ const SHARD_TABLE=[
 [200,294,364,168,528,280,701,172,865,168,1029,213,1202,128,1399,337,1521,500,1685,465,1849,353,2013,319,2177,423,2435,406,2599,222,2829,308,3157,124,3321,39],
 [200,170,370,315,540,196,710,13,880,64,1065,202,1235,188,1466,206,1636,31,1843,337,2013,219,2216,112,2353,296,2681,335,2933,122,3103,-57,3309,221,3443,343],
 [200,193,464,454,762,323,971,250,1181,209,1518,153,1727,175,1937,140,2146,150,2368,157,2577,-81,2787,-101,2996,107,3160,454,3415,291,3679,218,3889,182,4098,197],
-[200,159,464,211,698,143,895,154,1111,72,1509,276,1758,-2,2007,251,2256,14,2505,89,2854,84,3127,175,3376,299,3564,263,3913,44,4144,31,4393,30,4642,226],
+[200,294,419,183,701,192,947,82,1175,345,1445,276,1691,75,1988,315,2295,-23,2480,66,2726,22,2972,169,3218,305,3464,296,3710,94,3956,86,4202,90,4448,219],
 [200,294,440,62,613,22,786,136,1084,181,1290,131,1497,272,1712,286,1919,393,2125,174,2331,259,2538,53,2687,-54,3066,74,3291,141,3497,102,3704,-29,3910,205],
 [200,294,440,180,619,159,829,176,1132,334,1284,222,1494,166,1739,348,1912,208,2122,132,2331,167,2541,109,2750,87,2960,31,3182,8,3412,191,3643,134,3895,79],
 [200,294,365,294,557,304,721,184,886,204,1056,209,1270,132,1434,95,1599,116,1885,116,2266,42,2438,14,2701,42,3030,145,3273,206,3444,212,3674,251,3856,274],
 [200,212,429,123,660,109,889,95,1129,126,1294,-19,1653,306,1881,416,2195,322,2424,233,2655,183,2887,256,3187,117,3422,77,3653,399,4061,374,4409,236,4637,245],
 [349,262,611,211,883,364,1296,313,1558,312,1820,241,2085,366,2363,347,2624,477,2976,299,3257,294,3519,445,3782,297,4175,314,4436,459,4709,416,4970,431,5261,133],
 [200,174,438,137,678,113,1025,157,1264,229,1503,109,1842,143,2097,354,2338,292,2604,276,2987,186,3231,144,3587,248,3830,204,4068,227,4307,406,4546,407,4836,353],
-[347,266,523,167,721,316,895,242,1071,187,1250,124,1424,223,1600,324,1778,416,2290,372,2465,416,2761,413,2989,399,3170,303,3419,204,3791,160,4194,96,4407,125],
+[200,139,365,129,529,240,708,316,874,343,1038,132,1370,87,1588,-9,1753,121,2195,382,2521,417,2774,357,2979,262,3106,296,3602,112,3774,84,4008,96,4215,119],
 [349,235,487,134,626,184,772,148,915,148,1156,280,1283,281,1436,136,2037,136,2193,137,2318,294,2858,366,3068,138,3275,139,3590,149,3830,181,4360,295,4500,286],
-[347,263,487,275,657,261,1059,199,1214,85,1368,159,1749,107,1994,100,2201,81,2439,87,2817,94,2973,171,3469,150,3667,119,3822,174,4019,246,4717,386,4874,432],
-[432,119,743,97,1169,366,1393,367,1581,442,1829,376,2088,282,2306,212,2682,107,3208,196,3428,110,3646,-12,3974,94,4195,-13,4416,-5,4700,154,4950,130,5250,416],
-[348,232,544,313,808,312,1195,258,1453,136,1653,382,1853,326,2058,396,2351,277,2674,174,2873,232,3074,279,3324,224,3772,196,4382,157,4606,366,4935,223,5190,224],
+[201,294,365,295,487,284,769,314,1182,229,1367,172,1744,122,1910,131,2117,131,2339,57,2613,-20,2933,78,3142,155,3305,168,3512,181,3915,257,4500,386,4664,300],
+[207,167,424,132,904,161,1104,194,1388,101,1588,224,1980,282,2179,284,2533,136,3031,164,3230,177,3432,386,3633,304,3881,210,4147,323,4439,211,4655,212,4894,368],
+[348,232,544,313,808,312,1195,258,1453,136,1731,412,1951,318,2324,204,2666,189,2888,339,3166,421,3393,224,3771,196,3993,27,4397,65,4617,371,4936,216,5183,180],
 [348,262,622,240,1073,155,1467,336,1734,330,1982,182,2273,297,2681,141,2948,122,3216,304,3484,263,3812,111,4086,328,4355,387,4622,197,4890,210,5160,396,5429,399],
 [202,294,514,208,831,78,1291,136,1795,46,2170,141,2485,36,2853,196,3179,258,3611,377,4103,431,4417,293,4715,277,5305,114,5603,23,5918,126,6231,118,6543,216],
 [202,294,531,173,836,74,1219,162,1683,193,1996,276,2409,276,2660,230,2989,307,3318,436,3830,279,4172,314,4647,343,5095,184,5539,47,5868,370,6195,425,6547,266]
@@ -661,7 +661,7 @@ const hunts={2:{x:1632,y:-70,fly:[[1802,150,"p"]]},
  10:{x:2233,y:-95},
  12:{x:3643,y:500,fly:[[3583,500,"g"],[3703,500,"g"]],shell:true},
  15:{x:3350,y:500,shell:true},
- 18:{x:2959,y:420,fly:[[2839,330,"P"]],shell:true},
+ 18:{x:2829,y:420,fly:[[2709,330,"P"]],shell:true},
  21:{x:3950,y:-95,fly:[[4140,110,"v"]],shell:true},
  23:{x:2366,y:495,fly:[[2286,483,"a"],[2446,483,"a"]],shell:true}
 };
@@ -671,15 +671,15 @@ const FLAGS={3:{x:1686,y:-98,fly:[[1846,130,"p"]],on:4},
  7:{x:2501,y:500,fly:[[2421,490,"b"]],on:6},
  11:{x:1850,y:-90,on:5},
  15:{x:1988,y:515,fly:[[2072,503,"g"]],on:4},
- 19:{x:1948,y:506,fly:[[1828,494,"G"]],on:4},
+ 19:{x:1894,y:515,fly:[[1774,494,"G"]],on:4},
  23:{x:4515,y:495,fly:[[4395,483,"V"]],on:9}
 };
 const HEARTS={3:[1189,442],
  6:[810,432],
- 9:[3585,30],
+ 9:[3443,30],
  12:[2381,212],
  15:[3934,500],
- 18:[4079,412],
+ 18:[3893,412],
  20:[1668,492],
  23:[1247,302]
 };
@@ -1463,12 +1463,12 @@ function addChain(n){
 function kill(e,n){if(n===2)ring(e.x,e.y-16,"#86f9ff",72,4);if(e.armored){burstPlate(e);sweep(185,65,.2,"triangle",.07);noise(.12,720,.06)}
  e.dead=true;score+=100;addBurst(e.x,e.y,"#f4a8ff",30);addBurst(e.x,e.y,"#fff0a0",18);stars(e.x,e.y,"#fff6b0",9);monsterSound(e,n===2?"stomp":"die");if(n||upgrades.chain)addChain(n)}
 function throughPlatform(g){return platforms.some(p=>{const a=player.y-p.y,b=g.y-p.y;if(a*b>=0)return false;const x=player.x+(g.x-player.x)*(a/(a-b));return x>p.x&&x<p.x+p.w})}
-function lifeLost(){clean=untouched=false;flawless=0;player.jumpAfterDash=false;player.buffer=0;player.chain=0;player.stomped=false;player.boost=0;player.dash=0;player.trail=[];sfx("lost");player.hurt=1500;ring(player.x,player.y,"#ff4f7d",110,6);addBurst(player.x,player.y,"#ff4f7d",26);const c=$("#lives").parentNode,v=$("#hurtfx");for(const el of [c,v]){el.classList.remove("go");void el.offsetWidth;el.classList.add("go")}}
+function lifeLost(){player.kept=Math.max(player.kept||0,player.chain);clean=untouched=false;flawless=0;player.jumpAfterDash=false;player.buffer=0;player.chain=0;player.stomped=false;player.boost=0;player.dash=0;player.trail=[];sfx("lost");player.hurt=1500;ring(player.x,player.y,"#ff4f7d",110,6);addBurst(player.x,player.y,"#ff4f7d",26);const c=$("#lives").parentNode,v=$("#hurtfx");for(const el of [c,v]){el.classList.remove("go");void el.offsetWidth;el.classList.add("go")}}
 // Every way back into play ends here. The hero belongs to no platform until she lands, broken ground is whole again,
 // and nothing can hurt her before she moves or fires.
 function settle(){player.on=-1;player.ground=true;player.shelter=true;player.chain=0;player.stomped=false;player.flung=false;player.boost=0;player.dash=0;player.jumpAfterDash=false;player.queued=false;player.buffer=0;dashReady=true;eshots=[];
  platforms.forEach(p=>{if(p.kind==="crack"){p.ct=0;p.y=p.y0}});updateHud()}
-function respawn(spot){if(lives<=0){end(false);return}eshots=[];if(boss){boss.orbs=[];boss.beams=[];boss.waves=[]}const at=spot||{x:100,y:GATE_Y-34};player.x=at.x;player.y=at.y;player.safe={x:at.x,y:at.y};player.vx=0;player.vy=0;player.dying=0;player.ground=true;player.jumps=0;player.air=0;player.inv=1500;player.hurt=1500;enemies.forEach(e=>{if(Math.abs(e.x-at.x)<230)e.dead=true});camera=0;camera=Math.max(0,Math.min(levels[level].length-W,at.x-W*.35));settle();ring(player.x,player.y,"#a4faff",80,4);sfx("respawn")}
+function respawn(spot){if(lives<=0){end(false);return}eshots=[];if(boss){boss.orbs=[];boss.beams=[];boss.waves=[]}const at=spot||{x:100,y:GATE_Y-34};player.x=at.x;player.y=at.y;player.safe={x:at.x,y:at.y};player.vx=0;player.vy=0;player.dying=0;player.ground=true;player.jumps=0;player.air=0;player.inv=1500;player.hurt=1500;enemies.forEach(e=>{if(Math.abs(e.x-at.x)<230)e.dead=true});camera=0;camera=Math.max(0,Math.min(levels[level].length-W,at.x-W*.35));settle();if(player.kept){player.chain=player.kept;player.stomped=player.chain>=3;player.boost=upgrades.chain?CHAIN_MS_UP:CHAIN_MS;player.kept=0}ring(player.x,player.y,"#a4faff",80,4);sfx("respawn")}
 // The egg hatches: the two halves of the shell tumble apart and a chick flaps up and away.
 function eggPop(){const x=egg.x,y=eggY(),c=EGG_COL[Object.keys(hunts).indexOf(String(level+1))];ring(x,y,"#ffe27a",90,5);stars(x,y,"#fff6b0",14);
  for(const d of[-1,1])particles.push({shell:d,x,y,vx:d*2.4,vy:d<0?-3.2:-1.6,life:58,color:c[1]});
@@ -1692,7 +1692,7 @@ function drawVoidling(e){const x=e.x-camera,y=e.y+Math.sin(worldTime*.004+e.phas
  ctx.restore()}
 
 function update(dt){player.lastX=player.x;player.lastY=player.y;player.dashFrame=player.dash>0;// The dash comes back on the ground, on a stomp or on smashed armour, so it can never replace the ground.
-if(!dashReady&&(player.dashWait-=dt)<=0&&player.ground){if(upgrades.dash&&active){stars(player.x,player.y+14,"#ffb02e",5);tone(880,.09,"sine",.014)}dashReady=true;updateHud()}if(player.dying>0){player.dying-=dt;stepEffects(dt);if(player.dying<=0)respawn(player.safe);return}moveGround(dt);if(player.spell<=0&&(player.queued||kb.fire||holding("spell")))cast();if(player.ground&&!(player.dash>0)){const f=platforms[player.on];if(f&&!f.kind&&player.x>f.x+30&&player.x<f.x+f.w-30)player.safe={x:boss?player.x:Math.max(f.x+40,Math.min(player.x,f.x+f.w*.45)),y:f.y-34}}let L=levels[level],prevPlayerY=player.y,dir=(keys.r?1:0)-(keys.l?1:0);if(player.shelter){if(dir||bolts.length||!player.ground)player.shelter=false;player.inv=Math.max(player.inv,1500)}if(dir!==1)forward=false;player.vx+=(dir*.48-player.vx)*Math.min(1,dt*.012);if(dir)player.face=dir;player.x+=player.dash>0?player.face*DASH_V*dt:player.vx*dt*.55*Math.max(CHAIN_SPEED[player.chain],player.flung?CHAIN_SPEED[3]:0);if(player.boost>0){player.boost-=dt;if(player.boost<=0){player.chain--;if(player.chain>0)player.boost=upgrades.chain?CHAIN_MS_UP:CHAIN_MS;else player.stomped=false}if(Math.random()<.25)particles.push({x:player.x-player.face*20,y:player.y+8,vx:-player.face*2,vy:0,life:22,color:"#8ff6ff",r:3})}player.x=Math.max(20,Math.min(L.length-20,player.x));
+if(!dashReady&&(player.dashWait-=dt)<=0&&player.ground){if(upgrades.dash&&active){stars(player.x,player.y+14,"#ffb02e",5);tone(880,.09,"sine",.014)}dashReady=true;updateHud()}if(player.dying>0){player.dying-=dt;stepEffects(dt);if(player.dying<=0)respawn(player.safe);return}moveGround(dt);if(player.spell<=0&&(player.queued||kb.fire||holding("spell")))cast();if(player.ground&&!(player.dash>0)){const f=platforms[player.on];if(f&&!f.kind&&player.x>f.x+30&&player.x<f.x+f.w-30)player.safe={x:boss?player.x:Math.max(f.x+40,Math.min(player.x,f.x+f.w*.45)),y:f.y-34}}let L=levels[level],prevPlayerY=player.y,dir=(keys.r?1:0)-(keys.l?1:0);if(player.shelter){if(dir||bolts.length||!player.ground)player.shelter=false;player.inv=Math.max(player.inv,1500)}if(dir!==1)forward=false;player.vx+=(dir*.48-player.vx)*Math.min(1,dt*.012);if(dir)player.face=dir;player.x+=player.dash>0?player.face*DASH_V*dt:player.vx*dt*.55*Math.max(CHAIN_SPEED[player.chain],player.flung?CHAIN_SPEED[3]:0);if(player.boost>0&&!player.shelter){player.boost-=dt;if(player.boost<=0){player.chain--;if(player.chain>0)player.boost=upgrades.chain?CHAIN_MS_UP:CHAIN_MS;else player.stomped=false}if(Math.random()<.25)particles.push({x:player.x-player.face*20,y:player.y+8,vx:-player.face*2,vy:0,life:22,color:"#8ff6ff",r:3})}player.x=Math.max(20,Math.min(L.length-20,player.x));
 player.vy+=.0024*dt;
 if(player.dash>0){player.dash-=dt;player.vy=0;if(player.dash<=0)player.jumps=Math.max(0,Math.min(player.jumps,upgrades.jumps-1))}
 player.y+=player.vy*dt;
@@ -1732,7 +1732,7 @@ function renderBetween(){const k=acc/STEP,p=player,dx=p.x-p.lastX,dy=p.y-p.lastY
  const x=p.x,y=p.y,c=camera;p.x+=dx*k;if(!p.ground)p.y+=dy*k;if(!boss&&c>0&&c<levels[level].length-W)camera+=dx*k;render();p.x=x;p.y=y;camera=c}
 function loop(t){loopScheduled=false;pollPad();if(!active||paused)return;if(practice>=0&&lives<3){lives=3;updateHud()}refreshRunTimer();let ft=Math.min(100,Math.max(0,t-last));last=t;tune(ft);pace+=(ft-pace)*.06;const near=Math.round(ft/STEP)*STEP;if(Math.abs(pace-Math.round(pace/STEP)*STEP)<.3&&Math.abs(ft-near)<1.5){owed+=ft-near;ft=near;if(Math.abs(owed)>STEP){const d=Math.sign(owed)*STEP;ft=Math.max(0,ft+d);owed-=d}}acc+=ft;while(acc>=STEP&&active&&!paused){runTime+=STEP;sampleRace();worldTime+=STEP;update(STEP);acc-=STEP}if(paused)acc=0;renderBetween();scheduleLoop()}
 // Fill in both when the Supabase project exists. Empty = no world record is shown or sent.
-const SUPA_URL="https://ehslqycogkxjplirqzmq.supabase.co",SUPA_KEY="sb_publishable_A37SqoQTgE8t2Tt_PQq3Sg_ZCNEiYuy",RUN_VERSION="18";
+const SUPA_URL="https://ehslqycogkxjplirqzmq.supabase.co",SUPA_KEY="sb_publishable_A37SqoQTgE8t2Tt_PQq3Sg_ZCNEiYuy",RUN_VERSION="19";
 let worldRecord=null,splits=[],delta="",practice=-1;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 // Display and audio preferences, stored separately from runs.

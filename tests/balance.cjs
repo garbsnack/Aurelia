@@ -6,9 +6,9 @@ run(({from,to,seeds,sigma,every})=>{
  sound=false;prefs.nonstop=true
  const nothing=()=>{}
  sfx=monsterSound=addBurst=ring=stars=dust=updateHud=burstPlate=lifeLost=levelTag=nothing
- nextLevel=nothing
- const copy=()=>({ground:platforms.map(p=>[p.y,p.ct]),player:{...player,safe:{...player.safe},trail:[]},enemies:enemies.map(e=>({...e})),bolts:bolts.map(b=>({...b})),eshots:eshots.map(q=>({...q})),camera,worldTime,lives,dashReady,pt:portal.t,clean,untouched,flawless})
- const paste=s=>{platforms.forEach((p,i)=>{[p.y,p.ct]=s.ground[i]});player={...s.player,safe:{...s.player.safe},trail:[]};enemies=s.enemies.map(e=>({...e}));bolts=s.bolts.map(b=>({...b}));eshots=s.eshots.map(q=>({...q}));camera=s.camera;worldTime=s.worldTime;lives=s.lives;dashReady=s.dashReady;portal.t=s.pt;particles=[];({clean,untouched,flawless}=s)}
+ nextLevel=travel=nothing
+ const copy=()=>({ground:platforms.map(p=>[p.y,p.ct]),player:{...player,safe:{...player.safe},trail:[]},enemies:enemies.map(e=>({...e})),got:gems.map(g=>g.got),shards,bolts:bolts.map(b=>({...b})),eshots:eshots.map(q=>({...q})),camera,worldTime,lives,dashReady,pt:portal.t,clean,untouched,flawless})
+ const paste=s=>{platforms.forEach((p,i)=>{[p.y,p.ct]=s.ground[i]});gems.forEach((g,i)=>g.got=s.got[i]);shards=s.shards;player={...s.player,safe:{...s.player.safe},trail:[]};enemies=s.enemies.map(e=>({...e}));bolts=s.bolts.map(b=>({...b}));eshots=s.eshots.map(q=>({...q}));camera=s.camera;worldTime=s.worldTime;lives=s.lives;dashReady=s.dashReady;portal.t=s.pt;particles=[];({clean,untouched,flawless}=s)}
  // one tick of a plan: move -1/0/1 from tick 'at', jumps at given ticks (or at apex), dash at a tick
  const tick=(plan,t,mem)=>{
   const move=t<plan.until?plan.move:1
@@ -28,13 +28,15 @@ run(({from,to,seeds,sigma,every})=>{
   for(let t=0;t<HORIZON;t++){
    if(t>Math.max(EVERY,(plan.jump??0)+20,plan.until)&&edge(10))jump()
    tick(plan,t,mem);if(lives<l||player.dying>0){hit=t;break}if(player.x>=portal.x-25)return 1e6-t}
-  const p=player;return(hit<HORIZON?-1e5+hit*200:0)+p.x+(p.ground?40:p.y<430?0:-300)-(plan.jump!==null?6:0)-(plan.dash!==null?25:0)-(plan.move<1?15:0)}
+  const p=player;return(hit<HORIZON?-1e5+hit*200:0)+(shards-s.shards)*90+p.chain*150+p.boost*.03+p.x+(p.ground?40:p.y<430?0:-300)-(plan.jump!==null?6:0)-(plan.dash!==null?25:0)-(plan.move<1?15:0)}
  startGame()
  for(let i=from-1;i<to;i++){
-  const hits=[],where={};let timeouts=0
+  const hits=[],where={},fulls=[],got=[];let timeouts=0
   for(let seed=0;seed<seeds;seed++){
    const r=rng(seed*7919+i*131+7),err=()=>{const a=Math.sqrt(-2*Math.log(r()||1e-9))*Math.cos(6.283*r());return Math.round(a*sigma/STEP)}
-   level=i;upgrades=gearFor(i);lives=1000;eggs=new Set();hearts=new Set();checkpoint=null;homeLevel=-1;for(const k in prog)delete prog[k];initLevel();active=true;paused=false
+   level=i;upgrades=gearFor(i);lives=1000;eggs=new Set();hearts=new Set();checkpoint=null;homeLevel=-1;for(const k in prog)delete prog[k];initLevel();shards=0;active=true;paused=false;
+   if(i){player.chain=upgrades.chain?5:3;player.stomped=true;player.boost=upgrades.chain?CHAIN_MS_UP:CHAIN_MS}
+   let full=0,ticks=0
    let t=0,due=null
    while(player.x<portal.x-25&&t<6000){
     const now=copy();let best=null,score=-1e18
@@ -54,15 +56,15 @@ run(({from,to,seeds,sigma,every})=>{
      // the reflex at an edge is pressed for real too, with the same human timing error
      if(k>Math.max((real.jump??0)+20,real.until)&&due===null&&edge(32))due=t+Math.max(0,9+err())
      if(due!==null&&t>=due){if(edge(60)||!player.ground)jump();due=null}
-     tick(real,k,mem);if(lives<l){const q=platforms.reduce((n,f,k)=>f.x<=player.x?k:n,0),key="p"+q+(player.dying>0?"fall":"hit");where[key]=(where[key]||0)+1}}
+     tick(real,k,mem);ticks++;if(player.chain===(upgrades.chain?5:3))full++;if(lives<l){const q=platforms.reduce((n,f,k)=>f.x<=player.x?k:n,0),key="p"+q+(player.dying>0?"fall":"hit");where[key]=(where[key]||0)+1}}
     while(player.dying>0){worldTime+=STEP;update(STEP)}
    }
    if(t>=6000)timeouts++
-   hits.push(1000-lives)
+   hits.push(1000-lives);fulls.push(full/ticks);got.push(shards)
   }
   hits.sort((a,b)=>a-b)
   const mean=hits.reduce((a,c)=>a+c,0)/seeds,top=Object.entries(where).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([x,n])=>x+":"+n).join(' ')
-  out.push({level:i+1,capped:+(hits.reduce((a,c)=>a+Math.min(8,c),0)/seeds).toFixed(2),mean:+mean.toFixed(2),median:hits[seeds>>1],max:hits.at(-1),clean:hits.filter(h=>!h).length,timeouts,top})
+  out.push({level:i+1,capped:+(hits.reduce((a,c)=>a+Math.min(8,c),0)/seeds).toFixed(2),mean:+mean.toFixed(2),median:hits[seeds>>1],max:hits.at(-1),full:Math.round(100*fulls.reduce((a,c)=>a+c,0)/seeds),shards:+(got.reduce((a,c)=>a+c,0)/seeds).toFixed(1),clean:hits.filter(h=>!h).length,timeouts,top})
   console.log(JSON.stringify(out.at(-1)))
  }
  return out.length
