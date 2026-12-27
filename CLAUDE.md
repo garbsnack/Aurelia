@@ -6,6 +6,8 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
+V84.4 Jonas: skarpa ljud, särskilt shardsen, ska vara harmoniska (ersätter kravet att bevara V51-shardljudet). Shard: mjuk C-durkrusning (C5 E5 G5 C6 + C4, bara sinus). Alla effekter: inga såg/fyrkantvågor, inget över 1600 Hz, mjukare anslag, dämpat brus; ljust filter 4000 Hz. Mätt med nya tests/soft.cjs (andel energi över 2,5 kHz): boost 19→3 %, dash 18→7 %, crack 18→4 %, äggfinal 11→0 %. check, combat, features, audio, practice, gates, replay --nonstop klarade i Chromium. Ej avlyssnat av människa. Stjärnorna: tio förslag skickade, väntar på Jonas val.
+
 V84.3 Jonas: samma antal stjärnor som förut (9), bättre spridning, inga utanför manteln och inget hack. drawCape: varje stjärna har en fast plats mellan mantelns överkant och en mjuk linje innanför vågfållen. Nytt tests/cape.cjs (8500 bildrutor): 9 stjärnor, 0 hörn utanför, 0 dolda, största rörelse 1,6 px per fysiksteg. check, features, practice, gates, replay --nonstop klarade i Chromium. Kvar: användarens kontroll.
 
 V84.2 Jonas: stjärnorna på manteln inte jämnt fördelade över hela ytan. 13 stjärnor (CAPE_STARS) sprids nu efter area över den synliga delen av mantelns faktiska kontur varje bildruta (drawCape). check, features, practice, gates, replay --nonstop klarade i Chromium; poser granskade på bild.

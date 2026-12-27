@@ -771,16 +771,18 @@ function updateHud(){setPauseIcon(paused);
 }
 function audioInit(){try{const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return false;if(!audio){audio=new AudioContextClass();out();makeHiss()}if(audio.state==="suspended")audio.resume().catch(()=>{});return true}catch(error){console.warn("AMELYNE audio unavailable:",error);audio=null;return false}}
 let voices=0,vip=false;
-function tone(freq,d=.13,type="sine",vol=.025,delay=0){if(!sound||!audioInit()||!audio)return;if(voices>(vip?90:inMusic?16:26))return;voices++;let o=audio.createOscillator(),g=audio.createGain();o.onended=()=>voices--;o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime+delay);g.gain.setValueAtTime(.0001,audio.currentTime+delay);g.gain.linearRampToValueAtTime(vol,audio.currentTime+delay+.004);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+delay+Math.max(d,.02));if(type==="square"||type==="sawtooth"){const f=audio.createBiquadFilter();f.type="lowpass";f.frequency.value=1800;o.connect(f);f.connect(g)}else o.connect(g);g.connect(out());o.start(audio.currentTime+delay);o.stop(audio.currentTime+delay+d)}
+// Effects are kept round: no buzzy waves, nothing piercing on top and a soft start on every note.
+const soft=(type,freq)=>type==="square"||type==="sawtooth"?"triangle":type==="triangle"&&freq>700?"sine":type;
+function tone(freq,d=.13,type="sine",vol=.025,delay=0){if(!sound||!audioInit()||!audio)return;if(voices>(vip?90:inMusic?16:26))return;voices++;if(!inMusic){while(freq>1600)freq/=2;type=soft(type,freq)}let o=audio.createOscillator(),g=audio.createGain();o.onended=()=>voices--;o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime+delay);g.gain.setValueAtTime(.0001,audio.currentTime+delay);g.gain.linearRampToValueAtTime(vol,audio.currentTime+delay+(inMusic?.004:.012));g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+delay+Math.max(d,.02));if(type==="square"||type==="sawtooth"){const f=audio.createBiquadFilter();f.type="lowpass";f.frequency.value=1200;o.connect(f);f.connect(g)}else o.connect(g);g.connect(out());o.start(audio.currentTime+delay);o.stop(audio.currentTime+delay+d)}
 // Visual feedback is intentionally local: particles and object glows only.
 // No full-screen flashes, brightness pulses, filters, or camera shake.
 function visualFx(kind){ /* Local particles are emitted by the event handlers. */ }
 let bus=null,musicBus=null,hiss=null,inMusic=false;
 // One shared output: louder than the raw oscillators, with a compressor so stacked sounds do not clip.
 function makeHiss(){if(hiss&&hiss.sampleRate===audio.sampleRate)return;hiss=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);const a=hiss.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
-function out(){if(!bus||bus.context!==audio){const c=audio.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=10;c.ratio.value=10;c.attack.value=.002;c.release.value=.2;const ws=audio.createWaveShaper(),cv=new Float32Array(2049);for(let i=0;i<2049;i++)cv[i]=Math.tanh((i/1024-1)*1.2)/Math.tanh(1.2)*.92;ws.curve=cv;ws.oversample="2x";const lp=audio.createBiquadFilter();lp.type="lowpass";lp.frequency.value=5000;lp.Q.value=.4;c.connect(lp);lp.connect(ws);ws.connect(audio.destination);bus=audio.createGain();bus.gain.value=2.6;const sh=audio.createBiquadFilter();sh.type="highpass";sh.frequency.value=80;sh.Q.value=.5;const sl=audio.createBiquadFilter();sl.type="lowpass";sl.frequency.value=4800;sl.Q.value=.4;bus.connect(sh);sh.connect(sl);sl.connect(c);musicBus=audio.createGain();musicBus.gain.value=4.4;const mh=audio.createBiquadFilter();mh.type="highpass";mh.frequency.value=130;mh.Q.value=.5;const ml=audio.createBiquadFilter();ml.type="lowpass";ml.frequency.value=3800;ml.Q.value=.3;musicBus.connect(mh);mh.connect(ml);ml.connect(c);hiss=null;mix()}return inMusic?musicBus:bus}
-function sweep(from,to,d,type="sine",vol=.04,delay=0){if(!sound||!audioInit()||!audio)return;if(voices>(vip?90:inMusic?16:26))return;voices++;const t=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();o.onended=()=>voices--;o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+Math.max(d,.02));if(type==="square"||type==="sawtooth"){const f=audio.createBiquadFilter();f.type="lowpass";f.frequency.value=1800;o.connect(f);f.connect(g)}else o.connect(g);g.connect(out());o.start(t);o.stop(t+d)}
-function noise(d,freq,vol=.05,delay=0){if(!sound||!audioInit()||!audio)return;if(voices>(vip?90:inMusic?16:26))return;voices++;out();makeHiss();const t=audio.currentTime+delay,src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();src.buffer=hiss;f.type="bandpass";f.frequency.value=freq;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+Math.max(d,.02));src.onended=()=>voices--;src.connect(f);f.connect(g);g.connect(out());src.start(t);src.stop(t+d)}
+function out(){if(!bus||bus.context!==audio){const c=audio.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=10;c.ratio.value=10;c.attack.value=.002;c.release.value=.2;const ws=audio.createWaveShaper(),cv=new Float32Array(2049);for(let i=0;i<2049;i++)cv[i]=Math.tanh((i/1024-1)*1.2)/Math.tanh(1.2)*.92;ws.curve=cv;ws.oversample="2x";const lp=audio.createBiquadFilter();lp.type="lowpass";lp.frequency.value=4000;lp.Q.value=.4;c.connect(lp);lp.connect(ws);ws.connect(audio.destination);bus=audio.createGain();bus.gain.value=2.6;const sh=audio.createBiquadFilter();sh.type="highpass";sh.frequency.value=80;sh.Q.value=.5;const sl=audio.createBiquadFilter();sl.type="lowpass";sl.frequency.value=4800;sl.Q.value=.4;bus.connect(sh);sh.connect(sl);sl.connect(c);musicBus=audio.createGain();musicBus.gain.value=4.4;const mh=audio.createBiquadFilter();mh.type="highpass";mh.frequency.value=130;mh.Q.value=.5;const ml=audio.createBiquadFilter();ml.type="lowpass";ml.frequency.value=3800;ml.Q.value=.3;musicBus.connect(mh);mh.connect(ml);ml.connect(c);hiss=null;mix()}return inMusic?musicBus:bus}
+function sweep(from,to,d,type="sine",vol=.04,delay=0){if(!sound||!audioInit()||!audio)return;if(voices>(vip?90:inMusic?16:26))return;voices++;if(!inMusic){while(Math.max(from,to)>1500){from/=1.5;to/=1.5}type=soft(type,Math.max(from,to))}const t=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();o.onended=()=>voices--;o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+(inMusic?.004:.015));g.gain.exponentialRampToValueAtTime(.001,t+Math.max(d,.02));if(type==="square"||type==="sawtooth"){const f=audio.createBiquadFilter();f.type="lowpass";f.frequency.value=1200;o.connect(f);f.connect(g)}else o.connect(g);g.connect(out());o.start(t);o.stop(t+d)}
+function noise(d,freq,vol=.05,delay=0){if(!sound||!audioInit()||!audio)return;if(voices>(vip?90:inMusic?16:26))return;voices++;if(!inMusic){freq=Math.min(freq,1400);vol*=.6}out();makeHiss();const t=audio.currentTime+delay,src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();src.buffer=hiss;f.type="bandpass";f.frequency.value=freq;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+(inMusic?.004:.012));g.gain.exponentialRampToValueAtTime(.001,t+Math.max(d,.02));src.onended=()=>voices--;src.connect(f);f.connect(g);g.connect(out());src.start(t);src.stop(t+d)}
 function sfx(kind){
  if(!sound)return;
  if(kind==="djump"){sweep(420,980,.16,"triangle",.045);noise(.12,3200,.03)}
@@ -790,8 +792,9 @@ function sfx(kind){
  if(kind==="heart"){[523,659,784,1046].forEach((f,i)=>tone(f,.22,"triangle",.04,i*.07))}
  if(kind==="open"){[523,784,1046,1568].forEach((f,i)=>tone(f,.6,"sine",.04,i*.06));sweep(300,1800,.6,"triangle",.025);noise(.7,5000,.02)}
  if(kind==="gem"){
- [660,880,1100,1320].forEach((f,i)=>tone(f,.2,"sine",.03,i*.045));
- tone(1760,.24,"triangle",.014,.12)
+ // a soft C major ripple, like a small wooden chime
+ ["C5","E5","G5","C6"].forEach((n,i)=>tone(pf(n),.3,"sine",i<3?.028:.016,i*.05));
+ tone(pf("C4"),.34,"sine",.016)
  }
  if(kind==="jump"){tone(260,.16,"triangle",.035);tone(390,.14,"sine",.025,.045);tone(620,.12,"sine",.014,.09)}
  if(kind==="spell"){[1040,780,1320].forEach((f,i)=>tone(f,.16,"sine",.028,i*.035));tone(260,.24,"triangle",.022,.08)}
@@ -801,7 +804,7 @@ function sfx(kind){
  if(kind==="upgrade"){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.25,"sine",.03,i*.06));tone(262,.4,"triangle",.018,.1)}
  if(kind==="egg"){["G5","D6","G6","B6","D7"].forEach((n,i)=>tone(pf(n),.55,"sine",.028,i*.06));["G4","B4","D5"].forEach(n=>tone(pf(n),.7,"triangle",.012,.03));sweep(220,80,.3,"sine",.05);noise(.25,7500,.01,.04)}
  if(kind==="eggs"){vip=true;setTimeout(()=>vip=false,4000);
-  ["G5","A5","B5","D6","E6","G6","A6","B6","D7","G7"].forEach((n,i)=>{tone(pf(n),.42,"sine",.022,i*.07);tone(pf(n)*2.756,.12,"sine",.003,i*.07)});
+  ["G5","A5","B5","D6","E6","G6","A6","B6","D7","G7"].forEach((n,i)=>{tone(pf(n),.42,"sine",.022,i*.07);tone(pf(n)*2,.12,"sine",.003,i*.07)});
   const t0=.85;["G3","D4","G4","B4","D5","G5"].forEach((n,i)=>tone(pf(n),1.5,i<3?"triangle":"sine",.013,t0));["D6","G6","B6","D7","G7"].forEach((n,i)=>tone(pf(n),1.1,"sine",.011,t0+.02*i));
   sweep(90,38,.5,"sine",.08,t0);noise(.9,6000,.018,t0);["B6","G6","D7","G7"].forEach((n,i)=>tone(pf(n),.5,"sine",.009,t0+.5+i*.12))}
  if(kind==="win"){[523,659,784,1046,1318,1568].forEach((f,i)=>tone(f,.5,"sine",.032,i*.09));tone(262,.8,"triangle",.02,.12)}
@@ -877,7 +880,7 @@ const MF={G1:49,Bb1:58.27,D2:73.42,D4:293.66,F4:349.23,G4:392,A4:440,Bb4:466.16,
 const MENU_BARS=["A4 . D5 . A4 . D5 E5","F5 . E5 . D5 . . .","A4 . D5 . A4 . F5 G5","A5 . G5 . F5 E5 D5 .","Bb4 . A4 . G4 . A4 .","D4 . . F4 . A4 . .","D5 E5 F5 G5 A5 . G5 A5","D6 . . . A5 . . ."].map(b=>b.split(" "));
 const MENU_ROOT=["D2","D2","D2","D2","Bb1","G1","D2","D2"];
 function menuTune(now){musicDue=now+205;const st=musicStep%8,bar=Math.floor(musicStep/8)%8,pass=Math.floor(musicStep/64)%2,n=MENU_BARS[bar][st];musicStep++;
- if(n!=="."){const f=MF[n];tone(f,.95,"sine",.011);tone(f*2.756,.22,"sine",.0035);if(pass)tone(f,.6,"sine",.004,.615)}
+ if(n!=="."){const f=MF[n];tone(f,.95,"sine",.011);tone(f*2,.22,"sine",.0035);if(pass)tone(f,.6,"sine",.004,.615)}
  if(st===0){tone(MF[MENU_ROOT[bar]],1.5,"triangle",.013);sweep(120,44,.3,"sine",.05)}
  if(st===4){tone(MF[MENU_ROOT[bar]]*1.5,.9,"triangle",.007);sweep(110,44,.26,"sine",.035)}
  if(st===0&&bar===4)sweep(2600,380,.8,"sine",.012);
@@ -890,7 +893,7 @@ const END_NOTES={D:["D3","A3","D4","F#4"],A:["A2","E3","A3","C#4"],Bm:["B2","F#3
 const END_ARP={D:["F#4","A4","D5","A4"],A:["E4","A4","C#5","A4"],Bm:["F#4","B4","D5","B4"],G:["D4","G4","B4","G4"]};
 function endTune(now){musicDue=now+330;const st=musicStep%8,bar=Math.floor(musicStep/8)%16,pass=Math.floor(musicStep/128)%2,n=END_MEL[bar][st],c=END_CH[bar],cn=END_NOTES[c];musicStep++;
  // The bell overtone only on the lower notes: up high it lands between the notes of the key and sounds false.
- if(n!=="."){const f=pf(n);tone(f,.9,"sine",.013);tone(f<800?f*2.756:f*2,f<800?.22:.3,"sine",f<800?.0035:.0025);tone(f/2,.7,"triangle",.005);if(pass&&bar>=8)tone(f*2,.4,"sine",.0035)}
+ if(n!=="."){const f=pf(n);tone(f,.9,"sine",.013);tone(f<800?f*2:f*2,f<800?.22:.3,"sine",f<800?.0035:.0025);tone(f/2,.7,"triangle",.005);if(pass&&bar>=8)tone(f*2,.4,"sine",.0035)}
  if(st%2===1)tone(pf(END_ARP[c][(st>>1)%4]),.2,"sine",.0045);
  if(st===0){tone(pf(cn[0]),2.6,"triangle",.015);tone(pf(cn[1]),2.6,"triangle",.006);[cn[2],cn[3]].forEach(x=>tone(pf(x),2.6,"sawtooth",.0035))}
  if(st===4)tone(pf(cn[1]),.9,"triangle",.008);

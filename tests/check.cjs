@@ -133,7 +133,7 @@ async function main(){
   const notes=[]
   tone=(...args)=>notes.push(args)
   sound=true;sfx('gem');sound=false
-  check(notes.map(a=>a[0]).join()==='660,880,1100,1320,1760','V51')
+  check(notes.map(a=>Math.round(a[0])).join()==='523,659,784,1047,262','shard chime')
   return {total,shots,fixed,flags,hp}
  }))
 }
