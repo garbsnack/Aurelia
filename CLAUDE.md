@@ -6,6 +6,8 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
+V84.9 Jonas: fyrkanter i bokstäverna. Orsak: inbäddade Exo 2 (500/700/800) hade överlappande konturer (86 tecken per vikt) som syntes genom .logo/.kicker-konturen. Överlappen sammanslagna med fontTools removeOverlaps (kräver skia-pathops); Cinzel var redan ren. Byts typsnittet måste samma sak göras. check, features, keyboard, devices, practice, replay --nonstop klarade i Chromium; rubriken granskad på bild. Kvar: användarens kontroll.
+
 V84.8 Jonas: ägget ska bara plockas, med ljud och en kul bildeffekt. Ägget räknas direkt vid beröring (ersätter V83-regeln om landning; dör man sedan behåller man ägget). player.carry, bannern (#eggtoast, eggToast) och QA-knappen EGGS 9/10 borttagna. Ny eggPop: skalhalvorna flyger isär och en gul kyckling flaxar upp. check, features, practice, audio, replay --nonstop och samlarrutten klarade i Chromium. Kvar: användarens kontroll.
 
 V84.7 Jonas: ägget på huvudet någon sekund är dåligt. Ägget försvinner nu direkt vid beröring med klang, effekter och EASTER EGG n/10; inget bärs synligt. Det räknas fortfarande tyst vid landning, och dör man innan dyker det upp igen (tionde äggets finalruta kommer vid landning).
