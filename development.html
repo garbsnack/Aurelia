@@ -937,9 +937,8 @@ function recBoss(){const b=boss;if(BOSS_SET.some(n=>rec.bad[n]))return false;BOS
 // Returns true when the recorded music handles this moment, false to let the synth play.
 function recTick(menu){
  if(!audio||typeof fetch!=="function"||location.protocol==="file:")return false;
- if(menu&&menuMusic!=="end"&&menuMusic!=="gold"){recStop();return false}
  if(!menu&&boss)return recBoss();
- const ci=menu?-1:levels[level].chapterIndex,n=menu?menuMusic:SONGS[ci];
+ const ci=menu?-1:levels[level].chapterIndex,n=menu?(menuMusic==="end"||menuMusic==="gold"?menuMusic:"menu"):SONGS[ci];
  if(!n||rec.bad[n])return false;
  recLoad(n);
  const next=menu?null:level>=BOSS_LEVEL-2?null:levels[level].stage===4?SONGS[ci+1]:null;

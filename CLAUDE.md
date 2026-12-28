@@ -123,3 +123,5 @@ Top List → Local Bests visar banrekord och separat segertid med 10 ägg. Spels
     node tests/audio.cjs development.html
 
 Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testade alla 309 monster, varav 177 stompbara och 132 faror. Ljud mätt via OfflineAudioContext i sju scenarier. Ingen subjektiv lyssning eller fysisk mobiltest. Se tests/README.md för detaljer.
+
+- V88: startmenyn spelar inspelad music/menu.mp3 (lugnt utdrag ur slutmenyns låt, 60 s).
