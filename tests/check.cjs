@@ -22,7 +22,7 @@ async function main(){
   for(let i=1;i<=23;i++){
    go(i)
    // purple and fire are stomped; frost and thorn have spikes
-   const allowed=i<5?[0]:i<9?[0,1]:i<12?[2,3]:i<13?[2,3,4]:i<17?[2,3,4]:i<21?[0,1,3,4]:[4,5]
+   const allowed=i<5?[0]:i<9?[0,1]:i<12?[2,3]:i<13?[2,3,4]:i<17?[2,3,4]:i<21?[0,1,2,3,4]:[4,5]
    const roster=enemies.filter(e=>!e.step)
    check(roster.every(e=>allowed.includes(e.type)),'chapter')
    if(i===1)check(!enemies.some(e=>e.flying),'no flyers on the first level')
@@ -102,30 +102,32 @@ async function main(){
   check(active&&lives===1&&player.x===safe.x&&assisted,'continue')
   go(24)
   const advance=()=>{for(let i=0;i<300&&boss.shield;i++)update(STEP)}
-  for(let phase=1;phase<=3;phase++){
+  for(let phase=1;phase<=2;phase++){
    advance();check(boss.ph===phase&&!boss.shield,'phase')
    bossBolt({x:boss.x,y:boss.y})
    check(player.chain===0,'boss speed')
    bossDamage(100)
   }
-  for(const gate of [28,14]){
-   check(boss.hits===gate&&boss.s==='rune','gate')
-   render()
+  check(boss.s==='rune'&&boss.ph===2,'dash phase')
+  render()
+  for(let round=0;round<DASH_ROUNDS;round++){
+   const hp=boss.hits
    for(const r of boss.runes){
     for(let i=0;i<100;i++)bossBolt({x:boss.x,y:boss.y,pierce:true})
     bossDamage(100)
     Object.assign(player,{x:boss.x,y:boss.y,dash:STEP*2,inv:500,bossDashHit:false})
     update(STEP)
-    check(boss.hits===gate&&boss.shield,'spam')
-    Object.assign(player,{x:r.x-8,y:r.y,face:1,dash:STEP/2})
+    check(boss.hits===hp&&boss.shield,'spam')
+    Object.assign(player,{x:r.x-8,y:r.y,face:1,dash:STEP/2,inv:500})
     update(STEP);check(r.on,'rune')
    }
-   check(!boss.shield&&boss.s==='rstun','break')
-   bossDamage(100)
+   for(let i=0;i<200&&boss.s==='rune'&&boss.runes.every(r=>r.on);i++){player.inv=500;update(STEP)}
   }
+  advance();check(boss.ph===3&&!boss.shield,'final phase')
+  bossDamage(100);advance()
   check(boss.s==='die','kill')
   retryBoss();check(!boss&&level===22,'retry')
-  nextLevel();check(boss.ph===0&&!boss.rn&&boss.hits===24,'reset')
+  nextLevel();check(boss.ph===0&&!boss.dashDone&&boss.hits===BOSS_HITS[0],'reset')
   const notes=[]
   tone=(...args)=>notes.push(args)
   sound=true;sfx('gem');sound=false

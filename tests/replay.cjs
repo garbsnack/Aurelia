@@ -60,7 +60,7 @@ run(({rows,nonstop,fast})=>{
  }
  kb.fire=kb.l=kb.r=false
  for(let j=0;j<550&&active;j++){worldTime+=STEP;update(STEP);ticks++}
- assert(!active&&$('.panel.deluxe')&&boss.rn===2,'No victory')
+ assert(!active&&$('.panel.deluxe')&&boss.dashDone,'No victory')
  assert(count===414&&popups===(nonstop?0:7)&&visited.size===24,'Inventory')
  if(!fast)assert(eggs.size===10&&flags===6,'Eggs and checkpoints '+eggs.size+' '+flags)
  // the straight run must never brush past a prize
