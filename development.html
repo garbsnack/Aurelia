@@ -440,8 +440,7 @@ html.touch #options .keys{display:none}
 // Hard-block Safari page zoom while two thumbs are controlling the game.
 const stopGameZoom=e=>{if(e.touches&&e.touches.length>1)e.preventDefault()};
 document.addEventListener("touchstart",stopGameZoom,{capture:true,passive:false});
-document.addEventListener("touchmove",stopGameZoom,{capture:true,passive:false});
-document.addEventListener("touchforcechange",stopGameZoom,{capture:true,passive:false});
+// Only on touch down: a blocking move listener makes the browser wait for the game on every finger movement. touch-action:none and the gesture handlers below keep the page from zooming.
 ["gesturestart","gesturechange","gestureend"].forEach(type=>window.addEventListener(type,e=>e.preventDefault(),{capture:true,passive:false}));
 let lastTouchEnd=0;
 document.addEventListener("touchend",e=>{const now=Date.now();if(now-lastTouchEnd<=500)e.preventDefault();lastTouchEnd=now},{capture:true,passive:false});

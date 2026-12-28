@@ -131,3 +131,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V92: shard på bana 2 (841) flyttad upp till y=292; första hjärtat (bana 3) till y=405.
 - V93: mobil ritar i högst 2x upplösning (mot hack); färre/svagare fart-bubblor, fartstreck och stjärnor.
 - V96: knappmarkeringen tonas bara in/ut (ingen omritning) och knapparnas läge mäts inte om mitt i en bildruta (hack vid touch).
+- V97: inga blockerande touchmove/forcechange-lyssnare (hack vid touch). Adminmätaren delar upp hack med/utan finger.
