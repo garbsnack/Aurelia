@@ -128,3 +128,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V89: menylåten har tydligare harpa (kortare rum) och mörk början som ljusnar.
 - V90: musiken fortsätter genom popup, paus, uppgraderingar, game over och continue (tests/music-continue.cjs).
 - V91: startvolym musik 90, effekter 55 (gäller en gång även sparade val); lägre tak för effekter.
+- V92: shard på bana 2 (841) flyttad upp till y=292; första hjärtat (bana 3) till y=405.
