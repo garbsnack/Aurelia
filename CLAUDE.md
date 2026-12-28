@@ -134,3 +134,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V97: inga blockerande touchmove/forcechange-lyssnare (hack vid touch). Adminmätaren delar upp hack med/utan finger.
 - V98: låg shard på bana 5 (x=1566) flyttad från y=508 till 390. Hacket i admin-filen kommer från filvisaren; Pages-länken hackar inte (Jonas test).
 - OBS: tests/levels.cjs SKRIVER OM development.html (PLATFORMS, HEARTS m.m.) och återställer handflyttade lägen (shards y, första hjärtat 3:[1535,405]). Kör den inte som test.
+- V99: full skärpa på mobil igen (2x-taket borttaget; hacket berodde på filvisaren).
