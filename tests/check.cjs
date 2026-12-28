@@ -111,17 +111,19 @@ async function main(){
   check(boss.s==='rune'&&boss.ph===2,'dash phase')
   render()
   for(let round=0;round<DASH_ROUNDS;round++){
-   const hp=boss.hits
+   const hp=boss.dhp
    for(const r of boss.runes){
     for(let i=0;i<100;i++)bossBolt({x:boss.x,y:boss.y,pierce:true})
     bossDamage(100)
     Object.assign(player,{x:boss.x,y:boss.y,dash:STEP*2,inv:500,bossDashHit:false})
     update(STEP)
-    check(boss.hits===hp&&boss.shield,'spam')
+    check(boss.dhp===hp&&boss.shield,'spam')
     Object.assign(player,{x:r.x-8,y:r.y,face:1,dash:STEP/2,inv:500})
     update(STEP);check(r.on,'rune')
    }
-   for(let i=0;i<200&&boss.s==='rune'&&boss.runes.every(r=>r.on);i++){player.inv=500;update(STEP)}
+   check(boss.s==='daze'&&!boss.shield,'stun')
+   bossDamage(100)
+   check(round<DASH_ROUNDS-1?boss.s==='rune'&&boss.dhp===hp-DASH_HP/DASH_ROUNDS:boss.dashDone,'one third per stun')
   }
   advance();check(boss.ph===3&&!boss.shield,'final phase')
   bossDamage(100);advance()

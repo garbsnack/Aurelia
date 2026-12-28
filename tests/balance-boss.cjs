@@ -8,8 +8,8 @@ run(({seeds,sigma})=>{
  const copy=()=>({boss:structuredClone(boss),player:{...player,safe:{...player.safe},trail:[]},bolts:bolts.map(b=>({...b})),worldTime,lives,dashReady,heart:heart&&{...heart},camera,active})
  const paste=s=>{boss=structuredClone(s.boss);player={...s.player,safe:{...s.player.safe},trail:[]};bolts=s.bolts.map(b=>({...b}));worldTime=s.worldTime;lives=s.lives;dashReady=s.dashReady;heart=s.heart&&{...s.heart};camera=s.camera;active=s.active;eshots=[];particles=[]}
  const value=()=>{const b=boss;if(b.s==='die')return 1e6;let v=-bossLeft()*300+lives*4000-(player.dying>0?4000:0)
-  if(b.s==='rune'){const open=b.runes.filter(r=>!r.on);v+=(b.round||0)*3000+(3-open.length)*700;v-=Math.min(...open.map(r=>Math.hypot(r.x-player.x,r.y-player.y)))*.5}
-  else v+=(b.dashDone?9000:0)-Math.abs(player.x-b.x)*.12-Math.abs(player.y-b.y)*.9-((b.x-player.x)*player.face<0?60:0)
+  if(b.s==='rune'){const open=b.runes.filter(r=>!r.on);v+=(b.round||0)*3000+(b.runes.length-open.length)*700;v-=Math.min(...open.map(r=>Math.hypot(r.x-player.x,r.y-player.y)))*.5}
+  else v+=(b.dashDone?30000:b.ph===2&&b.round?b.round*3000+4200:0)-Math.abs(player.x-b.x)*.12-Math.abs(player.y-b.y)*.9-((b.x-player.x)*player.face<0?60:0)
   if(!b.shield)for(const m of bolts)if((b.x-m.x)*m.dir>0&&Math.abs(m.y-b.y)<b.r+10&&Math.abs(b.x-m.x)<m.life*m.speed)v+=170
   return v+(dashReady?40:0)-b.orbs.filter(o=>Math.hypot(o.x-player.x,o.y-player.y)<70).length*40}
  const tick=(p,k)=>{kb.r=p.move>0;kb.l=p.move<0;kb.fire=true;if(k===p.jump)jump();if(k===p.dash)dash();worldTime+=STEP;update(STEP);particles.length=0}
