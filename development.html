@@ -40,7 +40,7 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 #left::before,#right::before,#spell::before,#jump::before,#dash::before{content:"";position:absolute}
 #left::before{inset:-22px 0 -16px -24px}#right::before{inset:-22px -24px -16px 0}
 #spell::before,#dash::before{inset:-24px -3px -16px -3px}#jump::before{inset:-24px -22px -16px -3px}
-#directionPad button.active{background:linear-gradient(145deg,#c1a8ff88,#7654c288);box-shadow:inset 0 0 16px #fff5}
+#directionPad button{position:relative;z-index:0}#directionPad button::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(145deg,#c1a8ff88,#7654c288);box-shadow:inset 0 0 16px #fff5;opacity:0;pointer-events:none;will-change:opacity}#directionPad button.active::after{opacity:1}
 #rightActions{transform:none;display:flex;align-items:flex-end;gap:9px;pointer-events:auto}
 #rightActions #spell{position:relative;left:auto;bottom:auto;transform:none;width:68px;height:68px;flex:none}
 #touch button{opacity:1!important;filter:none;backdrop-filter:none;transition:transform .1s}
@@ -2058,9 +2058,12 @@ Object.assign(directionPad.style,{position:"fixed",left:"max(6px, calc(env(safe-
 Object.assign(rightActions.style,{position:"fixed",left:"auto",right:"max(12px, env(safe-area-inset-right))",bottom:"calc(8px + env(safe-area-inset-bottom))",margin:"0",transform:"none",pointerEvents:"auto"});
 
 let directionPointer=null;
+// Measuring a button mid-run forces a layout in the middle of a frame, so measure on touch down and reuse it.
+const rects=new Map(),rectOf=el=>{let r=rects.get(el);if(!r)rects.set(el,r=el.getBoundingClientRect());return r},dropRects=()=>rects.clear();
+for(const type of["pointerdown","resize","orientationchange"])addEventListener(type,dropRects,{capture:true,passive:true});window.visualViewport?.addEventListener("resize",dropRects);
 function setDirectionAt(x){
  // Left or right half of the pad by x alone: a thumb that drifts up or down keeps running.
- const r=directionPad.getBoundingClientRect(),right=x>=r.left+r.width/2;
+ const r=rectOf(directionPad),right=x>=r.left+r.width/2;
  pad.l=!right;pad.r=right;
  leftKey.classList.toggle("active",pad.l);rightKey.classList.toggle("active",pad.r);
 }
@@ -2086,7 +2089,7 @@ for(const event of ["pointerup","pointercancel"])addEventListener(event,e=>{
 const fingers=new Map(),ACTIONS={jump,spell:cast,dash};
 function resetRunInput(){clearDirection();fingers.clear();kb.l=kb.r=kb.fire=false;}
 addEventListener("pagehide",resetRunInput);addEventListener("blur",resetRunInput);document.addEventListener("visibilitychange",()=>{if(document.hidden)resetRunInput()});
-function buttonAt(x,y){let best=null,dist=26;for(const el of rightActions.children){const r=el.getBoundingClientRect();if(!r.width||!ACTIONS[el.id])continue;const d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(d<dist){dist=d;best=el}}return best}
+function buttonAt(x,y){let best=null,dist=26;for(const el of rightActions.children){const r=rectOf(el);if(!r.width||!ACTIONS[el.id])continue;const d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(d<dist){dist=d;best=el}}return best}
 function holding(id){for(const el of fingers.values())if(el&&el.id===id)return true;return false}
 function moveFinger(e,el){if(fingers.get(e.pointerId)===el)return;fingers.set(e.pointerId,el);if(el)ACTIONS[el.id]()}
 addEventListener("pointerdown",e=>{if(!$("#overlay").classList.contains("hidden"))return;const b=e.target.closest&&e.target.closest("button");if(b&&b.parentNode!==rightActions)return;const el=buttonAt(e.clientX,e.clientY);if(!el)return;e.preventDefault();e.stopPropagation();fingers.delete(e.pointerId);moveFinger(e,el)},{capture:true,passive:false});
