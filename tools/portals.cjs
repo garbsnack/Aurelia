@@ -42,6 +42,7 @@ for(const [site,head] of Object.entries(SITES)){
  s=rep(s,'</head>','<style>#toplist{display:none!important}</style>\n'+head.replace('__GD_ID__',process.env.GD_ID||'PUT-GAME-ID-HERE').replace('__GM_ID__',process.env.GM_ID||'PUT-GAME-ID-HERE')+'\n</head>')
  fs.mkdirSync('portals/'+site,{recursive:true})
  fs.writeFileSync('portals/'+site+'/index.html',s)
- cp.execSync('zip -q -j -X portals/amelyne-'+site+'.zip portals/'+site+'/index.html')
+ fs.cpSync('music','portals/'+site+'/music',{recursive:true})
+ cp.execSync('zip -q -r -X ../amelyne-'+site+'.zip index.html music',{cwd:'portals/'+site})
  console.log(site,Math.round(fs.statSync('portals/amelyne-'+site+'.zip').size/1024)+' kB')
 }

@@ -6,6 +6,8 @@ Arbeta självständigt på svenska. K, OK eller punkt betyder fortsätt. Spara t
 
 ## Senast verifierat
 
+V87 Jonas: lägg in musiken i spelet. development.html spelar music/*.mp3 med Web Audio (rec*-funktionerna): en låt per kapitel, boss med intro (2,2 s), loop per fas och övergång vid fasbyte, slutmeny efter seger, guldlåten med 10 ägg. Startmenyn har kvar syntmelodin (01 startmeny underkänd, väntar på hans val). Synten är reserv på file:// och om en fil inte går att ladda. tools/portals.cjs tar med music/ i zip (cirka 15 MB). check, combat, features, audio, keyboard, devices, practice, gates, portals, replay --nonstop och nya tests/music.cjs klarade i Chromium. Ej avlyssnat av människa. index.html orörd.
+
 V86.1 Jonas: inget stigande ljud, samma ljud men lite mer givande. V86:s stompSound borttaget; monstrens ursprungliga stompljud återställda exakt, plus stompBody() (djup duns, kort smäll), lika varje gång. Isvalsen kvar. check, combat, features, audio, replay --nonstop, portals klarade i Chromium. Ej avlyssnat av människa.
 
 V86 Jonas: stompljudet mer givande, isbanans (Moonsilver Vale) melodi skar och ska vara ismagisk och ljuv. stompSound(): djup duns, studsig popp och treklang som stiger för varje stomp i rad (2,5 s), ersätter monstrens egna stompljud. moonScore: ny vals i A-lydisk, rena sinusklockor i mellanregistret med ekon och frostgnistor; energi över 2 kHz 4,7 → 0 % (mätt). check, combat, audio, features, practice, replay --nonstop, portals klarade i Chromium. Ej avlyssnat av människa. index.html orörd. Admin-HTML skickas bara i chatten, laddas aldrig upp.

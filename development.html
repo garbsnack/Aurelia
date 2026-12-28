@@ -907,11 +907,52 @@ function goldTune(now){musicDue=now+230;const st=musicStep%8,bar=Math.floor(musi
  if(st===0||st===4){tone(pf(bs[st?1:0]),.4,"triangle",.02);sweep(120,44,.2,"sine",.06)}
  if(st===2||st===6)noise(.09,2800,.03);
  if(st%2===1)noise(.02,8200,.004)}
+// Recorded music (music/*.mp3). Buffers loop sample exactly; the synth scores remain as fallback if a file cannot load
+// (file://, offline) and for the start menu. The boss has an intro, one loop per phase and a transition between phases.
+const SONGS=["dawn","moon","comet","ember","dream","void"];
+const rec={buf:{},busy:{},bad:{},live:[],gain:null,key:"",pos:0,at:0,boss:null,ph:-1};
+const BEAT4=4*60/148,BOSS_SET=["boss-intro","boss-1","boss-12","boss-2","boss-23","boss-3"],BOSS_LEN={"boss-intro":2.2,"boss-1":96*60/148,"boss-2":128*60/148,"boss-3":96*60/148};
+function recLoad(n){if(rec.buf[n]||rec.busy[n]||rec.bad[n]||!audio)return;rec.busy[n]=true;fetch("music/"+n+".mp3").then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>audio.decodeAudioData(a,ok,no)?.catch(no))).then(b=>{rec.buf[n]=b}).catch(()=>{rec.bad[n]=true}).finally(()=>{rec.busy[n]=false})}
+function recLevel(){return sound?.36*prefs.music/85:0}
+function recNode(n,when,offset,loop){const b=rec.buf[n],src=audio.createBufferSource(),g=audio.createGain();src.buffer=b;
+ if(loop){const len=BOSS_LEN[n]||b.duration,pad=b.duration-len>.02?.02507:0;src.loop=true;src.loopStart=pad;src.loopEnd=Math.min(b.duration,pad+len);offset=pad+offset%len}
+ if(!rec.gain){rec.gain=audio.createGain();rec.gain.gain.value=recLevel();rec.gain.connect(audio.destination)}
+ src.connect(g);g.connect(rec.gain);src.start(when,offset);const v={src,g,n,start:when,offset};rec.live.push(v);src.onended=()=>{rec.live=rec.live.filter(x=>x!==v);g.disconnect()};return v}
+function recFade(sec){for(const v of rec.live){const t=audio.currentTime;v.g.gain.setValueAtTime(1,t);v.g.gain.linearRampToValueAtTime(0,t+sec);try{v.src.stop(t+sec+.01)}catch(_){}}rec.live=[]}
+// Stop, but remember where the song was so a pause or a retry carries on from there.
+function recStop(sec=.12){if(!audio||!rec.live.length)return;const v=rec.live[rec.live.length-1],b=v.src.buffer;rec.pos=(v.offset+Math.max(0,audio.currentTime-v.start))%(BOSS_LEN[v.n]||b.duration);recFade(sec);rec.at=0}
+function recReset(){recStop();rec.key="";rec.pos=0;rec.boss=null;rec.ph=-1}
+// Keep only what is playing and what comes next: a decoded song takes a lot of memory.
+function recKeep(names){for(const n in rec.buf)if(!names.includes(n))delete rec.buf[n]}
+function recBoss(){const b=boss;if(BOSS_SET.some(n=>rec.bad[n]))return false;BOSS_SET.forEach(recLoad);
+ if(b.s==="die"){if(rec.live.length){recFade(1.6);rec.at=0}return true}
+ if(!BOSS_SET.every(n=>rec.buf[n]))return true;
+ const now=audio.currentTime+.02,fresh=rec.boss!==b,ph=b.ph;
+ if(fresh||!rec.live.length){
+  if(fresh)recFade(.1);
+  if(ph===0){const at=Math.min(2.19,b.st/1000);recNode("boss-intro",now,at,false);recNode("boss-1",now+2.2-at,0,true)}
+  else recNode("boss-"+Math.min(3,ph),now,!fresh&&rec.ph===ph?rec.pos:0,true)
+ }else if(ph!==rec.ph&&rec.ph>=1&&ph<=3){recFade(.09);recNode("boss-"+(ph-1)+ph,now,0,false);recNode("boss-"+ph,now+BEAT4,0,true)}
+ rec.boss=b;rec.ph=ph;rec.key="boss";recKeep(BOSS_SET);return true}
+// Returns true when the recorded music handles this moment, false to let the synth play.
+function recTick(menu){
+ if(!audio||typeof fetch!=="function"||location.protocol==="file:")return false;
+ if(menu&&menuMusic!=="end"&&menuMusic!=="gold"){recStop();return false}
+ if(!menu&&boss)return recBoss();
+ const ci=menu?-1:levels[level].chapterIndex,n=menu?menuMusic:SONGS[ci];
+ if(!n||rec.bad[n])return false;
+ recLoad(n);
+ const next=menu?null:level>=BOSS_LEVEL-2?null:levels[level].stage===4?SONGS[ci+1]:null;
+ if(next)recLoad(next);else if(!menu&&level>=BOSS_LEVEL-2)BOSS_SET.forEach(recLoad);
+ if(rec.key!==n){if(rec.key)recFade(.8);rec.key=n;rec.pos=0;rec.at=0}
+ if(!rec.live.length&&rec.buf[n]){recNode(n,audio.currentTime+.02,rec.pos,true);recKeep([n,next,...(level>=BOSS_LEVEL-2?BOSS_SET:[])])}
+ return true}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)recStop(0)});
 function musicTick(){inMusic=true;const due=musicDue,now=performance.now();try{musicTickInner();if(due>0&&musicDue!==due&&now-due<90)musicDue-=Math.max(0,now-due)}finally{inMusic=false}}
-function musicTickInner(){const menu=menuMusic&&!active;if(!sound||(!menu&&(!active||paused)))return;if(menu){const t=performance.now();if(t>=musicDue)(menuMusic==="gold"?goldTune:menuMusic==="end"?endTune:menuTune)(t);return}if(boss){const now=performance.now();if(now>=musicDue)bossMusic(now);return}const S=SCORES[levels[level].chapterIndex];if(S){const t=performance.now();if(t>=musicDue)S(t);return}const T=TUNES[levels[level].chapterIndex]||TUNES[0],now=performance.now();if(now<musicDue)return;musicDue=now+T.ms;const f=T.n[musicStep%T.n.length];tone(f,.34,T.w||"sine",T.v||.009);if(T.drum){if(musicStep%2===0)sweep(130,45,.18,"sine",.05);else noise(.04,8000,.012)}if(musicStep%3===0)tone(f/2,.42,"triangle",.008);musicStep++}
+function musicTickInner(){const menu=menuMusic&&!active;if(!sound||adOpen||document.hidden||(!menu&&(!active||paused))){recStop();return}if(recTick(menu))return;if(menu){const t=performance.now();if(t>=musicDue)(menuMusic==="gold"?goldTune:menuMusic==="end"?endTune:menuTune)(t);return}if(boss){const now=performance.now();if(now>=musicDue)bossMusic(now);return}const S=SCORES[levels[level].chapterIndex];if(S){const t=performance.now();if(t>=musicDue)S(t);return}const T=TUNES[levels[level].chapterIndex]||TUNES[0],now=performance.now();if(now<musicDue)return;musicDue=now+T.ms;const f=T.n[musicStep%T.n.length];tone(f,.34,T.w||"sine",T.v||.009);if(T.drum){if(musicStep%2===0)sweep(130,45,.18,"sine",.05);else noise(.04,8000,.012)}if(musicStep%3===0)tone(f/2,.42,"triangle",.008);musicStep++}
 let menuMusic=false;
 function startMusic(menu){stopMusic();menuMusic=menu||false;if(!sound)return;musicStep=0;bstep=0;musicDue=0;musicTimer=setInterval(musicTick,12)}
-function stopMusic(){clearInterval(victoryTimer);victoryTimer=null;clearInterval(musicTimer);musicTimer=null}
+function stopMusic(){recStop();clearInterval(victoryTimer);victoryTimer=null;clearInterval(musicTimer);musicTimer=null}
 // Each monster kind has its own voice for being shot, stomped and defeated.
 const VOICE_OF=[
  // 0 purple blob: wet and wobbly
@@ -1784,6 +1825,7 @@ function mix(){
  if(!audio||!bus)return;
  bus.gain.setTargetAtTime(sound?2.6*prefs.effects/100:0,audio.currentTime,.025);
  musicBus.gain.setTargetAtTime(sound?4.4*prefs.music/100:0,audio.currentTime,.04);
+ if(rec.gain)rec.gain.gain.setTargetAtTime(recLevel(),audio.currentTime,.04);
 }
 let shotIndex=0;
 // Schedule a short lookahead so a delayed chord does not occupy voices for ten seconds.
@@ -2002,7 +2044,7 @@ function nextLevel(){
   }else upgradePopup(reward)
  }
 }
-function startGame(){practice=-1;document.body.classList.remove("practice");$("#runner")?.blur();resetRace();document.body.classList.remove("inrun");for(const k in prog)delete prog[k];assisted=testRun;revivedLevel=-1;homeLevel=-1;eggs=new Set();hearts=new Set();checkpoint=null;runStartedAt=performance.now();runPausedAt=0;runPausedTotal=0;runFinishedAt=0;level=0;shards=0;score=0;upgrades={jumps:1,spell:0,dash:0,chain:0};lives=3;acc=0;runTime=0;splits=[];delta='';initLevel();showRecords();updateHud();$("#overlay").classList.remove("reward-overlay");active=true;paused=false;$("#overlay").classList.add("hidden");last=performance.now();try{sfx("click");startMusic()}catch(error){console.warn("AMELYNE sound disabled:",error)}scheduleLoop()}
+function startGame(){recReset();practice=-1;document.body.classList.remove("practice");$("#runner")?.blur();resetRace();document.body.classList.remove("inrun");for(const k in prog)delete prog[k];assisted=testRun;revivedLevel=-1;homeLevel=-1;eggs=new Set();hearts=new Set();checkpoint=null;runStartedAt=performance.now();runPausedAt=0;runPausedTotal=0;runFinishedAt=0;level=0;shards=0;score=0;upgrades={jumps:1,spell:0,dash:0,chain:0};lives=3;acc=0;runTime=0;splits=[];delta='';initLevel();showRecords();updateHud();$("#overlay").classList.remove("reward-overlay");active=true;paused=false;$("#overlay").classList.add("hidden");last=performance.now();try{sfx("click");startMusic()}catch(error){console.warn("AMELYNE sound disabled:",error)}scheduleLoop()}
 // Two-way thumb rocker. Keep contact while sliding left/right between halves.
 const directionPad=$("#directionPad"),leftKey=$("#left"),rightKey=$("#right");
 // Detach controls from every layout container; inline viewport anchoring avoids inherited layout rules.
