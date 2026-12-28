@@ -1,0 +1,21 @@
+const {chromium}=require('playwright'),fs=require('node:fs')
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']})
+ const page=await b.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)))
+ await page.route('**/*',r=>{const u=new URL(r.request().url()),f=decodeURIComponent(u.pathname.slice(1));if(u.host!=='amelyne.invalid'||!fs.existsSync(f))return r.abort()
+  if(f==='development.html')return r.fulfill({contentType:'text/html',body:fs.readFileSync(f,'utf8').replace('initLevel();render();showRecords();loadRecord();','window.T=s=>eval(s);initLevel();render();showRecords();loadRecord();')})
+  r.fulfill({contentType:'audio/mpeg',body:fs.readFileSync(f)})})
+ await page.goto('https://amelyne.invalid/development.html?qa=1');const w=ms=>page.waitForTimeout(ms)
+ const log=async t=>console.log(t,JSON.stringify(await page.evaluate(()=>T('({live:rec.live.map(v=>v.n+"@"+v.start.toFixed(1)),active,paused,ph:boss&&boss.ph})'))))
+ await page.mouse.click(5,5);await w(700);await page.evaluate(()=>T('startGame();player.inv=1e9'));await w(2500);await log('bana')
+ await page.evaluate(()=>T('$("#pause").click()'));await w(1500);await log('paus')
+ await page.evaluate(()=>T('$("#pause").click()'));await w(500);await log('efter paus')
+ await page.evaluate(()=>T('paused=true'));await w(1200);await log('popup/uppgradering');await page.evaluate(()=>T('paused=false;last=performance.now();scheduleLoop()'))
+ await page.evaluate(()=>T('end(false)'));await w(2500);await log('game over')
+ const btn=await page.locator('#overlay button:visible').allTextContents();console.log('knappar',JSON.stringify(btn))
+ const c=page.locator('#overlay button:visible',{hasText:/continue|checkpoint/i}).first();if(await c.count()){await c.click();await w(1500);await log('continue')}
+ await page.evaluate(()=>T('__AMELYNE_QA_SET_LEVEL__(24);player.inv=1e9;startMusic()'));await w(5000);await log('boss fas1')
+ await page.evaluate(()=>T('boss.hits=0;bossNext()'));await w(3500);await log('boss fas2')
+ await page.evaluate(()=>T('end(false)'));await w(2000);await log('boss game over')
+ const d=page.locator('#overlay button:visible',{hasText:/continue|checkpoint/i}).first();if(await d.count()){await d.click();await w(4000);await log('boss continue')}
+ console.log('fel',errors);await b.close()})()
