@@ -127,3 +127,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V88: startmenyn spelar inspelad music/menu.mp3 (lugnt utdrag ur slutmenyns låt, 60 s).
 - V89: menylåten har tydligare harpa (kortare rum) och mörk början som ljusnar.
 - V90: musiken fortsätter genom popup, paus, uppgraderingar, game over och continue (tests/music-continue.cjs).
+- V91: startvolym musik 90, effekter 55 (gäller en gång även sparade val); lägre tak för effekter.
