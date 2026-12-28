@@ -136,3 +136,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - OBS: tests/levels.cjs SKRIVER OM development.html (PLATFORMS, HEARTS m.m.) och återställer handflyttade lägen (shards y, första hjärtat 3:[1535,405]). Kör den inte som test.
 - V99: full skärpa på mobil igen (2x-taket borttaget; hacket berodde på filvisaren).
 - V100: fart-effekterna, knappmarkeringen och touch-lyssnarna återställda till före hackfelsökningen. Hackmätaren borttagen ur admin-filen.
+- V101: introt kunde starta i game over-rutan (menyväckaren låg kvar efter att rundan börjat). Borttagen så fort en runda startat.

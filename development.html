@@ -483,7 +483,8 @@ function tune(ft){if(ft>0&&ft<100){frameCost=Math.max(0,Math.min(80,frameCost+(f
 function resize(){D=Math.min(devicePixelRatio||1,3,maxD);const cw=root.clientWidth||960,ch=root.clientHeight||WORLD_H;H=WORLD_H;W=cw*VIEW_H/ch;canvas.style.height=ch+"px";canvas.width=Math.floor(cw*D);canvas.height=Math.floor(ch*D);const k=canvas.height/VIEW_H;ctx.setTransform(k,0,0,k,0,VIEW_TOP*k)}
 const MENU_WAKE=["pointerdown","touchend","click","keydown"];
 // Browsers only unlock sound from a real gesture (iOS: touchend or click), so the menu theme starts once the audio context is actually running.
-const menuWake=()=>{if(active||$("#overlay").classList.contains("hidden"))return;if(!audioInit()||!audio)return;const go=()=>{if(audio.state!=="running"||!sound||active)return;MENU_WAKE.forEach(t=>removeEventListener(t,menuWake,true));startMusic(true)};audio.resume().then(go,()=>{});go()};MENU_WAKE.forEach(t=>addEventListener(t,menuWake,true));
+const stopWake=()=>MENU_WAKE.forEach(t=>removeEventListener(t,menuWake,true));
+const menuWake=()=>{if(runStartedAt){stopWake();return}if(active||$("#overlay").classList.contains("hidden"))return;if(!audioInit()||!audio)return;const go=()=>{if(audio.state!=="running"||!sound||active||runStartedAt)return;stopWake();startMusic(true)};audio.resume().then(go,()=>{});go()};MENU_WAKE.forEach(t=>addEventListener(t,menuWake,true));
 addEventListener("resize",resize);if(window.ResizeObserver)new ResizeObserver(resize).observe(root);window.visualViewport?.addEventListener("resize",resize);addEventListener("orientationchange",()=>setTimeout(resize,120));resize();
 function rng(seed){let x=seed;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
 // One curve drives everything. Levels that introduce an upgrade (2,6,8,12,14,17,19) ease off, then climb.
