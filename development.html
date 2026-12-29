@@ -1161,7 +1161,7 @@ function goldTune(now){musicDue=now+230;const st=musicStep%8,bar=Math.floor(musi
 // (file://, offline) and for the start menu. The boss has an intro, one loop per phase and a transition between phases.
 const SONGS=["dawn","moon","comet","ember","dream","void"];
 const rec={buf:{},busy:{},bad:{},live:[],gain:null,key:"",pos:0,at:0,boss:null,ph:-1};
-const BEAT4=4*60/148,BOSS_SET=["boss-intro","boss-1","boss-12","boss-2","boss-23","boss-3","victory"],BOSS_LEN={"boss-intro":2.2,"boss-1":96*60/148,"boss-2":128*60/148,"boss-3":96*60/148};
+const BEAT4=4*60/148,BOSS_SET=["boss-intro","boss-1","boss-12","boss-2","boss-23","boss-3","victory"],BOSS_LEN={"menu":60,"boss-intro":2.2,"boss-1":96*60/148,"boss-2":128*60/148,"boss-3":96*60/148};
 function recLoad(n){if(rec.buf[n]||rec.busy[n]||rec.bad[n]||!audio)return;rec.busy[n]=true;fetch("music/"+n+".mp3").then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>audio.decodeAudioData(a,ok,no)?.catch(no))).then(b=>{rec.buf[n]=b}).catch(()=>{rec.bad[n]=true}).finally(()=>{rec.busy[n]=false})}
 function recLevel(){return sound?.46*prefs.music/100:0}
 function recNode(n,when,offset,loop){const b=rec.buf[n],src=audio.createBufferSource(),g=audio.createGain();src.buffer=b;
@@ -1171,13 +1171,13 @@ function recNode(n,when,offset,loop){const b=rec.buf[n],src=audio.createBufferSo
 function recFade(sec){for(const v of rec.live){const t=audio.currentTime;v.g.gain.setValueAtTime(1,t);v.g.gain.linearRampToValueAtTime(0,t+sec);try{v.src.stop(t+sec+.01)}catch(_){}}rec.live=[]}
 // Stop, but remember where the song was so a pause or a retry carries on from there.
 function recStop(sec=.12){if(!audio||!rec.live.length)return;const v=rec.live[rec.live.length-1],b=v.src.buffer;rec.pos=(v.offset+Math.max(0,audio.currentTime-v.start))%(BOSS_LEN[v.n]||b.duration);recFade(sec);rec.at=0}
-const winTake=()=>rec.live.some(v=>v.n==="victory"||v.n==="end");
+const winTake=()=>rec.live.some(v=>v.n==="victory");
 function recReset(){recStop();rec.key="";rec.pos=0;rec.boss=null;rec.ph=-1}
 // Keep only what is playing and what comes next: a decoded song takes a lot of memory.
 function recKeep(names){for(const n in rec.buf)if(!names.includes(n))delete rec.buf[n]}
-function recBoss(){const b=boss;if(BOSS_SET.some(n=>rec.bad[n]))return false;BOSS_SET.forEach(recLoad);recLoad("end");
+function recBoss(){const b=boss;if(BOSS_SET.some(n=>rec.bad[n]))return false;BOSS_SET.forEach(recLoad);
  // the recorded ending: one take from the collapse, through the returning star, into the victory screen
- if(b.s==="die"){if(rec.won!==b&&rec.buf.victory){recFade(1.2);rec.won=b;rec.key="boss";rec.at=0;const at=audio.currentTime+.02+(eggs.size>=EGG_LEVELS?.6:0),off=Math.min(2,b.st/1000);recNode("victory",at,off,false);if(rec.buf.end&&practice<0){recNode("end",at+10-off,0,true);rec.key="end"}}else if(!rec.buf.victory&&rec.live.length){recFade(1.6);rec.at=0}return true}
+ if(b.s==="die"){if(rec.won!==b&&rec.buf.victory){recFade(1.2);rec.won=b;rec.key="boss";rec.at=0;rec.pos=0;recNode("victory",audio.currentTime+.02+(eggs.size>=EGG_LEVELS?.6:0),Math.min(2,b.st/1000),false);if(practice>=0){const v=rec.live[rec.live.length-1],t=audio.currentTime;v.g.gain.setValueAtTime(1,t+8);v.g.gain.linearRampToValueAtTime(0,t+10);v.src.stop(t+10.1)}}else if(!rec.buf.victory&&rec.live.length){recFade(1.6);rec.at=0}return true}
  if(!BOSS_SET.every(n=>rec.buf[n]))return true;
  const now=audio.currentTime+.02,fresh=rec.boss!==b,ph=b.ph;
  if(fresh&&rec.key==="boss"&&rec.live.length){rec.boss=b;return true}
@@ -1187,18 +1187,19 @@ function recBoss(){const b=boss;if(BOSS_SET.some(n=>rec.bad[n]))return false;BOS
   if(ph===0){const at=Math.min(2.19,b.st/1000);recNode("boss-intro",now,at,false);recNode("boss-1",now+2.2-at,0,true)}
   else recNode("boss-"+Math.min(3,ph),now,!fresh&&rec.ph===ph?rec.pos:0,true)
  }else if(ph!==rec.ph&&rec.ph>=1&&ph<=3){recFade(.09);recNode("boss-"+(ph-1)+ph,now,0,false);recNode("boss-"+ph,now+BEAT4,0,true)}
- rec.boss=b;rec.ph=ph;rec.key="boss";recKeep([...BOSS_SET,"end"]);return true}
+ rec.boss=b;rec.ph=ph;rec.key="boss";recKeep(BOSS_SET);return true}
 // Returns true when the recorded music handles this moment, false to let the synth play.
 function recTick(menu){
  if(!audio||typeof fetch!=="function"||location.protocol==="file:")return false;
  if(!menu&&boss)return recBoss();
- const ci=menu?-1:levels[level].chapterIndex,n=party?"gold":menu?(menuMusic==="end"||menuMusic==="gold"?menuMusic:"menu"):SONGS[ci];
+ if(!party&&menu&&menuMusic==="end"){if(rec.key==="gold"){recFade(.8);rec.pos=0}rec.key="end";const b=rec.buf.victory;if(!rec.live.length&&b&&rec.pos>0&&rec.pos<b.duration-.5)recNode("victory",audio.currentTime+.02,rec.pos,false);return true}
+ const ci=menu?-1:levels[level].chapterIndex,n=party?"gold":menu?(menuMusic==="gold"?"gold":"menu"):SONGS[ci];
  if(!n||rec.bad[n])return false;
  recLoad(n);
  const next=menu?null:level>=BOSS_LEVEL-2?null:levels[level].stage===4?SONGS[ci+1]:null;
  if(next)recLoad(next);else if(!menu&&level>=BOSS_LEVEL-2)BOSS_SET.forEach(recLoad);
  if(rec.key!==n){if(rec.key)recFade(.8);rec.key=n;rec.pos=0;rec.at=0}
- if(!rec.live.length&&rec.buf[n]){recNode(n,audio.currentTime+.02,rec.pos,true);recKeep([n,next,...(level>=BOSS_LEVEL-2?[...BOSS_SET,"end"]:[])])}
+ if(!rec.live.length&&rec.buf[n]){recNode(n,audio.currentTime+.02,rec.pos,true);recKeep([n,next,...(level>=BOSS_LEVEL-2?BOSS_SET:[])])}
  return true}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)recStop(0)});
 function musicTick(){inMusic=true;const due=musicDue,now=performance.now();try{musicTickInner();if(due>0&&musicDue!==due&&now-due<90)musicDue-=Math.max(0,now-due)}finally{inMusic=false}}
