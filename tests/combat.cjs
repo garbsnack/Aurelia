@@ -27,6 +27,7 @@ run(()=>{
    fixture(target)
    if(target.canStomp){
     player.y=target.y-64;player.vy=.5
+    if(target.guard){update(STEP);check(!target.dead&&!target.guard&&player.vy<0,'helmet');fixture(target);player.y=target.y-64;player.vy=.5}
     update(STEP);check(target.dead&&player.vy<0,'stomp');counts.stomp++
    }else{
     update(STEP);check(!target.dead&&lives===2,'hazard');counts.hazard++
