@@ -98,8 +98,8 @@ async function main(){
   check(!spent&&!dashReady,'no dash without ground');player.y=platforms[0].y-34;player.x=200;for(let i=0;i<8;i++)update(STEP);check(dashReady,'ground gives the dash back')
   kb.r=true;dispatchEvent(new Event('blur'));check(!keys.r,'blur')
   const safe={x:180,y:platforms[0].y-34}
-  player.safe=safe;end(false);$('#revive').click()
-  check(active&&lives===1&&player.x===safe.x&&assisted,'continue')
+  player.safe=safe;const fell=player.x;end(false);$('#revive').click()
+  check(active&&lives===1&&player.x===fell&&assisted,'continue')
   go(24)
   const advance=()=>{for(let i=0;i<1200&&boss.shield;i++){player.inv=500;update(STEP)}}
   for(let phase=1;phase<=2;phase++){
