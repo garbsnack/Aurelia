@@ -147,3 +147,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V109: touch buttons taller (pad 76, jump 84, dash/fire 78 px) on coarse pointers.
 - V110: no monster is ever removed on respawn/retry (freeSpot moves the hero instead). Level 23 checkpoint island no longer cracks (tests/checkpoints.cjs passes).
 - V111: jelly tiers each harder (red < ice 1.15x speed, faster/higher leap < elite 1.3x, highest leap, helmet = one extra stomp, 2 blasts). Elite redesigned: obsidian, gold rim, horned helmet, 1.2x.
+- V112: removed the pink/orange side streaks next to the eyes on upgraded monsters.

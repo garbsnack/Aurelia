@@ -1467,13 +1467,6 @@ else{ctx.moveTo(-23,13);ctx.lineTo(-22,-7);ctx.lineTo(-11,-19);ctx.lineTo(11,-19
 ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;
 if(e.armored){ctx.strokeStyle="#2b2d3c";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-21,-6);ctx.lineTo(21,-6);ctx.moveTo(-22,11);ctx.lineTo(22,11);ctx.stroke();ctx.fillStyle="#e8eaf2";for(const rx of[-17,-6,6,17]){ctx.beginPath();ctx.arc(rx,16,1.8,0,7);ctx.fill()}ctx.fillStyle="#14121d";ctx.fillRect(-17,-4,34,11)}
 // glaring eyes under heavy brows
-if(e.fierce){
- const flare=6+4*Math.sin(t*1.8);
- ctx.strokeStyle=e.armored?"#ff6839":"#ff66cd";ctx.lineWidth=3;
- for(const side of [-1,1]){
-  ctx.beginPath();ctx.moveTo(side*10,-3);ctx.lineTo(side*(16+flare),-6);ctx.stroke()
- }
-}
 ctx.fillStyle=C[3];for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(s*3,1);ctx.lineTo(s*15,-6);ctx.quadraticCurveTo(s*14,6,s*5,5);ctx.closePath();ctx.fill();ctx.fillStyle="#1a0620";ctx.fillRect(s*8-1.2+Math.tanh((player.x-e.x)/95)*2,-2+Math.tanh((player.y-e.y)/100),2.4,6);ctx.fillStyle=C[3]}
 ctx.strokeStyle="#1a0620";ctx.lineWidth=3.5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-17,-10);ctx.lineTo(-3,-1);ctx.moveTo(17,-10);ctx.lineTo(3,-1);ctx.stroke();
 // snarling mouth with fangs, chomping
