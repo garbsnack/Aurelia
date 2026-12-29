@@ -163,3 +163,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V124: upgraded ghosts no longer get the red glow and stars; they keep their own purple look.
 - V125: the upgraded fire monster keeps its rising flames.
 - V126: upgraded ghosts use the earlier vanish/appear animation (380 ms fade with ring).
+- V127: no fire monsters in the last chapter (levels 21-23); replaced by ghosts, same case (upgraded stays upgraded).
