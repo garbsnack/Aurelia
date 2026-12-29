@@ -173,3 +173,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V134: Amelyne gets a determined battle face (slanted lids and brows, set smirk) while the boss is alive, easing in after the entrance; normal face again when it dies.
 - V135: admin button "Kill boss" (goes to level 24 first if needed).
 - V136: "TAP TO BEGIN" over the start screen (skipped with ?qa=1), manifest.webmanifest + icons/ so the game installs as an app (start development.html, fullscreen, landscape); menu theme starts on open where the browser allows it.
+- V137: star music: the two patched phrases in the middle removed (file now 120.6 s); the celesta melody enters one bar after the mighty part, first note no longer faded in (w/run/v137_win.py + v137_tail.py).
