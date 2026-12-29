@@ -1443,7 +1443,7 @@ function drawGem(gm){if(gm.got)return;let x=gm.x-camera,y=gm.y+Math.sin(worldTim
  const tw=Math.max(0,Math.sin(worldTime*.005+gm.phase*3));if(tw>.2){ctx.fillStyle="#fff";ctx.globalAlpha=tw;const sx=13,sy=-17,r=3+tw*4;ctx.beginPath();ctx.moveTo(sx,sy-r);ctx.lineTo(sx+r*.3,sy-r*.3);ctx.lineTo(sx+r,sy);ctx.lineTo(sx+r*.3,sy+r*.3);ctx.lineTo(sx,sy+r);ctx.lineTo(sx-r*.3,sy+r*.3);ctx.lineTo(sx-r,sy);ctx.lineTo(sx-r*.3,sy-r*.3);ctx.closePath();ctx.fill()}
  ctx.restore()}
 // Upgraded monsters read at a glance: their own colours, a soft breathing glow and three small stars circling them.
-function drawEnemy(e){if(e.dead||e.x-camera< -90||e.x-camera>W+90)return;if(e.type===2||e.type===5)warning(e,e.x-camera,e.y);if(!e.fierce||e.intang){drawMonster(e);return}
+function drawEnemy(e){if(e.dead||e.x-camera< -90||e.x-camera>W+90)return;if(e.type===2||e.type===5)warning(e,e.x-camera,e.y);if(!e.fierce||e.intang||e.type===5){drawMonster(e);return}
  const x=e.x-camera,y=e.y,p=Math.sin(worldTime*.008+e.phase),c=e.skin==="ice"?"#5cd8ff":e.skin==="elite"?"#ffc22a":e.armored?"#9feaff":e.type===2?"#ff5a1f":"#ff2850";
  const g=ctx.createRadialGradient(x,y,14,x,y,44+p*3);g.addColorStop(0,c+"99");g.addColorStop(1,c+"00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,44+p*3,0,7);ctx.fill();
  // the stars pass behind the monster on the far side of their orbit and in front of it on the near side
