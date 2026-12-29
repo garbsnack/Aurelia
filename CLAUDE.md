@@ -150,3 +150,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V112: removed the pink/orange side streaks next to the eyes on upgraded monsters.
 - V113: holding the fire button or key no longer auto-fires; one press, one shot.
 - V114: dark elite has steel side thorns (hurts from the side, stompable from above), clearer horns, dies after 3 hits (shots or stomps); gold comes off piece by piece. The blue ice jelly got the side thorns too (toughness and speed unchanged).
+- V115: side thorns drawn behind the body and a bit larger.
