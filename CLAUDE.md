@@ -162,3 +162,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V123: rising flame-like wisps around upgraded monsters replaced by three small orbiting stars and a softer glow.
 - V124: upgraded ghosts no longer get the red glow and stars; they keep their own purple look.
 - V125: the upgraded fire monster keeps its rising flames.
+- V126: upgraded ghosts use the earlier vanish/appear animation (380 ms fade with ring).
