@@ -170,3 +170,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V131: the build-up's choir and low brass continue under the whole ending loop (end.mp3, rendered from the ending's chords).
 - V132: win music is one 136 s take (victory.mp3) that dies into silence: build-up, three rising peaks (trumpets and full kit on the last), smooth choir/brass bed, then the menu song's celesta part; end.mp3 removed. menu.mp3 softened (less treble) and loops without the fade-out.
 - V133: star music: Bb bars at 60/70 s replaced by the take's G bar; no choir at the end, harp sinks away and the celesta melody ends alone, slowing and dying out (w/run/v133_win.py + v133_tail.py).
+- V134: Amelyne gets a determined battle face (slanted lids and brows, set smirk) while the boss is alive, easing in after the entrance; normal face again when it dies.
