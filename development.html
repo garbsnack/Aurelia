@@ -1460,6 +1460,7 @@ if(e.flying){const f=Math.sin(worldTime*.02+e.phase)*.55;ctx.fillStyle=C[2];for(
 if(soft){const q=Math.sin(t*1.5)*(e.fierce?.15:.11);ctx.translate(0,20);ctx.scale(1+q,1-q);ctx.translate(0,-20)}else{ctx.translate(Math.sin(t*9)*.6,0)}
 // spikes that bristle in and out
 if(!soft){const out=15+Math.max(0,Math.sin(t*1.4))*(e.fierce?10:6);ctx.fillStyle=e.type===1?"#f2feff":e.armored?"#eef0f6":"#f4ffd0";ctx.strokeStyle=C[2];ctx.lineWidth=1.5;for(const a of[-2.75,-2.2,-1.57,-.94,-.39]){const c=Math.cos(a),n=Math.sin(a);ctx.beginPath();ctx.moveTo(c*18-n*7,n*18+c*7);ctx.lineTo(c*(20+out),n*(20+out));ctx.lineTo(c*18+n*7,n*18-c*7);ctx.closePath();ctx.fill();ctx.stroke()}}
+if(e.tier>1)sideThorns(t,e.tier===3?"#ff4d5e":"#1f7fd0");
 const g=ctx.createRadialGradient(-7,-11,2,0,0,30);g.addColorStop(0,C[0]);g.addColorStop(.55,C[1]);g.addColorStop(1,C[2]);
 ctx.shadowColor=e.tier===3?"#ffd23f":C[1];ctx.shadowBlur=GLOW*(12);ctx.fillStyle=g;ctx.strokeStyle=e.tier===3?"#ffd23f":soft?"#fff":C[2];ctx.lineWidth=e.tier===3?3.5:2.5;ctx.beginPath();
 if(soft){ctx.moveTo(-23,15);ctx.bezierCurveTo(-29,-8,-17,-23,0,-23);ctx.bezierCurveTo(17,-23,29,-8,23,15);ctx.quadraticCurveTo(12,23,0,19);ctx.quadraticCurveTo(-12,23,-23,15)}
@@ -1471,14 +1472,14 @@ ctx.fillStyle=C[3];for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(s*3,1);ctx.l
 ctx.strokeStyle="#1a0620";ctx.lineWidth=3.5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-17,-10);ctx.lineTo(-3,-1);ctx.moveTo(17,-10);ctx.lineTo(3,-1);ctx.stroke();
 // snarling mouth with fangs, chomping
 const open=5+Math.max(0,Math.sin(t*2.2))*3+(Math.abs(player.x-e.x)<180?3:0);ctx.fillStyle="#2a0724";ctx.beginPath();ctx.moveTo(-11,9);ctx.quadraticCurveTo(0,6,11,9);ctx.quadraticCurveTo(0,9+open*1.6,-11,9);ctx.fill();
-if(e.tier===3)drawElite(e,t);else if(e.tier===2)sideThorns(t,"#1f7fd0");
+if(e.tier===3)drawElite(e,t);
 ctx.fillStyle="#fff";ctx.beginPath();for(const fx of[-8,4]){ctx.moveTo(fx,8.5);ctx.lineTo(fx+2,13);ctx.lineTo(fx+4,8.5)}ctx.fill();
 ctx.restore()}
 // Steel thorns on the flanks of the ice jelly and the dark elite (walking into them hurts, the top is free to stomp). The elite also wears a golden horned helmet: whole, then one horn, then a broken cap.
 function sideThorns(t,tipCol){ctx.lineJoin="round";const out=Math.max(0,Math.sin(t*1.4))*2;
- for(const s of[-1,1])for(const[y,len]of[[-7,13],[2,16],[11,13]]){const tip=s*(22+len+out);ctx.fillStyle="#eef2ff";ctx.strokeStyle="#12061f";ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(s*19,y-5);ctx.lineTo(tip,y);ctx.lineTo(s*19,y+5);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle=tipCol;ctx.beginPath();ctx.moveTo(tip-s*6,y-1.7);ctx.lineTo(tip,y);ctx.lineTo(tip-s*6,y+1.7);ctx.closePath();ctx.fill()}}
-function drawElite(e,t){sideThorns(t,"#ff4d5e");
+ for(const s of[-1,1])for(const[y,len]of[[-4,18],[11,18]]){const tip=s*(23+len+out);ctx.fillStyle="#dfe6f5";ctx.strokeStyle="#12061f";ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(s*15,y-9);ctx.lineTo(tip,y);ctx.lineTo(s*15,y+9);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle=tipCol;ctx.beginPath();ctx.moveTo(tip-s*7,y-3.2);ctx.lineTo(tip,y);ctx.lineTo(tip-s*7,y+3.2);ctx.closePath();ctx.fill()}}
+function drawElite(e,t){ctx.lineJoin="round";
  const g=ctx.createLinearGradient(0,-48,0,-12);g.addColorStop(0,"#fff6b8");g.addColorStop(.5,"#ffd23f");g.addColorStop(1,"#d98a0c");ctx.fillStyle=g;ctx.strokeStyle="#3d2000";ctx.lineWidth=2.2;
  for(const s of[-1,1]){if(e.hp<(s<0?3:2))continue;ctx.beginPath();ctx.moveTo(s*9,-24);ctx.bezierCurveTo(s*30,-22,s*38,-32,s*33,-49);ctx.bezierCurveTo(s*29,-37,s*23,-34,s*14,-18);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.moveTo(s*23,-34);ctx.lineTo(s*29,-27);ctx.moveTo(s*28,-39);ctx.lineTo(s*34,-36);ctx.stroke()}
