@@ -161,3 +161,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V122: upgraded ghosts vanish while the player faces them and reappear (and shoot) when she looks away; replaces their timed fading.
 - V123: rising flame-like wisps around upgraded monsters replaced by three small orbiting stars and a softer glow.
 - V124: upgraded ghosts no longer get the red glow and stars; they keep their own purple look.
+- V125: the upgraded fire monster keeps its rising flames.
