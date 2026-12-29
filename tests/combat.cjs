@@ -27,7 +27,7 @@ run(()=>{
    fixture(target)
    if(target.canStomp){
     player.y=target.y-64;player.vy=.5
-    if(target.guard){update(STEP);check(!target.dead&&!target.guard&&player.vy<0,'helmet');fixture(target);player.y=target.y-64;player.vy=.5}
+    while(target.tier===3&&target.hp>1){const before=target.hp;update(STEP);check(!target.dead&&target.hp===before-1&&player.vy<0,'gold');fixture(target);player.y=target.y-64;player.vy=.5}
     update(STEP);check(target.dead&&player.vy<0,'stomp');counts.stomp++
    }else{
     update(STEP);check(!target.dead&&lives===2,'hazard');counts.hazard++
