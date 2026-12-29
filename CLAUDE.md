@@ -154,3 +154,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V116: dark elite has armour; thorns point straight out from shoulder guards; slanted horns replaced by a helmet crest.
 - V117: elite armour is gold; no spike on the helmet.
 - V118: elite uses design C: knight helmet with cheek/nose guards, one big gold thorn per side, chin guard.
+- V119: elite sheds armour in sections: helmet, then thorns and chin guard (bare, normal hit width), third hit kills.
