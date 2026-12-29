@@ -1442,13 +1442,13 @@ function drawGem(gm){if(gm.got)return;let x=gm.x-camera,y=gm.y+Math.sin(worldTim
  ctx.drawImage(gemSprite,-24,-26,48,52);ctx.shadowBlur=0;
  const tw=Math.max(0,Math.sin(worldTime*.005+gm.phase*3));if(tw>.2){ctx.fillStyle="#fff";ctx.globalAlpha=tw;const sx=13,sy=-17,r=3+tw*4;ctx.beginPath();ctx.moveTo(sx,sy-r);ctx.lineTo(sx+r*.3,sy-r*.3);ctx.lineTo(sx+r,sy);ctx.lineTo(sx+r*.3,sy+r*.3);ctx.lineTo(sx,sy+r);ctx.lineTo(sx-r*.3,sy+r*.3);ctx.lineTo(sx-r,sy);ctx.lineTo(sx-r*.3,sy-r*.3);ctx.closePath();ctx.fill()}
  ctx.restore()}
-// Upgraded monsters read at a glance: their own colours, a pulsing aura and wisps of rage rising off them.
+// Upgraded monsters read at a glance: their own colours, a soft breathing glow and three small stars circling them.
 function drawEnemy(e){if(e.dead||e.x-camera< -90||e.x-camera>W+90)return;if(e.type===2||e.type===5)warning(e,e.x-camera,e.y);if(!e.fierce||e.intang){drawMonster(e);return}
  const x=e.x-camera,y=e.y,p=Math.sin(worldTime*.008+e.phase),c=e.skin==="ice"?"#5cd8ff":e.skin==="elite"?"#ffc22a":e.armored?"#9feaff":e.type===2?"#ff5a1f":"#ff2850";
- const g=ctx.createRadialGradient(x,y,14,x,y,48+p*4);g.addColorStop(0,c+"cc");g.addColorStop(1,c+"00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,48+p*4,0,7);ctx.fill();
- if(!lean)for(let i=0;i<7;i++){const k=(worldTime*.0011+i/7+e.phase)%1,sx=x+(i-3)*9+Math.sin(worldTime*.005+i*2)*5;ctx.globalAlpha=(1-k)*.75;ctx.fillStyle=i%2?c:"#ffd9a0";ctx.beginPath();ctx.ellipse(sx,y-12-k*52,3.6*(1-k)+1,9*(1-k)+2,0,0,7);ctx.fill()}
- ctx.globalAlpha=1;
- drawMonster(e)}
+ const g=ctx.createRadialGradient(x,y,14,x,y,44+p*3);g.addColorStop(0,c+"99");g.addColorStop(1,c+"00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,44+p*3,0,7);ctx.fill();
+ // the stars pass behind the monster on the far side of their orbit and in front of it on the near side
+ const orbit=near=>{if(lean)return;for(let i=0;i<3;i++){const q=worldTime*.0022+e.phase+i*2.094,d=Math.sin(q);if(d>0!==near)continue;const sx=x+Math.cos(q)*39,sy=y+4+d*11,r=4.6+d*1.6;starShape(ctx,sx,sy,r+1.6,c,q);starShape(ctx,sx,sy,r*.7,"#fff",q)}};
+ orbit(false);drawMonster(e);orbit(true)}
 function drawMonster(e){if(e.type===5){drawVoidling(e);return}const x=e.x-camera,y=e.y+Math.sin(worldTime*.005+e.phase)*2;if(x<-60||x>W+60)return;if(e.type===2&&!e.armored){drawFire(e,x,y);return}if((e.type===1||e.type===3)&&!e.armored){drawThorn(e,x,y);return}
 const t=worldTime*(e.fierce?.009:.006)+e.phase,soft=e.canStomp===true;
 const C=e.skin==="ice"?["#f0fdff","#5cc8f2","#0f4a7a","#fff36b"]:e.skin==="elite"?["#8a78b8","#24143f","#07030f","#7dfcff"]:e.armored?(e.fierce?["#ffffff","#9fd8ea","#2c5470","#ff3b30"]:["#c9ced9","#5b6275","#23222f","#ff3b30"]):e.fierce&&e.type===0?["#ff9aa8","#d61f52","#4a0424","#fff36b"]:[["#e9a6ff","#8d3fce","#3b1670","#ffe14d"],["#c4f6ff","#2f9fd6","#123e6e","#ff3b5c"],["#ffd36b","#f0562c","#7c1634","#fff36b"],["#d8ff6a","#4f9a2c","#173a22","#ff5a1f"]][e.type];
