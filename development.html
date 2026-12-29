@@ -1177,7 +1177,7 @@ function recReset(){recStop();rec.key="";rec.pos=0;rec.boss=null;rec.ph=-1}
 function recKeep(names){for(const n in rec.buf)if(!names.includes(n))delete rec.buf[n]}
 function recBoss(){const b=boss;if(BOSS_SET.some(n=>rec.bad[n]))return false;BOSS_SET.forEach(recLoad);recLoad("end");
  // the recorded ending: one take from the collapse, through the returning star, into the victory screen
- if(b.s==="die"){if(rec.won!==b&&rec.buf.victory){recFade(1.2);rec.won=b;rec.key="boss";rec.at=0;const at=audio.currentTime+.02,off=Math.min(2,b.st/1000);recNode("victory",at,off,false);if(rec.buf.end&&practice<0){recNode("end",at+2.5-off,0,true);rec.key="end"}}else if(!rec.buf.victory&&rec.live.length){recFade(1.6);rec.at=0}return true}
+ if(b.s==="die"){if(rec.won!==b&&rec.buf.victory){recFade(1.2);rec.won=b;rec.key="boss";rec.at=0;const at=audio.currentTime+.02+(eggs.size>=EGG_LEVELS?.6:0),off=Math.min(2,b.st/1000);recNode("victory",at,off,false);if(rec.buf.end&&practice<0){recNode("end",at+10-off,0,true);rec.key="end"}}else if(!rec.buf.victory&&rec.live.length){recFade(1.6);rec.at=0}return true}
  if(!BOSS_SET.every(n=>rec.buf[n]))return true;
  const now=audio.currentTime+.02,fresh=rec.boss!==b,ph=b.ph;
  if(fresh&&rec.key==="boss"&&rec.live.length){rec.boss=b;return true}
