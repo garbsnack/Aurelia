@@ -237,7 +237,7 @@ body.inrun:has(#overlay:not(.hidden)) #touch{visibility:visible}body.inrun #righ
 #overlay .panel.deluxe>div:has(>#runner)>#send{flex:0 0 auto;width:auto!important;max-width:none;min-height:44px!important;margin:0!important;padding:6px 16px}
 #overlay .panel.deluxe #send small{display:none}
 #overlay .panel.deluxe>div:has(>#runner)>.fine{flex:0 0 100%;margin:0 0 4px}
-@media (max-height:400px){#overlay .panel.deluxe>.logo{font-size:27px}#overlay .panel.deluxe>p{font-size:11.5px;line-height:1.25}}
+@media (max-height:400px){#overlay .panel.deluxe{--t:28px}#overlay .panel.deluxe>p{font-size:11.5px;line-height:1.25}}
 @media (max-height:340px){#overlay .panel.deluxe>.kicker{display:none}#overlay .panel:not(.start)>.logo{font-size:25px}#overlay .panel:not(.start)>p{font-size:11px}#overlay .panel:not(.start) button{min-height:38px!important}}
 
 .panel.start .tagline{margin:2px 0 14px;font-size:11px;font-weight:900;letter-spacing:4px;color:#ffe9a8}
@@ -374,6 +374,8 @@ body:has(#boardView) #touch,body:has(#confirmView) #touch{visibility:hidden}
 .sub{margin:.1em 0 0;padding-left:.22em;font-family:"Cinzel",serif;font-weight:500;font-size:calc(var(--t)*.3);line-height:1.3;letter-spacing:.22em;white-space:nowrap;color:#fff0c2;text-shadow:0 1px 1px #1c0c48}
 .panel.start .crown{width:min(calc(var(--t)*1.7),18vh);filter:drop-shadow(0 0 14px #ffc94a88)}
 .panel.start .rule{display:none}
+.panel.deluxe{--t:clamp(30px,min(6.4vw,10vh),50px)}
+.amlogo{text-align:center}#overlay .panel.deluxe>.amlogo{flex:0 0 100%;margin:0}
 @media (max-height:500px){.panel.start #start{min-height:42px!important;padding:6px 26px;font-size:15px}.panel.start .rule{margin:4px auto 3px}.panel.start p{margin:3px 0}.panel.start .tagline{margin-top:6px}}
 #practiceView{position:fixed;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;background:#05011ce6;padding:8px;font-family:"Exo 2",sans-serif;color:#fff}
 #practiceView .pbox{width:min(560px,96vw);max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box;padding:12px;text-align:center;background:linear-gradient(155deg,#362275,#100932);border:2px solid #ffe9a8;border-radius:20px;touch-action:pan-y}
@@ -1169,13 +1171,13 @@ function recNode(n,when,offset,loop){const b=rec.buf[n],src=audio.createBufferSo
 function recFade(sec){for(const v of rec.live){const t=audio.currentTime;v.g.gain.setValueAtTime(1,t);v.g.gain.linearRampToValueAtTime(0,t+sec);try{v.src.stop(t+sec+.01)}catch(_){}}rec.live=[]}
 // Stop, but remember where the song was so a pause or a retry carries on from there.
 function recStop(sec=.12){if(!audio||!rec.live.length)return;const v=rec.live[rec.live.length-1],b=v.src.buffer;rec.pos=(v.offset+Math.max(0,audio.currentTime-v.start))%(BOSS_LEN[v.n]||b.duration);recFade(sec);rec.at=0}
-const winTake=()=>rec.live.some(v=>v.n==="victory");
+const winTake=()=>rec.live.some(v=>v.n==="victory"||v.n==="end");
 function recReset(){recStop();rec.key="";rec.pos=0;rec.boss=null;rec.ph=-1}
 // Keep only what is playing and what comes next: a decoded song takes a lot of memory.
 function recKeep(names){for(const n in rec.buf)if(!names.includes(n))delete rec.buf[n]}
-function recBoss(){const b=boss;if(BOSS_SET.some(n=>rec.bad[n]))return false;BOSS_SET.forEach(recLoad);
+function recBoss(){const b=boss;if(BOSS_SET.some(n=>rec.bad[n]))return false;BOSS_SET.forEach(recLoad);recLoad("end");
  // the recorded ending: one take from the collapse, through the returning star, into the victory screen
- if(b.s==="die"){if(rec.won!==b&&rec.buf.victory){recFade(1.2);rec.won=b;rec.key="boss";rec.at=0;recNode("victory",audio.currentTime+.02,Math.min(2,b.st/1000),false)}else if(!rec.buf.victory&&rec.live.length){recFade(1.6);rec.at=0}return true}
+ if(b.s==="die"){if(rec.won!==b&&rec.buf.victory){recFade(1.2);rec.won=b;rec.key="boss";rec.at=0;const at=audio.currentTime+.02,off=Math.min(2,b.st/1000);recNode("victory",at,off,false);if(rec.buf.end&&practice<0){recNode("end",at+2.5-off,0,true);rec.key="end"}}else if(!rec.buf.victory&&rec.live.length){recFade(1.6);rec.at=0}return true}
  if(!BOSS_SET.every(n=>rec.buf[n]))return true;
  const now=audio.currentTime+.02,fresh=rec.boss!==b,ph=b.ph;
  if(fresh&&rec.key==="boss"&&rec.live.length){rec.boss=b;return true}
@@ -1185,7 +1187,7 @@ function recBoss(){const b=boss;if(BOSS_SET.some(n=>rec.bad[n]))return false;BOS
   if(ph===0){const at=Math.min(2.19,b.st/1000);recNode("boss-intro",now,at,false);recNode("boss-1",now+2.2-at,0,true)}
   else recNode("boss-"+Math.min(3,ph),now,!fresh&&rec.ph===ph?rec.pos:0,true)
  }else if(ph!==rec.ph&&rec.ph>=1&&ph<=3){recFade(.09);recNode("boss-"+(ph-1)+ph,now,0,false);recNode("boss-"+ph,now+BEAT4,0,true)}
- rec.boss=b;rec.ph=ph;rec.key="boss";recKeep(BOSS_SET);return true}
+ rec.boss=b;rec.ph=ph;rec.key="boss";recKeep([...BOSS_SET,"end"]);return true}
 // Returns true when the recorded music handles this moment, false to let the synth play.
 function recTick(menu){
  if(!audio||typeof fetch!=="function"||location.protocol==="file:")return false;
@@ -1195,8 +1197,8 @@ function recTick(menu){
  recLoad(n);
  const next=menu?null:level>=BOSS_LEVEL-2?null:levels[level].stage===4?SONGS[ci+1]:null;
  if(next)recLoad(next);else if(!menu&&level>=BOSS_LEVEL-2)BOSS_SET.forEach(recLoad);
- if(rec.key!==n){if(rec.key)recFade(winTake()?2.6:.8);rec.key=n;rec.pos=0;rec.at=0}
- if(!rec.live.length&&rec.buf[n]){recNode(n,audio.currentTime+.02,rec.pos,true);recKeep([n,next,...(level>=BOSS_LEVEL-2?BOSS_SET:[])])}
+ if(rec.key!==n){if(rec.key)recFade(.8);rec.key=n;rec.pos=0;rec.at=0}
+ if(!rec.live.length&&rec.buf[n]){recNode(n,audio.currentTime+.02,rec.pos,true);recKeep([n,next,...(level>=BOSS_LEVEL-2?[...BOSS_SET,"end"]:[])])}
  return true}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)recStop(0)});
 function musicTick(){inMusic=true;const due=musicDue,now=performance.now();try{musicTickInner();if(due>0&&musicDue!==due&&now-due<90)musicDue-=Math.max(0,now-due)}finally{inMusic=false}}
@@ -1982,15 +1984,13 @@ function bossEntryDark(b,x,y){const st=b.st,a=.74*Math.min(1,st/350)*(st<1800?1:
  if(st<750){const p=st/750,j=reduced.matches?0:p*p*9,sx=x+Math.sin(st*.09)*j,sy=y+Math.cos(st*.117)*j;ctx.shadowColor="#ffe27a";ctx.shadowBlur=GLOW*30;starShape(ctx,sx,sy,34+30*p,"#fff6c0",st*.0014);ctx.shadowBlur=0;
   if(p>.4){ctx.strokeStyle="#2a0a4a";ctx.lineWidth=2+7*(p-.4);ctx.lineJoin="round";ctx.beginPath();const h=(34+30*p)*(p-.4)/.6;ctx.moveTo(sx-6,sy-h);ctx.lineTo(sx+7,sy-h*.35);ctx.lineTo(sx-7,sy+h*.3);ctx.lineTo(sx+5,sy+h);ctx.stroke()}}
  ctx.restore()}
-function bossName(b){const u=(b.s==="intro"?b.st-1800:400+b.st);if(b.s==="intro"&&u<0||!(b.s==="intro"||b.s==="p1"&&b.st<700))return;const k=1+1.4*Math.pow(Math.max(0,1-u/180),2);
- ctx.save();ctx.translate(b.x-camera,b.y+b.r*1.9);ctx.scale(k,k);ctx.globalAlpha=b.s==="p1"?Math.max(0,1-b.st/700):Math.min(1,u/120);ctx.textAlign="center";ctx.textBaseline="middle";ctx.font='900 '+Math.min(58,W*.072).toFixed(0)+'px "Exo 2",sans-serif';ctx.lineJoin="round";ctx.lineWidth=9;ctx.strokeStyle="#12022e";ctx.shadowColor="#b66bff";ctx.shadowBlur=GLOW*22;ctx.strokeText("THE HOLLOW STAR",0,0);ctx.shadowBlur=0;ctx.fillStyle="#fff3c8";ctx.fillText("THE HOLLOW STAR",0,0);ctx.restore()}
 function drawDebris(b){for(const q of b.debris||[]){ctx.save();ctx.translate(q.x-camera,q.y);ctx.rotate(q.a);ctx.globalAlpha=Math.min(1,q.life/500);ctx.fillStyle="#0b0322";ctx.strokeStyle=q.col;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-q.s,-q.s*.35);ctx.lineTo(q.s*.8,-q.s*.6);ctx.lineTo(q.s*.35,q.s*.75);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}}
 function bossFront(){const b=boss;if(!b)return;ctx.save();
  if(b.s==="daze"){const x=b.x-camera;for(let i=0;i<5;i++){const a=b.t*.006+i*1.2566;starShape(ctx,x+Math.cos(a)*b.r*.8,b.y-b.r-14+Math.sin(a)*15,13,i%2?"#fff6b0":"#ffd04a",a)}}
  if(b.beat>0&&b.s!=="die"){const g=ctx.createRadialGradient(W/2,H*.45,Math.min(W,H)*.35,W/2,H*.45,Math.max(W,H)*.72);g.addColorStop(0,"#ff001800");g.addColorStop(1,"#ff0018");ctx.globalAlpha=.42*Math.min(1,b.beat/260);ctx.fillStyle=g;ctx.fillRect(-60,-VIEW_TOP-60,W+120,VIEW_H+120);ctx.globalAlpha=1}
  if(b.flash>0&&!reduced.matches){ctx.globalAlpha=Math.min(.4,b.flash/600);ctx.fillStyle="#fff";ctx.fillRect(-60,-VIEW_TOP-60,W+120,VIEW_H+120)}
  if(b.white>0&&!reduced.matches){ctx.globalAlpha=Math.min(.92,b.white/420);ctx.fillStyle="#fff";ctx.fillRect(-60,-VIEW_TOP-60,W+120,VIEW_H+120)}
- bossName(b);ctx.restore()}
+ ctx.restore()}
 function drawRunes(){const b=boss;if(!b||!b.runes||b.s!=="rune")return;const t=b.t,pts=(R,q)=>{ctx.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,d=i%2?q:R;ctx[i?"lineTo":"moveTo"](Math.cos(a)*d,Math.sin(a)*d)}ctx.closePath()};
  for(const r of b.runes){const x=r.x-camera,y=r.y,p=(Math.sin(t*.008+r.x*.01)+1)/2,k=.9+p*.28,ph=((t*.0013+r.x*.004)%1+1)%1,col=r.on?"#ffe27a":"#6fe8ff";
   ctx.save();ctx.translate(x,y);ctx.globalAlpha=(1-ph)*.7;ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,22+34*ph,0,7);ctx.stroke();
@@ -2288,7 +2288,7 @@ function finaleScene(done){const all=eggs.size>=EGG_LEVELS;
  const el=document.createElement("div");el.id="finale";
  el.innerHTML=emblemSVG('emblem fe','','f',true).replace('</svg>',sh+spk+'</svg>')+'<div class="skip">'+(TOUCH?"TAP":"CLICK")+' TO CONTINUE</div><div class="flash"></div>'+[0,1,2].map(k=>'<i class="rg" style="--k:'+k+'"></i>').join("")+Array.from({length:26},(_,i)=>'<i class="cf" style="left:'+((i*37+11)%100)+'%;width:'+(7+i%4*3)+'px;height:'+(7+i%4*3)+'px;background:'+["#ffe27a","#fff3c8","#ffb42e","#ffffff"][i%4]+';animation-duration:'+(3.6+i%5*.7)+'s;animation-delay:'+(2.3+i*.12).toFixed(2)+'s"></i>').join("");
  document.body.appendChild(el);const panel=$("#overlay .panel"),em=panel&&panel.querySelector(".emblem"),svg=el.querySelector("svg");let fin=false;
- // The finished star shrinks down onto the emblem above THE LIGHT PREVAILS, and the panel pops up as it moves.
+ // The finished star shrinks down onto the emblem above the AMELYNE logo, and the panel pops up as it moves.
  const land=()=>{if(fin)return;fin=true;const S=svg.getBoundingClientRect(),T=em?em.getBoundingClientRect():null,ok=T&&Math.min(T.width,T.height)>4;
   panel?.classList.add("lh");panel?.classList.remove("hold");panel?.classList.add("pop");
   el.classList.add("land");
@@ -2300,7 +2300,7 @@ function deluxeWin(){const sp=Array.from({length:16},(_,i)=>'<i class="sp" style
  const pbNow=personal(),newPB=!testRun&&!assisted&&(!pbNow||runTime<pbNow.time),all=eggs.size>=EGG_LEVELS;
  return '<div class="panel deluxe"><div class="burst"></div><div class="veil"></div>'+sp+
  '<svg class="emblem rv" style="--i:0" viewBox="0 4 100 100" aria-hidden="true"><defs><radialGradient id="eg" cx="50%" cy="50%"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff9f2e"/></radialGradient><linearGradient id="eg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b79cff"/></linearGradient></defs><circle cx="50" cy="54" r="47" fill="none" stroke="#ffe27a" stroke-width="1" stroke-opacity=".6"/><circle cx="50" cy="54" r="40" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="1 6" stroke-linecap="round"/><g class="spin"><path fill="#ffe27a" fill-opacity=".85" d="M50 54 L47 6 L53 6Z M50 54 L94 51 L94 57Z M50 54 L53 102 L47 102Z M50 54 L6 57 L6 51Z"/><path fill="#fff6c0" fill-opacity=".55" d="M50 54 L82 20 L84 22Z M50 54 L84 86 L82 88Z M50 54 L18 88 L16 86Z M50 54 L16 22 L18 20Z"/></g><path fill="url(#eg)" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" d="M50 12 C52 38 62 48 88 54 C62 60 52 70 50 96 C48 70 38 60 12 54 C38 48 48 38 50 12Z"/><path fill="url(#eg2)" stroke="#fff" stroke-width="1" stroke-linejoin="round" d="M50 34 C51 48 56 53 70 54 C56 55 51 60 50 74 C49 60 44 55 30 54 C44 53 49 48 50 34Z" opacity=".95"/><circle cx="50" cy="54" r="4" fill="#fff"/></svg>'+
- '<div class="logo rv" style="--i:1">'+'THE LIGHT PREVAILS'+'</div><div class="kicker rv" style="--i:2">'+(untouched&&!assisted?'LEGENDARY · NO LIVES LOST':'THE STAR SHINES AGAIN')+'</div>'+
+ '<div class="amlogo rv" style="--i:1"><div class="title">AMELYNE</div><div class="sub">THE UNYIELDING LIGHT</div></div><div class="kicker rv" style="--i:2">'+(untouched&&!assisted?'LEGENDARY · NO LIVES LOST':'THE STAR SHINES AGAIN')+'</div>'+
  '<p class="rv" style="--i:3">You have defeated the darkness and brought light back to our world!</p>'+
  '<div class="timebox rv" style="--i:4"><small>RUN TIME</small><b>'+formatRunTime(getRunTime())+'</b>'+(newPB?'<em>NEW PERSONAL BEST</em>':'')+'</div>'+
  '<div class="fine rv" style="--i:5">Easter eggs: '+eggs.size+'/'+EGG_LEVELS+(all?' · 100% RUN!':'')+'</div>'+

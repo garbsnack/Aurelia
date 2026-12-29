@@ -165,3 +165,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V126: upgraded ghosts use the earlier vanish/appear animation (380 ms fade with ring).
 - V127: no fire monsters in the last chapter (levels 21-23); replaced by ghosts, same case (upgraded stays upgraded).
 - V128: the Hollow Star's drama: dark entry where the star is torn apart and the name slams in, roar/debris/sky colour at phase breaks, bigger red last phase with meteor rain and heartbeat (one more meteor each side), white flash and three step death blow. New 21 s star fanfare (victory.mp3, 96 bpm D major); end.mp3 has a stronger first 10 s and takes over on the fanfare's last chord.
+- V129: win music = the star blast (victory.mp3, 4 s) running straight into the ending at 2.5 s; end.mp3 is now a 100 s loop cut from the old 180 s take (climax first, calm parts removed). The end panel shows the AMELYNE logo instead of THE LIGHT PREVAILS; the large boss name at the entry is removed.
