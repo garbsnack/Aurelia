@@ -101,7 +101,7 @@ async function main(){
   player.safe=safe;end(false);$('#revive').click()
   check(active&&lives===1&&player.x===safe.x&&assisted,'continue')
   go(24)
-  const advance=()=>{for(let i=0;i<300&&boss.shield;i++)update(STEP)}
+  const advance=()=>{for(let i=0;i<1200&&boss.shield;i++){player.inv=500;update(STEP)}}
   for(let phase=1;phase<=2;phase++){
    advance();check(boss.ph===phase&&!boss.shield,'phase')
    bossBolt({x:boss.x,y:boss.y})

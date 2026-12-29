@@ -219,7 +219,7 @@ body.inrun:has(#overlay:not(.hidden)) #touch{visibility:visible}body.inrun #righ
 #overlay .panel:not(.start)>p{font-size:12.5px;line-height:1.32;margin:2px 0 4px}
 #overlay .panel:not(.start) button{flex:1 1 150px;width:auto!important;min-width:150px;max-width:260px;min-height:46px!important;margin:2px 0!important;padding:6px 10px}
 #overlay .panel:not(.start) button small{display:none}
-.panel.deluxe .emblem{flex:0 0 100%;width:30px;height:30px;margin:0 auto}#overlay .panel.deluxe{padding-top:8px;padding-bottom:10px}
+.panel.deluxe .emblem{flex:0 0 100%;width:clamp(36px,15vh,60px);height:clamp(36px,15vh,60px);margin:0 auto}#overlay .panel.deluxe{padding-top:8px;padding-bottom:10px}
 .panel.deluxe .timebox{margin:0}.panel.deluxe .timebox b{font-size:26px}.panel.deluxe .timebox small{display:none}.panel.deluxe .timebox em{margin-top:2px;padding:2px 10px}
 .panel.deluxe .egg-row{margin:0 0 2px}
 .panel.deluxe .fine{margin:0 0 4px}
@@ -237,7 +237,7 @@ body.inrun:has(#overlay:not(.hidden)) #touch{visibility:visible}body.inrun #righ
 #overlay .panel.deluxe #send small{display:none}
 #overlay .panel.deluxe>div:has(>#runner)>.fine{flex:0 0 100%;margin:0 0 4px}
 @media (max-height:400px){#overlay .panel.deluxe>.logo{font-size:27px}#overlay .panel.deluxe>p{font-size:11.5px;line-height:1.25}}
-@media (max-height:340px){#overlay .panel.deluxe>.kicker{display:none}#overlay .panel:not(.start)>.logo{font-size:25px}#overlay .panel:not(.start)>p{font-size:11px}#overlay .panel:not(.start) button{min-height:38px!important}.panel.deluxe .emblem{display:none}}
+@media (max-height:340px){#overlay .panel.deluxe>.kicker{display:none}#overlay .panel:not(.start)>.logo{font-size:25px}#overlay .panel:not(.start)>p{font-size:11px}#overlay .panel:not(.start) button{min-height:38px!important}}
 
 .panel.start .tagline{margin:2px 0 14px;font-size:11px;font-weight:900;letter-spacing:4px;color:#ffe9a8}
 .panel.start .actions{display:flex;flex-direction:column;gap:8px}
@@ -326,10 +326,9 @@ body.inrun:has(#overlay:not(.hidden)) #touch{visibility:visible}body.inrun #righ
 @media (hover:hover) and (pointer:fine){#root:has(#overlay.hidden) .kg-sys{display:none}#root:has(#overlay.hidden) #keyguide{flex-direction:column;gap:4px!important;width:auto!important}#root:has(#overlay.hidden) .kg-row{gap:6px}}
 @media(pointer:coarse),(hover:none){html .button-key,html .icon-key,html #root #keyguide{display:none!important}} .panel.start #start{animation:none;touch-action:manipulation}.panel.start #start::after,#overlay .primary::after,#overlay .sp,#overlay .sps{pointer-events:none!important} #finale .orb{animation:finO 48s linear 2.6s infinite,finIn .8s ease-out 2.6s forwards} .panel.deluxe .primary{box-sizing:border-box;width:min(320px,100%);min-height:54px;margin:6px auto} html.mobile-layout .button-key,html.mobile-layout .icon-key,html.mobile-layout #keyguide{display:none!important} #finale .flash{top:50%} .panel.deluxe:not(.hold){animation:statsReveal .65s ease-out both}@keyframes statsReveal{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}} #eggbar{position:absolute;left:0;top:34px;display:flex;align-items:center;gap:3px}#eggbar i{width:8px;height:11px;border-radius:50%;border:1px solid #fffa;background:#0d062077}
 body.party #hud,body.party #touch,body.party #leveltag,body.party #bossbar,body.party #perk,body.party #overlay,body.party #toast,body.party #keyguide,body.party #admin,body.party #qaPanel{visibility:hidden!important}
-#overlay .panel.deluxe>div.partyrow{flex:0 0 100%;display:flex;flex-direction:column;align-items:center;gap:5px;margin:0 0 6px}
-.panel.deluxe .partyrow .egg-row{margin:0;gap:6px}.panel.deluxe .partyrow .egg-row i{width:16px;height:21px}
-#overlay .panel.deluxe .partyrow button#party{flex:0 0 auto;width:min(300px,100%)!important;max-width:300px;margin:0!important;background:linear-gradient(#fff6c8,#ffd454 45%,#e59d13);color:#4a2a00;border:2px solid #fff4bd;box-shadow:0 0 16px #ffc93c99,inset 0 -3px 0 #b87400;text-shadow:0 1px 0 #fff3b0}
-@media (max-height:430px){.panel.deluxe:has(.partyrow) .emblem,.panel.deluxe:has(.partyrow) p{display:none}}
+#overlay .panel.deluxe>.egg-row{gap:6px;margin:0 0 6px}#overlay .panel.deluxe>.egg-row i{width:15px;height:20px}
+#overlay .panel.deluxe>button#again,#overlay .panel.deluxe>button#party,#overlay .panel.deluxe>button#toplist{flex:1 1 0!important;width:0!important;min-width:0!important;max-width:180px;margin:0!important}
+#overlay .panel.deluxe>button#party{background:linear-gradient(#fff6c8,#ffd454 45%,#e59d13);color:#4a2a00;border:2px solid #fff4bd;box-shadow:0 0 16px #ffc93c99;text-shadow:none}
 #partyBack{position:fixed;z-index:100000;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));padding:10px 22px;border-radius:20px;border:2px solid #fff;background:#1d1450cc;color:#fff;font-weight:900;letter-spacing:3px}
 </style><script>if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("mobile-layout");</script><style>
 @font-face{font-family:"Connected Q";src:local("Arial Bold"),local("Arial-BoldMT"),local("Helvetica Bold");font-weight:700 900;unicode-range:U+0051}
@@ -341,10 +340,6 @@ html,body,.logo,.kicker,.primary,.secondary,.button-key,.keyhint{font-family:"Co
 @media(max-width:1100px){#bossbar{width:22vw}}
 #bossbar .bb span.ds i{background:linear-gradient(90deg,#6fe8ff,#fff)}
 #options{background:linear-gradient(155deg,#362275,#100932);color:#fff;border:1px solid #fadd80;border-radius:20px;padding:18px 26px;width:min(360px,85vw);max-height:92dvh;box-sizing:border-box;font:700 15px "Exo 2",sans-serif}
-#finale.coronation{background:radial-gradient(ellipse at center,#82422c 0%,#3b1857 42%,#110828 80%)}
-#finale .diadem{animation:coronate .8s ease-out 2.8s backwards}
-@keyframes coronate{from{transform:translateY(-28px);opacity:0}to{transform:translateY(0);opacity:1}}
-@media(prefers-reduced-motion:reduce){#finale .diadem{animation:none}}
 #options::backdrop{background:#090322af}
 #options label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px}
 #options label small{display:block;font-size:12px;font-weight:500;line-height:1.3;color:#d9ccff}
@@ -370,8 +365,6 @@ body:has(#boardView) #touch,body:has(#confirmView) #touch{visibility:hidden}
 #leveltag b,#leveltag i{-webkit-text-stroke:3px #1a1050cc;paint-order:stroke fill;font-weight:900}
 #leveltag i{font-style:normal;font-size:11px;letter-spacing:.8px;color:#fff0a8;text-transform:uppercase}
 #keyguide{transition:opacity .45s}
-/* The crown above the star needs room at the top. */
-#finale.coronation svg{height:min(43vh,43vw);margin-top:1vh}
 @media(max-width:699px){#root #lives{font-size:12.5px;letter-spacing:0}}
 #root #keyguide.off{opacity:0!important}
 /* The name of the game stands out on the start screen: the light, glowing letters, larger than the button's. */
@@ -557,8 +550,8 @@ const MONSTERS=[
 "G+B A B+F G+a a+B FG+B A+G B G+a B+F A",
 "B+F A+G G+B BA F+a G+B A B+F G+A a+B A+G B+G",
 "B+G A+B a G+F B+G A+B F+a G+B A B+G a+F G+A",
-"v v+a a V v+V a+v V a+V V A a+V V+A",
-"V+v A V a+V A+v V A Va+V V a+V V A+V V",
+"V V+a a V v+V a+V V a+V V A a+V V+A",
+"V+V A V a+V A+V V A Va+V V a+V V A+V V",
 "V A+V V A V+A A VA+V V+A A A+V V+V A A+V"
 ];
 // Every realm bends the ground its own way. One word per spot: a letter and the platform it belongs to.
@@ -663,25 +656,25 @@ const dmgOf=lv=>[2,3,4,6][Math.min(3,gearFor(lv).spell)];
 const baseHp=t=>t===4?20:t===5?2:t===0?2:t===2?3:t===1?(level>=13?4:3):6;
 const FLY_HP=t=>t===0?1:t===2?3:level>=5?Math.max(t===1?4:6,dmgOf(level)+1):(t===1?4:6);
 // Optional first-visit routes. Only a visible shell requires a dash.
-const hunts={2:{x:1920,y:480,fly:[[1865,375,"p"],[1975,375,"p"]]},
- 4:{x:2735,y:490,fly:[[2660,385,"p"],[2810,385,"p"]]},
- 6:{x:1567,y:490,fly:[[1492,385,"p"],[1642,385,"p"]]},
- 8:{x:3420,y:-30},
- 10:{x:3587,y:455,fly:[[3512,350,"V"],[3662,350,"V"]]},
- 12:{x:3643,y:500,fly:[[3583,500,"g"],[3703,500,"g"]],shell:true},
- 15:{x:3198,y:490,fly:[[3123,385,"G"],[3250,385,"G"]],shell:true},
- 18:{x:2829,y:420,fly:[[2709,330,"F"]],shell:true},
- 21:{x:1942,y:490,fly:[[1867,385,"V"],[2017,385,"V"]],shell:true},
- 23:{x:2127,y:490,fly:[[2052,385,"V"],[2202,385,"V"]],shell:true}
+const hunts={2:{clear:[[1920,480],[1865,375],[1975,375]],x:1921,y:30,fly:[[1829,100,"p"],[2013,100,"p"]]},
+ 4:{clear:[[2735,490],[2660,385],[2810,385]],x:2735,y:-20,fly:[[2643,50,"p"],[2827,50,"p"]]},
+ 6:{clear:[[1567,490],[1492,385],[1642,385]],x:1568,y:130,fly:[[1476,30,"b"],[1660,30,"B"]]},
+ 8:{clear:[[3420,-30]],x:3392,y:10,fly:[[3300,80,"B"],[3484,80,"B"]]},
+ 10:{clear:[[3587,455],[3512,350],[3662,350]],x:4002,y:-2,fly:[[3910,68,"G"],[4094,68,"G"]]},
+ 12:{clear:[[3643,500],[3583,500],[3703,500]],x:3643,y:0,fly:[[3551,70,"G"],[3735,70,"G"]],shell:true},
+ 15:{clear:[[3198,490],[3123,385],[3250,385]],x:3350,y:-60,fly:[[3258,10,"F"],[3442,10,"F"]],shell:true},
+ 18:{clear:[[2829,420],[2709,330]],x:2829,y:-60,fly:[[2737,10,"F"],[2921,10,"B"]],shell:true},
+ 21:{clear:[[1942,490],[1867,385],[2017,385]],x:1942,y:-60,fly:[[1850,10,"A"],[2034,10,"A"]],shell:true},
+ 23:{clear:[[2127,490],[2052,385],[2202,385]],x:1893,y:-20,fly:[[1801,50,"V"],[1985,50,"V"]],shell:true}
 };
 // One checkpoint per chapter (x, y, the platform to come back to) and the extra hearts. Drawn in tests/levels.cjs, like the eggs:
 // eggs are the hardest to reach, then the checkpoints, then the hearts.
-const FLAGS={3:{x:1686,y:-98,fly:[[1846,130,"p"]],on:4},
- 7:{x:2501,y:500,fly:[[2421,490,"b"]],on:6},
- 11:{x:1850,y:-90,on:5},
- 15:{x:1988,y:515,fly:[[2072,503,"g"]],on:4},
- 19:{x:1894,y:515,fly:[[1774,494,"G"]],on:4},
- 23:{x:4515,y:495,fly:[[4395,483,"V"]],on:9}
+const FLAGS={3:{clear:[[1686,-98],[1846,130]],x:1535,y:-60,fly:[[1420,10,"p"]],on:3},
+ 7:{clear:[[2501,500],[2421,490]],x:2689,y:-60,fly:[[2574,10,"B"]],on:6},
+ 11:{clear:[[1850,-90]],x:1410,y:0,fly:[[1295,70,"G"]],on:3},
+ 15:{clear:[[1988,515],[2072,503]],x:1988,y:-20,fly:[[1896,50,"F"],[2080,50,"F"]],on:4},
+ 19:{clear:[[1894,515],[1774,494]],x:1824,y:-60,fly:[[1709,10,"G"]],on:4},
+ 23:{x:4996,y:-50,fly:[[4904,20,"V"],[5088,20,"V"]],on:10}
 };
 const HEARTS={3:[1535,405],
  6:[605,400],
@@ -694,7 +687,8 @@ const HEARTS={3:[1535,405],
 function placeGuards(prize){
  const own=(prize.fly||[]).map(([x,y,c])=>{const type="pbfgav".indexOf(c.toLowerCase()),fierce=c!==c.toLowerCase(),hp=FLY_HP(type);
   return{x,y,baseX:x,baseY:y,cx:x,range:"gb".includes(c)?9:16,phase:0,hp,maxhp:hp,fierce,flying:true,armored:type===4,canStomp:type===0||type===2||type===5,speed:.0016,dead:false,type,ph:0,pt:1200,at:0,dest:0,vis:1500,hid:850,nb:0,lift:"",step:true,sides:[x,x+(type===5?60:0)]}});
- enemies=enemies.filter(e=>e.step||!e.flying||[prize,...own].every(o=>Math.abs(o.x-e.baseX)>140||Math.abs(o.y-e.baseY)>120));
+ // clear: where the prize used to sit; ordinary flyers stay away from there too, so nothing drifts back onto a shard.
+ enemies=enemies.filter(e=>e.step||!e.flying||[prize,...own,...(prize.clear||[]).map(([x,y])=>({x,y}))].every(o=>Math.abs(o.x-e.baseX)>140||Math.abs(o.y-e.baseY)>120));
  enemies.push(...own)}
 function placeHunt(){
  const h=hunts[level+1];
@@ -787,10 +781,10 @@ const BIRDS=[
  {name:"SPIKE",title:"THE ROCKER",rx:20,ry:17,shape:"wedge",leg:17,neck:[10,-18],hr:11,eye:5,beak:"tongue",gear:"mohawk",brow:1},
  {name:"MARINA",title:"THE SURFER",rx:26,ry:12,shape:"bean",leg:11,neck:[18,-14],hr:11.5,eye:5.4,beak:"duck",gear:"shades"},
  {name:"SKY",title:"THE PILOT",rx:18,ry:18,shape:"ball",leg:12,neck:[6,-18],hr:11,eye:6,beak:"cone",gear:"goggles"},
- {name:"MERLO",title:"THE WIZARD",rx:18,ry:20,shape:"pear",leg:8,neck:[4,-24],hr:10,eye:5.4,beak:"droop",gear:"wizard"},
- {name:"VIOLET",title:"THE BALLERINA",rx:11,ry:11,shape:"ball",leg:34,neck:[6,-17],hr:10.5,eye:6.4,beak:"cone",gear:"tutu",lash:1,size:.96},
+ {name:"JENNIE",title:"THE BALLERINA",rx:11,ry:11,shape:"ball",leg:34,neck:[6,-17],hr:10.5,eye:6.4,beak:"cone",gear:"tutu",lash:1,size:.96},
  {name:"BRUNO",title:"THE CHEF",rx:27,ry:25,shape:"ball",leg:7,neck:[12,-25],hr:9,eye:4.4,beak:"cone",gear:"chef",size:1.06},
- {name:"OSCAR",title:"THE OLD TIMER",rx:17,ry:13,shape:"bean",leg:19,neck:[23,-12],hr:11,eye:6,beak:"droop",gear:"glasses",brow:2,size:.98}
+ {name:"LOI",title:"THE OLD TIMER",rx:17,ry:13,shape:"bean",leg:19,neck:[23,-12],hr:11,eye:6,beak:"droop",gear:"glasses",cane:1,brow:2,size:.98},
+ {name:"JONAS",title:"THE WIZARD",rx:18,ry:20,shape:"pear",leg:8,neck:[4,-24],hr:10,eye:5.4,beak:"droop",gear:"wizard"}
 ];
 const INK="#24103f",birdCache=new Map();
 function birdPart(k,w,h,ax,ay,paint){const cv=document.createElement("canvas"),c=cv.getContext("2d");cv.width=Math.ceil(w*k);cv.height=Math.ceil(h*k);c.setTransform(k,0,0,k,ax*k,ay*k);c.lineCap="round";c.lineJoin="round";paint(c);return{cv,w,h,ax,ay}}
@@ -873,6 +867,10 @@ function drawBird(x,y,size,i,o={}){const art=birdArt(i),B=BIRDS[i];size*=B.size|
  ctx.save();ctx.translate(0,cy);birdDraw(art.body);ctx.restore();
  ctx.save();ctx.translate(B.rx*.25,cy-B.ry*.6);ctx.rotate(head);birdDraw(art.head[mood]);ctx.restore();
  ctx.save();ctx.translate(B.rx*.1,cy-1);ctx.rotate(wing);ctx.scale(fly?1:.74,fly?1.1:.74);birdDraw(art.wing);ctx.restore();
+ // The old timer leans on a crooked cane: planted beside the front foot, swinging out with each step.
+ if(B.cane){const hx=B.rx+9,hy=cy+1,tx=B.rx+15+(step===null?0:Math.cos(step)*7)+(wheel===null?0:Math.sin(wheel)*9),ty=fly?hy+30:step===null?0:-Math.max(0,Math.sin(step))*6;
+  for(const[col,w]of[[INK,6.8],["#b8752f",3.6]]){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(hx-8,hy+1);ctx.quadraticCurveTo(hx-7,hy-10,hx+1,hy-7);ctx.quadraticCurveTo(hx+4,hy-4,hx+3,hy);ctx.lineTo(tx,ty);ctx.stroke()}
+  ctx.fillStyle="#ffd25a";ctx.beginPath();ctx.arc(tx,ty-1,2.6,0,7);ctx.fill()}
  ctx.restore()}
 
 // ---- The egg hatches where everyone can see it: it flies to the middle of the view, cracks, and its bird runs out. ----
@@ -1730,7 +1728,7 @@ function flourishes(){
 }
 function render(){ctx.globalAlpha=1;ctx.shadowBlur=0;background();ctx.save();if(boss?.shake>0&&!reduced.matches){const m=Math.min(9,boss.shake/34);ctx.translate(Math.sin(boss.t*.11)*m,Math.cos(boss.t*.137)*m*.6)}scenery();drawGeysers();platforms.forEach(drawPlatform);drawSprings();gems.forEach(drawGem);enemies.forEach(drawEnemy);enemies.forEach(drawMeta);eshots.forEach(drawShot);drawPortal();drawBoss();drawRunes();bossFront();drawHeart();drawExtras();drawEcho();drawBoost();flourishes();drawHero();for(let i=0;i<particles.length;i+=lean?2:1)drawEffect(particles[i]);bolts.forEach(b=>{if(b.x-camera< -90||b.x-camera>W+90)return;ctx.save();ctx.translate(b.x-camera,b.y);ctx.globalAlpha=1;const tc=BOLT_COL[b.tier||0];ctx.shadowColor=tc[1];ctx.shadowBlur=GLOW*(12+(b.tier||0)*5);let shotRadius=b.radius||9;let glow=BOLT_FILL[shotRadius];if(!glow){glow=BOLT_FILL[shotRadius]=ctx.createRadialGradient(-3,-3,1,0,0,shotRadius*1.25);glow.addColorStop(0,tc[0]);glow.addColorStop(.35,tc[1]);glow.addColorStop(1,tc[2])}if((b.tier||0)>=2){ctx.fillStyle=tc[2];ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(-b.dir*shotRadius*1.1,0,shotRadius*.85,0,7);ctx.fill();ctx.globalAlpha=.16;ctx.beginPath();ctx.arc(-b.dir*shotRadius*2.1,0,shotRadius*.62,0,7);ctx.fill();ctx.globalAlpha=1}ctx.fillStyle=glow;ctx.beginPath();ctx.arc(0,0,shotRadius,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.stroke();if((b.tier||0)>=3){ctx.strokeStyle=tc[1];ctx.globalAlpha=.7;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,shotRadius*1.35,0,7);ctx.stroke()}ctx.restore()});ctx.restore();drawBadge()}
 function jump(){if(!active||paused||player.dying>0)return;if(player.dash>0){player.buffer=0;player.jumpAfterDash=true;return}if(player.jumps>=upgrades.jumps){player.buffer=110;return}player.vy=player.jumps===0?-.82:-.78;player.ground=false;player.air=1000;player.buffer=0;player.jumps++;if(player.jumps===3)player.wings=worldTime+310;if(player.jumps>1){sfx("djump");ring(player.x,player.y+18,"#a4faff",46,4);stars(player.x,player.y+20,"#ffdf67",6)}else dust(player.x,player.y+22,8);sfx("jump")}
-function cast(){if(!active||paused||player.dying>0)return;if(player.spell>0){player.queued=true;return}player.queued=false;const cooldown=[220,190,170,150][Math.min(3,upgrades.spell)];player.spell=cooldown;sfx("fire");visualFx("collect");const radius=upgrades.spell>=3?24:upgrades.spell>=2?15:upgrades.spell>=1?13:9;bolts.push({tier:Math.min(3,upgrades.spell),x:player.x+player.face*24,y:player.y-2,life:420+upgrades.spell*90,dir:player.face,damage:[2,3,4,6][Math.min(3,upgrades.spell)],pierce:upgrades.spell>=2,radius,speed:.9+upgrades.spell*.22});addBurst(player.x+player.face*20,player.y,BOLT_COL[Math.min(3,upgrades.spell)][3],6+Math.min(3,upgrades.spell)*2)}
+function cast(){if(!active||paused||player.dying>0)return;if(player.spell>0){player.queued=true;return}player.queued=false;const cooldown=[220,190,170,150][Math.min(3,upgrades.spell)];player.spell=cooldown;if(boss&&boss.ph>=1&&boss.ph<=3){if(player.chain<(upgrades.chain?5:3))addChain(1);else player.boost=upgrades.chain?CHAIN_MS_UP:CHAIN_MS}sfx("fire");visualFx("collect");const radius=upgrades.spell>=3?24:upgrades.spell>=2?15:upgrades.spell>=1?13:9;bolts.push({tier:Math.min(3,upgrades.spell),x:player.x+player.face*24,y:player.y-2,life:420+upgrades.spell*90,dir:player.face,damage:[2,3,4,6][Math.min(3,upgrades.spell)],pierce:upgrades.spell>=2,radius,speed:.9+upgrades.spell*.22});addBurst(player.x+player.face*20,player.y,BOLT_COL[Math.min(3,upgrades.spell)][3],6+Math.min(3,upgrades.spell)*2)}
 function dash(){
  if(!active||paused||player.dying>0||!upgrades.dash||!dashReady)return;
  dashReady=false;player.dashWait=DASH_CD;player.dash=DASH_MS;player.bossDashHit=false;player.dashChainAwarded=false;player.inv=Math.max(player.inv,DASH_MS+90);player.trail=[];updateHud();sfx("dash");ring(player.x,player.y,"#ffb02e",90,7);dust(player.x-player.face*16,player.y,14,-player.face);
@@ -1862,11 +1860,11 @@ function bossBeams(xs,tele=900){for(const x of xs)boss.beams.push({x:Math.max(40
 function updateBoss(dt){const b=boss,Wd=b.wd,fy=GATE_Y,fl=fy-12;b.t+=dt;if(b.hurt>0)b.hurt-=dt;if(b.sf>0)b.sf-=dt;if(b.shake>0)b.shake-=dt;if(b.flash>0)b.flash-=dt;
  const ease=(k,v,r)=>k+(v-k)*Math.min(1,dt*r),bob=(c,a,sp)=>c+Math.sin(b.t*.0009*sp)*a*.62+Math.sin(b.t*.0023*sp+1.7)*a*.38;
  if(b.s==="intro"){b.st+=dt;b.y=arenaY(0)-150+(H*.40+150)*(1-Math.pow(1-Math.min(1,b.st/2200),3));if(b.st>=2200){b.ph=1;b.s="p1";b.shield=false;b.st=0;ring(b.x,b.y,"#ffffff",b.r*2.4,6)}}
- else if(b.s==="shift"){b.st+=dt;b.x=ease(b.x,Wd/2,.006);b.y=ease(b.y,arenaY(.30),.006);if(b.st>=1700){b.st=0;b.fire=1400;b.nova=3600;b.slams=0;b.sweep=0;if(b.ph===2){b.s="track";b.shield=false}else{b.s="p3";b.shield=false}}}
+ else if(b.s==="shift"){b.st+=dt;b.x=ease(b.x,Wd/2,.006);b.y=ease(b.y,arenaY(.30),.006);if(b.st>=1700){b.st=0;b.fire=1400;b.nova=3600;b.slams=0;b.sweep=0;if(b.ph===2){b.s="track";b.shield=true}else{b.s="p3";b.shield=false}}}
  else if(b.s==="p1"){b.x=Wd/2+Math.sin(b.t*.0006)*Wd*.22;b.y=ease(b.y,bob(arenaY(.30),H*.17,1),.02);b.fire-=dt;if(b.fire<=0){b.cast=420;b.fire=b.hits<=12?1300:1600}if(b.cast>0){b.cast-=dt;if(b.cast<=0)bossVolley()}}
  else if(b.s==="track"){b.st+=dt;if(b.st<600)b.x=ease(b.x,player.x,.005);b.y=ease(b.y,arenaY(.26),.006);if(b.st>=1400){b.s="slam";b.st=0;bsfx("beam")}}
  else if(b.s==="slam"){b.st+=dt;b.y+=dt*1.25;const ty=fy-b.r+6;if(b.y>=ty){b.y=ty;b.s="stun";b.st=0;b.shield=false;b.slams++;bsfx("slam");ring(b.x,fl,"#ffffff",150,8);ring(b.x,fl,"#b66bff",230,6);addBurst(b.x,fl,"#e9c8ff",36);b.waves.push({x:b.x,dir:1,v:.36},{x:b.x,dir:-1,v:.36});bossBeams(b.slams%2?[Wd*.25,Wd*.75]:[Wd*.14,Wd*.5,Wd*.86])}}
- else if(b.s==="stun"){b.st+=dt;if(b.st>=2300){b.s="rise";b.st=0;b.shield=false}}
+ else if(b.s==="stun"){b.st+=dt;if(b.st>=2300){b.s="rise";b.st=0;b.shield=true}}
  else if(b.s==="rise"){b.st+=dt;b.y=ease(b.y,arenaY(.30),.008);if(b.st>=800){b.s="track";b.st=0}}
  else if(b.s==="p3"){const rage=b.hits<=30;b.x=Wd/2+Math.sin(b.t*(rage?.00065:.0005))*Wd*.3;b.y=ease(b.y,bob(arenaY(.30),H*.17,rage?1.3:1.1),.02);finalAttack(b,dt,rage)}
  else if(b.s==="die"){b.st+=dt;player.inv=9999;b.y=ease(b.y,arenaY(.40),.004);b.x=ease(b.x,Wd/2,.004);
@@ -2213,10 +2211,8 @@ function emblemSVG(cls,style,u,pieces){const g=(x)=>x.split("#eg2").join("#eg2"+
 function finaleScene(done){const all=eggs.size>=EGG_LEVELS;
  const sh=Array.from({length:SHARDS_NEEDED},(_,i)=>{const a=i*2.399,r=62+(i%3)*10;return '<path class="sh" style="--k:'+i+';--dx:'+(Math.cos(a)*r).toFixed(0)+'px;--dy:'+(Math.sin(a)*r).toFixed(0)+'px" fill="'+(i%2?'#ffb42e':'#ffe27a')+'" stroke="#fff" stroke-width=".5" d="M47.8 54 L50 50.6 L52.2 54 L50 57.4 Z"/>'}).join("");
  const spk='<g class="orb">'+Array.from({length:8},(_,i)=>{const a=i*Math.PI/4+Math.PI/8,x=50+Math.cos(a)*57,y=54+Math.sin(a)*57;return '<path fill="'+(i%2?'#fff':'#ffe27a')+'" d="M'+x.toFixed(1)+' '+(y-4).toFixed(1)+' L'+(x+1.1).toFixed(1)+' '+(y-1.1).toFixed(1)+' L'+(x+4).toFixed(1)+' '+y.toFixed(1)+' L'+(x+1.1).toFixed(1)+' '+(y+1.1).toFixed(1)+' L'+x.toFixed(1)+' '+(y+4).toFixed(1)+' L'+(x-1.1).toFixed(1)+' '+(y+1.1).toFixed(1)+' L'+(x-4).toFixed(1)+' '+y.toFixed(1)+' L'+(x-1.1).toFixed(1)+' '+(y-1.1).toFixed(1)+'Z"/>'}).join("")+'</g>';
- const eggsOrb=all?Array.from({length:EGG_LEVELS},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/EGG_LEVELS+Math.PI/10,x=50+Math.cos(a)*90,y=54+Math.sin(a)*90,d=(a*180/Math.PI+90).toFixed(1),c=EGG_COL[i%EGG_COL.length];return '<g class="eg" style="--k:'+i+'" transform="translate('+x.toFixed(2)+' '+y.toFixed(2)+') rotate('+d+')"><ellipse rx="4.2" ry="5.6" fill="'+c[1]+'" stroke="#fff" stroke-width=".9"/><path d="M-4 .5L-2 -1.2L0 .8L2 -1.2L4 .5" fill="none" stroke="'+c[2]+'" stroke-width=".9"/><ellipse cx="-1.4" cy="-2.2" rx="1.1" ry="1.7" fill="'+c[0]+'"/></g>'}).join(""):'';
  const el=document.createElement("div");el.id="finale";
- if(all)el.classList.add("coronation");
- el.innerHTML=emblemSVG('emblem fe','','f',true).replace('</svg>',sh+spk+eggsOrb+(all?'<g class="diadem"><path d="M29 -4 L28 -20 L40 -13 L50 -28 L60 -13 L72 -20 L71 -4 Z" fill="url(#egf)" stroke="#fff9cd" stroke-width="1.5"/><path d="M31 0H69" stroke="#ffe983" stroke-width="3"/><path d="M50 -18L54 -12L50 -6L46 -12Z" fill="#aa4498"/></g>':'')+'</svg>')+'<div class="skip">'+(TOUCH?"TAP":"CLICK")+' TO CONTINUE</div><div class="flash"></div>'+[0,1,2].map(k=>'<i class="rg" style="--k:'+k+'"></i>').join("")+Array.from({length:26},(_,i)=>'<i class="cf" style="left:'+((i*37+11)%100)+'%;width:'+(7+i%4*3)+'px;height:'+(7+i%4*3)+'px;background:'+["#ffe27a","#fff3c8","#ffb42e","#ffffff"][i%4]+';animation-duration:'+(3.6+i%5*.7)+'s;animation-delay:'+(2.3+i*.12).toFixed(2)+'s"></i>').join("");
+ el.innerHTML=emblemSVG('emblem fe','','f',true).replace('</svg>',sh+spk+'</svg>')+'<div class="skip">'+(TOUCH?"TAP":"CLICK")+' TO CONTINUE</div><div class="flash"></div>'+[0,1,2].map(k=>'<i class="rg" style="--k:'+k+'"></i>').join("")+Array.from({length:26},(_,i)=>'<i class="cf" style="left:'+((i*37+11)%100)+'%;width:'+(7+i%4*3)+'px;height:'+(7+i%4*3)+'px;background:'+["#ffe27a","#fff3c8","#ffb42e","#ffffff"][i%4]+';animation-duration:'+(3.6+i%5*.7)+'s;animation-delay:'+(2.3+i*.12).toFixed(2)+'s"></i>').join("");
  document.body.appendChild(el);const panel=$("#overlay .panel"),em=panel&&panel.querySelector(".emblem"),svg=el.querySelector("svg");let fin=false;
  // The finished star shrinks down onto the emblem above THE LIGHT PREVAILS, and the panel pops up as it moves.
  const land=()=>{if(fin)return;fin=true;const S=svg.getBoundingClientRect(),T=em?em.getBoundingClientRect():null,ok=T&&Math.min(T.width,T.height)>4;
@@ -2230,11 +2226,11 @@ function deluxeWin(){const sp=Array.from({length:16},(_,i)=>'<i class="sp" style
  const pbNow=personal(),newPB=!testRun&&!assisted&&(!pbNow||runTime<pbNow.time),all=eggs.size>=EGG_LEVELS;
  return '<div class="panel deluxe"><div class="burst"></div><div class="veil"></div>'+sp+
  '<svg class="emblem rv" style="--i:0" viewBox="0 4 100 100" aria-hidden="true"><defs><radialGradient id="eg" cx="50%" cy="50%"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff9f2e"/></radialGradient><linearGradient id="eg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b79cff"/></linearGradient></defs><circle cx="50" cy="54" r="47" fill="none" stroke="#ffe27a" stroke-width="1" stroke-opacity=".6"/><circle cx="50" cy="54" r="40" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="1 6" stroke-linecap="round"/><g class="spin"><path fill="#ffe27a" fill-opacity=".85" d="M50 54 L47 6 L53 6Z M50 54 L94 51 L94 57Z M50 54 L53 102 L47 102Z M50 54 L6 57 L6 51Z"/><path fill="#fff6c0" fill-opacity=".55" d="M50 54 L82 20 L84 22Z M50 54 L84 86 L82 88Z M50 54 L18 88 L16 86Z M50 54 L16 22 L18 20Z"/></g><path fill="url(#eg)" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" d="M50 12 C52 38 62 48 88 54 C62 60 52 70 50 96 C48 70 38 60 12 54 C38 48 48 38 50 12Z"/><path fill="url(#eg2)" stroke="#fff" stroke-width="1" stroke-linejoin="round" d="M50 34 C51 48 56 53 70 54 C56 55 51 60 50 74 C49 60 44 55 30 54 C44 53 49 48 50 34Z" opacity=".95"/><circle cx="50" cy="54" r="4" fill="#fff"/></svg>'+
- '<div class="logo rv" style="--i:1">'+(all?'CROWN OF LIGHT':'THE LIGHT PREVAILS')+'</div><div class="kicker rv" style="--i:2">'+(untouched&&!assisted?'LEGENDARY · NO LIVES LOST':'THE STAR SHINES AGAIN')+'</div>'+
+ '<div class="logo rv" style="--i:1">'+'THE LIGHT PREVAILS'+'</div><div class="kicker rv" style="--i:2">'+(untouched&&!assisted?'LEGENDARY · NO LIVES LOST':'THE STAR SHINES AGAIN')+'</div>'+
  '<p class="rv" style="--i:3">You have defeated the darkness and brought light back to our world!</p>'+
  '<div class="timebox rv" style="--i:4"><small>RUN TIME</small><b>'+formatRunTime(getRunTime())+'</b>'+(newPB?'<em>NEW PERSONAL BEST</em>':'')+'</div>'+
  '<div class="fine rv" style="--i:5">Easter eggs: '+eggs.size+'/'+EGG_LEVELS+(all?' · 100% RUN!':'')+'</div>'+
- ''+(all?'<div class="partyrow rv" style="--i:6"><div class="egg-row">'+'<i></i>'.repeat(EGG_LEVELS)+'</div><button class="primary" id="party"><span>BIRD PARTY</span></button></div>':'')+'<button class="primary rv" style="--i:6" id="again"><span>NEW GAME</span><small class="button-key">PRESS SPACE</small></button><button class="primary rv" style="--i:7" id="toplist"><span>TOP LIST</span><small class="button-key">PRESS T</small></button></div>'}
+ (all?'<div class="egg-row rv" style="--i:6">'+'<i></i>'.repeat(EGG_LEVELS)+'</div>':'')+'<button class="primary rv" style="--i:6" id="again"><span>NEW GAME</span><small class="button-key">PRESS SPACE</small></button>'+(all?'<button class="primary rv" style="--i:6" id="party"><span>BIRD PARTY</span></button>':'')+'<button class="primary rv" style="--i:7" id="toplist"><span>TOP LIST</span><small class="button-key">PRESS T</small></button></div>'}
 function end(win){resetRunInput();document.body.classList.remove("inrun");$("#perk")?.remove();$("#bossbar")?.classList.add("hidden");active=false;runFinishedAt=performance.now();refreshRunTimer();if(win){if(winTake()){clearInterval(musicTimer);musicTimer=null}else stopMusic()}if(win){visualFx("level");if(!winTake())finalFanfare();setTimeout(()=>{if(!active&&$(".panel.deluxe"))startMusic("end")},10500)}else{visualFx("death");sfx("death")}$("#overlay").classList.remove("hidden");$("#overlay").innerHTML=win?deluxeWin().replace("panel deluxe","panel deluxe hold"):`<div class="panel"><div class="logo">THE LIGHT FLICKERS</div><div class="kicker">RISE AGAIN</div><p>${cpHere()?(boss?"The Hollow Star stands whole again.":""):"Your light has fallen.<br>Continue where you fell, or begin anew."}<span class="rt">Run time ${formatRunTime(getRunTime())}</span></p>${cpHere()?'<button class="primary" id="again"><span>START FROM CHECKPOINT</span><small class="button-key">PRESS SPACE</small></button>':""}</div>`;const again=$("#again");if(again)again.onclick=()=>{sfx("click");if(win)adBreakAt("play-again",startGame,90000);else retryCheckpoint()};const restart=document.createElement("button");restart.className="primary";restart.id="restartRun";restart.innerHTML='<span>RESTART FROM BEGINNING</span><small class="button-key">PRESS SHIFT</small>';if(!win){$("#overlay .panel").appendChild(restart);restart.onclick=askRestart};if(!win)offerRevive();if(win)finaleScene(()=>$("#overlay .panel")?.classList.remove("hold"));if(win)finishRun()}
 
 if(AD_CLIENT){const tag=document.createElement("script");tag.async=true;tag.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+AD_CLIENT;tag.crossOrigin="anonymous";tag.dataset.adClient=AD_CLIENT;if(AD_TEST)tag.dataset.adbreakTest="on";document.head.appendChild(tag);window.adsbygoogle=window.adsbygoogle||[];window.adBreak=window.adConfig=o=>window.adsbygoogle.push(o);window.adConfig({preloadAdBreaks:"on",sound:"on"})}
