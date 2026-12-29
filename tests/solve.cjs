@@ -17,9 +17,9 @@ run(({seed,first})=>{
  const step=(a,stat)=>{kb.r=true;kb.l=false;if(a===1)jump();if(a===2)dash()
   for(let j=0;j<STRIDE;j++){
    if(player.x>=portal.x-25){stat.done=true;return true}
-   kb.fire=level!==0||player.chain!==2
+   if((level!==0||player.chain!==2
    const x=player.x,l=lives,c=player.chain
-   worldTime+=STEP;update(STEP);particles.length=0
+   worldTime+=STEP)&&player.spell<=0)cast();update(STEP);particles.length=0
    if(lives<l||player.dying>0)return why('hurt '+player.x)
    if(player.x<=x)return why('stall '+x+' '+player.x+' '+active+paused)
    if(player.chain<c){stat.drops++;stat.at=Math.round(player.x)+' ch'+c}
@@ -62,7 +62,7 @@ run(({seed,first})=>{
  function trace(path,state){paste(state);const pts=[],stat={drops:0,peak:0,done:false}
   for(const a of path){
    kb.r=true;if(a==='1')jump();if(a==='2')dash()
-   for(let j=0;j<STRIDE&&player.x<portal.x-25;j++){kb.fire=level!==0||player.chain!==2;worldTime+=STEP;update(STEP);particles.length=0;pts.push([player.x,player.y])}
+   for(let j=0;j<STRIDE&&player.x<portal.x-25;j++){if((level!==0||player.chain!==2)&&player.spell<=0)cast();worldTime+=STEP;update(STEP);particles.length=0;pts.push([player.x,player.y])}
   }
   return pts}
  function choose(pts,aim,r){
@@ -126,8 +126,8 @@ run(({seed,first})=>{
   SHARD_TABLE[i]=found.list.flat();paste(entry);initLevel();Object.assign(player,keep)
   nextLevel=advance
   for(const a of found.path){kb.r=true;if(a==='1')jump();if(a==='2')dash()
-   for(let j=0;j<STRIDE&&level===i;j++){kb.fire=level!==0||player.chain!==2;runTime+=STEP;worldTime+=STEP;update(STEP)}}
-  for(let j=0;j<400&&level===i;j++){kb.r=true;kb.fire=true;worldTime+=STEP;update(STEP);out.rows[i]+=j%5?'':'0'}
+   for(let j=0;j<STRIDE&&level===i;j++){if((level!==0||player.chain!==2)&&player.spell<=0)cast();runTime+=STEP;worldTime+=STEP;update(STEP)}}
+  for(let j=0;j<400&&level===i;j++){kb.r=true;if((true)&&player.spell<=0)cast();worldTime+=STEP;update(STEP);out.rows[i]+=j%5?'':'0'}
   if(!active){$('#upgradeGo')?.click()}
   nextLevel=nothing
   console.log(out.log.at(-1)+' '+(Date.now()%1000000))

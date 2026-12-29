@@ -7,7 +7,7 @@ const solve=size=>{const [width,height]=size.split('x').map(Number)
   prefs.nonstop=true;sound=false
   for(const row of rows.length?rows:[]){if(!window.on){window.on=1;startGame()}
    const [st,a]=row.split(' '),i=level
-   for(const c of a){kb.r=c<3;kb.l=c>=6;if(c%3===1)jump();if(c%3===2)dash();for(let j=0;j<+st&&level===i;j++){kb.fire=level!==0||player.chain!==2;runTime+=STEP;worldTime+=STEP;update(STEP)}}}
+   for(const c of a){kb.r=c<3;kb.l=c>=6;if(c%3===1)jump();if(c%3===2)dash();for(let j=0;j<+st&&level===i;j++){if((level!==0||player.chain!==2)&&player.spell<=0)cast();runTime+=STEP;worldTime+=STEP;update(STEP)}}}
   if(!boss)throw Error('no arena')
   const nothing=()=>{};sfx=monsterSound=addBurst=ring=stars=dust=updateHud=burstPlate=bossBar=bsfx=showPerk=sweep=tone=noise=nothing
   const clone=o=>structuredClone(o)
@@ -24,7 +24,7 @@ const solve=size=>{const [width,height]=size.split('x').map(Number)
    for(const n of nodes)for(let a=0;a<9;a++){
     if(a%3===2&&!n.s.dashReady)continue;if(a%3===1&&n.s.player.jumps>=3)continue
     paste(n.s);kb.r=a<3;kb.l=a>=6;if(a%3===1)jump();if(a%3===2)dash()
-    for(let j=0;j<T;j++){kb.fire=true;worldTime+=STEP;update(STEP);particles.length=0;if(!active||lives<=0||boss.s==='die')break}
+    for(let j=0;j<T;j++){if((true)&&player.spell<=0)cast();worldTime+=STEP;update(STEP);particles.length=0;if(!active||lives<=0||boss.s==='die')break}
     if(!active||lives<=0)continue
     if(boss.s==='die')return{path:n.path+a,lives,depth}
     const v=value(),k=[player.x/22|0,player.y/22|0,Math.round(player.vy*4),player.jumps,dashReady,lives,bossLeft(),boss.s,boss.runes?.filter(r=>r.on).length].join()

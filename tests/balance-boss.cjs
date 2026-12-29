@@ -12,7 +12,7 @@ run(({seeds,sigma})=>{
   else v+=(b.dashDone?30000:b.ph===2&&b.round?b.round*3000+4200:0)-Math.abs(player.x-b.x)*.12-Math.abs(player.y-b.y)*.9-((b.x-player.x)*player.face<0?60:0)
   if(!b.shield)for(const m of bolts)if((b.x-m.x)*m.dir>0&&Math.abs(m.y-b.y)<b.r+10&&Math.abs(b.x-m.x)<m.life*m.speed)v+=170
   return v+(dashReady?40:0)-b.orbs.filter(o=>Math.hypot(o.x-player.x,o.y-player.y)<70).length*40}
- const tick=(p,k)=>{kb.r=p.move>0;kb.l=p.move<0;kb.fire=true;if(k===p.jump)jump();if(k===p.dash)dash();worldTime+=STEP;update(STEP);particles.length=0}
+ const tick=(p,k)=>{kb.r=p.move>0;kb.l=p.move<0;if((true)&&player.spell<=0)cast();if(k===p.jump)jump();if(k===p.dash)dash();worldTime+=STEP;update(STEP);particles.length=0}
  const PLANS=[];for(const move of[1,0,-1])PLANS.push({move,jump:null,dash:null},{move,jump:0,dash:null},{move,jump:14,dash:null},{move,jump:null,dash:0})
  const out=[]
  for(let seed=0;seed<seeds;seed++){

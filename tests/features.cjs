@@ -25,10 +25,10 @@ async function touch(page){
  assert.deepEqual(await state(),[false,false,1])
  const fire=await page.locator('#spell').boundingBox()
  await send('touchStart',{x:fire.x+fire.width/2,y:fire.y+fire.height/2,id:3})
- assert.equal(await page.evaluate(()=>testGame('for(let i=0;i<32;i++)update(STEP);bolts.length')),2)
+ assert.equal(await page.evaluate(()=>testGame('for(let i=0;i<32;i++)update(STEP);bolts.length')),1,'holding fire gives one shot')
  await send('touchEnd')
  assert.equal(await page.evaluate(()=>testGame('holding("spell")')),false)
- console.log('touch and hold fire OK')
+ console.log('touch fire, one shot per press OK')
 }
 async function main(){
  await run(()=>{

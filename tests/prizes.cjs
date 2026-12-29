@@ -16,7 +16,7 @@ run(({width,from,to})=>{
    for(const n of nodes)for(const a of [0,1,2]){
     if(a===2&&(!upgrades.dash||!n.s.dashReady))continue;if(a===1&&n.s.player.jumps>=upgrades.jumps)continue
     paste(n.s);kb.r=true;kb.l=false;if(a===1)jump();if(a===2)dash();const c=player.chain,L=lives;let bad=false
-    for(let j=0;j<6;j++){kb.fire=!enemies.some(e=>e.step&&e.canStomp&&!e.dead&&Math.abs(e.x-x)<320);worldTime+=STEP;update(STEP);if(lives<L||player.dying>0||player.chain<c){bad=true;break}}
+    for(let j=0;j<6;j++){if((!enemies.some(e=>e.step&&e.canStomp&&!e.dead&&Math.abs(e.x-x)<320))&&player.spell<=0)cast();worldTime+=STEP;update(STEP);if(lives<L||player.dying>0||player.chain<c){bad=true;break}}
     if(bad||!got()&&player.x>x+40||player.x>portal.x-40)continue
     const t=got();if(t&&player.ground){hit=player.x;break}
     const near=Math.hypot(x-player.x,(y-player.y)*(Math.abs(x-player.x)<420?1.4:.15)),v=(t?5000:0)-near+player.boost*.02-(t?0:(player.jumps||0)*4)

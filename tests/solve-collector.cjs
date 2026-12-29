@@ -28,7 +28,7 @@ run(({done_})=>{
      if(kb.l&&player.x<=60){lives=0;break}
      if(shards>=18&&!prizes().length&&player.x>=portal.x-25){done=true;break}
      if(player.x>=portal.x-60&&(shards<18||prizes().length))break
-     kb.fire=(level!==0||player.chain!==2)&&!hold();worldTime+=STEP;update(STEP);particles.length=0
+     if(((level!==0||player.chain!==2)&&!hold())&&player.spell<=0)cast();worldTime+=STEP;update(STEP);particles.length=0
      if(!active||lives<=0)break
     }
     const path=n.path+a
@@ -61,21 +61,21 @@ run(({done_})=>{
   // a few neutral frames first shift the monsters' rhythm, which is cheaper than a much wider search
   // PART keeps the finished rows, so a new run continues from the level that failed
   const part=done_[i]
-  if(part){const [st,p]=part.split(' ');for(const a of p){key(+a);for(let j=0;j<+st&&level===i;j++){kb.fire=(level!==0||player.chain!==2)&&!hold();runTime+=STEP;worldTime+=STEP;update(STEP)}}
+  if(part){const [st,p]=part.split(' ');for(const a of p){key(+a);for(let j=0;j<+st&&level===i;j++){if(((level!==0||player.chain!==2)&&!hold())&&player.spell<=0)cast();runTime+=STEP;worldTime+=STEP;update(STEP)}}
    if(level===i)throw Error('saved row no longer finishes level '+(i+1));if(!active)$('#upgradeGo')?.click();out.rows.push(part);continue}
   for(const [st,w,wait] of[[10,60,0],[10,60,40],[10,120,90],[8,120,0],[12,150,150],[10,250,0],[10,250,60],[8,600,30],[12,900,0]]){
    paste(entry);kb.r=kb.l=false;let pre=0
-   for(;pre<Math.round(wait/st);pre++)for(let j=0;j<st;j++){kb.fire=true;worldTime+=STEP;update(STEP)}
+   for(;pre<Math.round(wait/st);pre++)for(let j=0;j<st;j++){if((true)&&player.spell<=0)cast();worldTime+=STEP;update(STEP)}
    route=beam(stride=st,w);if(!route)continue;route.path='3'.repeat(pre)+route.path
-   paste(entry);nextLevel=nothing;const was=runTime;for(const a of route.path){key(+a);for(let j=0;j<st;j++){kb.fire=(level!==0||player.chain!==2)&&!hold();worldTime+=STEP;update(STEP)}}
-   let through=false;for(let j=0;j<600&&!through;j++){if(j%st===0){kb.r=true;kb.l=false}kb.fire=(level!==0||player.chain!==2)&&!hold();worldTime+=STEP;update(STEP);through=shards>=18&&player.x>=portal.x-25&&lives>0}
+   paste(entry);nextLevel=nothing;const was=runTime;for(const a of route.path){key(+a);for(let j=0;j<st;j++){if(((level!==0||player.chain!==2)&&!hold())&&player.spell<=0)cast();worldTime+=STEP;update(STEP)}}
+   let through=false;for(let j=0;j<600&&!through;j++){if(j%st===0){kb.r=true;kb.l=false}if(((level!==0||player.chain!==2)&&!hold())&&player.spell<=0)cast();worldTime+=STEP;update(STEP);through=shards>=18&&player.x>=portal.x-25&&lives>0}
    runTime=was;if(through)break;console.log('replay differs, level '+(i+1)+' stride '+st+' lives '+lives+' x '+(player.x|0)+' shards '+shards);route=null
   }
   if(!route){out.log.push('FAILED level '+(i+1));break}
   paste(entry);nextLevel=advance
   let played=''
-  for(const a of route.path){played+=a;key(+a);for(let j=0;j<stride&&level===i;j++){kb.fire=(level!==0||player.chain!==2)&&!hold();runTime+=STEP;worldTime+=STEP;update(STEP)}}
-  for(let j=0;j<600&&level===i;j++){if(j%stride===0){played+='0';kb.r=true;kb.l=false}kb.fire=(level!==0||player.chain!==2)&&!hold();runTime+=STEP;worldTime+=STEP;update(STEP)}
+  for(const a of route.path){played+=a;key(+a);for(let j=0;j<stride&&level===i;j++){if(((level!==0||player.chain!==2)&&!hold())&&player.spell<=0)cast();runTime+=STEP;worldTime+=STEP;update(STEP)}}
+  for(let j=0;j<600&&level===i;j++){if(j%stride===0){played+='0';kb.r=true;kb.l=false}if(((level!==0||player.chain!==2)&&!hold())&&player.spell<=0)cast();runTime+=STEP;worldTime+=STEP;update(STEP)}
   if(level===i){out.log.push('STUCK level '+(i+1));break}
   if(!active)$('#upgradeGo')?.click()
   out.rows.push(stride+' '+played);out.log.push('L'+(i+1)+' ok lives '+lives+' eggs '+eggs.size+(flag0?' checkpoint':''))

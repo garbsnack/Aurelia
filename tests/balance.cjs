@@ -12,8 +12,8 @@ run(({from,to,seeds,sigma,every})=>{
  // one tick of a plan: move -1/0/1 from tick 'at', jumps at given ticks (or at apex), dash at a tick
  const tick=(plan,t,mem)=>{
   const move=t<plan.until?plan.move:1
-  kb.r=move>0;kb.l=move<0;kb.fire=level!==0||player.chain!==2
-  if(t===plan.jump){jump();mem.jumped=1}
+  kb.r=move>0;kb.l=move<0;if((level!==0||player.chain!==2
+  if(t===plan.jump){jump())&&player.spell<=0)cast();mem.jumped=1}
   else if(plan.again&&mem.jumped&&mem.jumped<=plan.again&&player.vy>.12&&!player.ground){jump();mem.jumped++}
   if(t===plan.dash)dash()
   worldTime+=STEP;update(STEP);particles.length=0}

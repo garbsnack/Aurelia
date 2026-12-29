@@ -16,7 +16,7 @@ run(({N,W0,KIND,FLOOR})=>{
   for(const n of nodes)for(let a=0;a<9;a++){
    if(a%3===2&&(!upgrades.dash||!n.s.dashReady))continue;if(a%3===1&&n.s.player.jumps>=upgrades.jumps)continue
    paste(n.s);const dir=a/3|0;kb.r=dir===0;kb.l=dir===2;if(a%3===1)jump();if(a%3===2)dash();const L=lives;let bad=false,done=false
-   for(let j=0;j<10;j++){kb.fire=true;worldTime+=STEP;update(STEP);if(lives<L||player.dying>0||player.y>FLOOR){bad=true;break}if(!has()&&player.ground){done=true;break}}
+   for(let j=0;j<10;j++){if((true)&&player.spell<=0)cast();worldTime+=STEP;update(STEP);if(lives<L||player.dying>0||player.y>FLOOR){bad=true;break}if(!has()&&player.ground){done=true;break}}
    if(bad)continue
    const path=n.path+a
    if(done)return{ok:true,start_dx:n.x,plats_y:n.y,steg:path.length,jumps:[...path].filter(c=>c%3==1).length,dash:[...path].filter(c=>c%3==2).length,path,taken_mellan:upgrades.jumps}
