@@ -164,3 +164,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V125: the upgraded fire monster keeps its rising flames.
 - V126: upgraded ghosts use the earlier vanish/appear animation (380 ms fade with ring).
 - V127: no fire monsters in the last chapter (levels 21-23); replaced by ghosts, same case (upgraded stays upgraded).
+- V128: the Hollow Star's drama: dark entry where the star is torn apart and the name slams in, roar/debris/sky colour at phase breaks, bigger red last phase with meteor rain and heartbeat (one more meteor each side), white flash and three step death blow. New 21 s star fanfare (victory.mp3, 96 bpm D major); end.mp3 has a stronger first 10 s and takes over on the fanfare's last chord.
