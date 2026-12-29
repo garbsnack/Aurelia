@@ -16,8 +16,10 @@ const assert=require('node:assert/strict')
   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
   const ids=await page.evaluate(()=>window.focused)
   console.log(mobile?'touch':'desktop',ids)
+  if(mobile)assert.deepEqual(ids,[])
+  assert.equal(await page.locator('#tapstart').count(),1)
+  await page.evaluate(()=>document.querySelector('#tapstart').click())
   if(mobile){
-   assert.deepEqual(ids,[])
    assert.equal(await page.locator('#dismissKeyboard').count(),0)
    await page.evaluate(()=>{
     const input=document.createElement('input')
@@ -30,7 +32,7 @@ const assert=require('node:assert/strict')
    await page.tap('#start')
   }else{
    assert.equal(await page.locator('#dismissKeyboard').count(),0)
-   assert(ids.includes('start'))
+   assert(await page.evaluate(()=>window.focused.includes('start')))
    await page.keyboard.press('Space')
   }
   await page.waitForSelector('#overlay.hidden',{state:'attached',timeout:3000})
