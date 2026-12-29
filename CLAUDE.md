@@ -158,3 +158,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V120: armour goes first, then the helmet; removed the gold rim on the elite body (looked like a diadem).
 - V121: upgraded armoured monster is mithril with diamond facets and needs two dashes (first cracks it, bounces the player, dash refilled), with anvil clang and shatter sounds.
 - V121: upgraded armoured monster is mithril with diamond facets and needs two dashes (first cracks it, bounces the player, dash refilled), with anvil clang and shatter sounds.
+- V122: upgraded ghosts vanish while the player faces them and reappear (and shoot) when she looks away; replaces their timed fading.

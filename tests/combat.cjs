@@ -46,6 +46,7 @@ run(()=>{
     const ghost={...src,pt:1}
     fixture(ghost);player.inv=5000;player.x-=130
     update(STEP);check(ghost.intang,'fade')
+    if(ghost.fierce){player.face=-1;ghost.pt=1;for(let j=0;j<60;j++){player.y=ghost.y;player.vy=0;worldTime+=STEP;update(STEP)}}
     for(let j=0;j<300&&ghost.intang;j++){
      player.y=ghost.y;player.vy=0;worldTime+=STEP;update(STEP)
     }
