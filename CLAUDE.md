@@ -156,3 +156,5 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V118: elite uses design C: knight helmet with cheek/nose guards, one big gold thorn per side, chin guard.
 - V119: elite sheds armour in sections: helmet, then thorns and chin guard (bare, normal hit width), third hit kills.
 - V120: armour goes first, then the helmet; removed the gold rim on the elite body (looked like a diadem).
+- V121: upgraded armoured monster is mithril with diamond facets and needs two dashes (first cracks it, bounces the player, dash refilled), with anvil clang and shatter sounds.
+- V121: upgraded armoured monster is mithril with diamond facets and needs two dashes (first cracks it, bounces the player, dash refilled), with anvil clang and shatter sounds.

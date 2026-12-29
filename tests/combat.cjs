@@ -38,7 +38,9 @@ run(()=>{
    if(target.armored){
     fixture(target);player.x-=50;cast();update(STEP)
     check(!target.dead&&!bolts.length,'armor blocks')
-    player.dash=STEP/2;update(STEP);check(target.dead,'dash');counts.armor++
+    player.dash=STEP/2;update(STEP)
+    if(target.fierce){check(!target.dead&&target.cracked&&dashReady&&lives===3,'mithril cracks');fixture(target);player.x-=30;player.dashNo=(player.dashNo||0)+1;player.dash=STEP/2;update(STEP)}
+    check(target.dead,'dash');target.cracked=false;counts.armor++
    }
    if(src.type===5){
     const ghost={...src,pt:1}
