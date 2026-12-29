@@ -144,3 +144,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V106: win panel egg row spaced (iPhone overlap); Tango renamed Markus; old bird colours back; no spell chain charge on shielded boss; several eggs/flags moved under islands; monster palette per world (red blobs L3-4, ice blobs 'I' L5-8, elite 'E' L17-20, fire/armoured instead of ghosts L21-23), fierce crystal blue.
 - V107: dawn, moon, comet, dream, void extended to ~4:00 with new variations of their own themes (w/run/v107/ext.py + splice.py), old material unchanged.
 - V108: touch buttons 10px higher. Continue-here keeps all monsters and revives where you fell, or on the first free solid spot before it (reviveSpot).
+- V109: touch buttons taller (pad 76, jump 84, dash/fire 78 px) on coarse pointers.

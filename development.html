@@ -133,6 +133,7 @@ body.inrun:has(#overlay:not(.hidden)) #touch{visibility:visible}body.inrun #righ
 #rightActions #dash{order:1;width:77px!important;height:62px!important;border-radius:31px!important}
 #rightActions #spell{order:3;width:84px!important;height:62px!important;border-radius:31px!important}
 #rightActions #jump{order:2;width:95px!important;height:68px!important;border-radius:34px!important}
+@media (pointer:coarse){#touch #directionPad{height:76px!important}#touch ~ * #jump,body #rightActions #jump{height:84px!important;border-radius:42px!important}body #rightActions #dash,body #rightActions #spell{height:78px!important;border-radius:39px!important}body #directionPad{height:76px!important}}
 #rightActions #dash.wait{opacity:.45!important}
 #overlay .panel:has(#revive) #revive,#overlay .panel:has(#revive) #again,#overlay .panel:has(#revive) #restartRun{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:min(320px,100%);min-height:52px;margin:8px auto}
 .fine{font-size:11px;line-height:1.35;color:#d9caff;margin:8px 0 12px}
