@@ -22,6 +22,8 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
  await page.evaluate(()=>T('boss.hits=0;bossNext()'));await w(2500);await log('boss dör')
  await page.evaluate(()=>T('end(true)'));await w(12500);await log('seger')
  await page.evaluate(()=>T('startGame()'));await w(1500);await log('ny runda')
+ const loops=await page.evaluate(async()=>T(`(async()=>{const out=[];for(const n in LOOP){const d=await audio.decodeAudioData(await(await fetch("music/"+n+".mp3")).arrayBuffer());rec.buf[n]=d;const[S,E]=LOOP[n],v=recNode(n,audio.currentTime+.02,E+3,true);out.push([n,v.src.loop&&v.src.loopStart===S&&v.src.loopEnd===E,d.duration>E+1,Math.abs(v.offset-(S+3))<.001]);v.src.stop()}rec.live=[];return out})()`))
+ console.log('loopar',JSON.stringify(loops));if(loops.length!==7||loops.some(l=>!(l[1]&&l[2]&&l[3])))errors.push('loop')
  // nivåer: gamla syntmusiken mot filerna och effekterna
  const lv=await page.evaluate(async()=>T(`(async()=>{const rms=b=>{const a=b.getChannelData(0);let s=0,p=0;for(const v of a){s+=v*v;p=Math.max(p,Math.abs(v))}return[+(10*Math.log10(s/a.length)).toFixed(1),+p.toFixed(3)]};stopMusic();active=false;const out={};const real=audio;
   for(const [k,fn] of [["syntbana",()=>{for(let i=0;i<24;i++){const T2=TUNES[0];tone(T2.n[i%T2.n.length],.34,"sine",.009,i*.25)}}],["meny",()=>{for(let i=0;i<24;i++){musicStep=i;menuTune(0)}}],["effekter",()=>{sfx("gem");sfx("fire")}]]){
