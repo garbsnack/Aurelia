@@ -23,12 +23,14 @@ run(()=>{
   check(!active&&$('#again')&&$('#revive'),'death choices')
   $('#again').click()
   check(active&&lives===8&&level===n-1&&checkpoint.used&&flag.got,'restore')
-  check(player.x===x&&player.y===y&&player.safe.x===x,'spawn point')
+  const sx=player.x,sy=player.y,monsters=enemies.filter(e=>!e.dead).length
+  check(sx<=x&&player.safe.x===sx&&!enemies.some(e=>!e.dead&&Math.abs(e.x-sx)<56&&Math.abs(e.y-sy)<70),'spawn point')
   check(JSON.stringify(upgrades)===gear,'gear')
-  check(platforms.some(p=>x>=p.x+20&&x<=p.x+p.w-20&&Math.abs(y+34-p.y)<.01),'floor')
+  check(platforms.some(p=>!p.kind&&sx>=p.x+12&&sx<=p.x+p.w-12&&Math.abs(sy+34-p.y)<.01),'floor')
   check(gems.every((g,i)=>g.got===(g.x<x||checkpoint.taken[i])),'shards')
+  check(monsters===enemies.length,'no monster removed')
   for(let t=0;t<180;t++){worldTime+=STEP;update(STEP)}
-  check(player.ground&&player.y===y&&lives===8,'safe landing')
+  check(player.ground&&player.y===sy&&lives===8,'safe landing')
   visited.push(n)
  }
  return visited

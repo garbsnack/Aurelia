@@ -145,3 +145,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V107: dawn, moon, comet, dream, void extended to ~4:00 with new variations of their own themes (w/run/v107/ext.py + splice.py), old material unchanged.
 - V108: touch buttons 10px higher. Continue-here keeps all monsters and revives where you fell, or on the first free solid spot before it (reviveSpot).
 - V109: touch buttons taller (pad 76, jump 84, dash/fire 78 px) on coarse pointers.
+- V110: no monster is ever removed on respawn/retry (freeSpot moves the hero instead). Level 23 checkpoint island no longer cracks (tests/checkpoints.cjs passes).

@@ -577,7 +577,7 @@ const FEATURES={3:"m2",
  20:"m2 c5 m7 m12",
  21:"m2 c4 m6 c8",
  22:"m4 c6 m9 c11",
- 23:"m2 c5 m8 c10"};
+ 23:"m2 c5 m8"};
 const CRACK_MS=850,CRACK_BACK=3600,GEYSER={cycle:3200,warn:1900,burst:2600};
 const kindOf=c=>({m:"drift",c:"crack"})[c];
 let springs=[],geysers=[];
@@ -1757,7 +1757,7 @@ function lifeLost(){clean=untouched=false;flawless=0;player.jumpAfterDash=false;
 // and nothing can hurt her before she moves or fires.
 function settle(){player.on=-1;player.ground=true;player.shelter=true;player.chain=0;player.stomped=false;player.flung=false;player.boost=0;player.dash=0;player.jumpAfterDash=false;player.queued=false;player.buffer=0;dashReady=true;eshots=[];
  platforms.forEach(p=>{if(p.kind==="crack"){p.ct=0;p.y=p.y0}});updateHud()}
-function respawn(spot){if(lives<=0){end(false);return}eshots=[];if(boss){boss.orbs=[];boss.beams=[];boss.waves=[]}const at=spot||{x:100,y:GATE_Y-34};player.x=at.x;player.y=at.y;player.safe={x:at.x,y:at.y};player.vx=0;player.vy=0;player.dying=0;player.ground=true;player.jumps=0;player.air=0;player.inv=1500;player.hurt=1500;enemies.forEach(e=>{if(Math.abs(e.x-at.x)<230)e.dead=true});camera=0;camera=Math.max(0,Math.min(levels[level].length-W,at.x-W*.35));settle();ring(player.x,player.y,"#a4faff",80,4);sfx("respawn")}
+function respawn(spot){if(lives<=0){end(false);return}eshots=[];if(boss){boss.orbs=[];boss.beams=[];boss.waves=[]}const at=freeSpot(spot||{x:100,y:GATE_Y-34});player.x=at.x;player.y=at.y;player.safe={x:at.x,y:at.y};player.vx=0;player.vy=0;player.dying=0;player.ground=true;player.jumps=0;player.air=0;player.inv=1500;player.hurt=1500;camera=0;camera=Math.max(0,Math.min(levels[level].length-W,at.x-W*.35));settle();ring(player.x,player.y,"#a4faff",80,4);sfx("respawn")}
 function eggHalo(x,y,c,t){const p=(Math.sin(t*.005)+1)/2;ctx.save();ctx.translate(x,y);
  const g=ctx.createRadialGradient(0,0,8,0,0,50+p*8);g.addColorStop(0,"#ffffffcc");g.addColorStop(.35,c[1]+"88");g.addColorStop(1,c[1]+"00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,50+p*8,0,7);ctx.fill();
  ctx.save();ctx.rotate(t*.0008);ctx.fillStyle="#fff6c066";for(let i=0;i<8;i++){ctx.rotate(Math.PI/4);ctx.beginPath();ctx.moveTo(-3,-26);ctx.lineTo(0,-46-p*8);ctx.lineTo(3,-26);ctx.closePath();ctx.fill()}ctx.restore();
@@ -2282,10 +2282,12 @@ window.__amState=()=>active&&!paused&&!adOpen;
 function reviveSpot(){const dx=player.x,dy=player.y>H-70&&player.safe?player.safe.y:player.y;let best=null,cost=1e9;
  for(const p of platforms){if(p.kind||p.x+12>dx)continue;const y=p.y-34;for(let x=Math.min(dx,p.x+p.w-12);x>=p.x+12;x-=4){if(enemies.some(e=>!e.dead&&Math.abs(e.x-x)<56&&Math.abs(e.y-y)<70))continue;const c=dx-x+Math.abs(y-dy)*.5;if(c<cost){cost=c;best={x,y}}break}}
  return best||player.safe||{x:100,y:GATE_Y-34}}
+// No monster is ever removed: if one stands on the spot, rise on the first free solid ground before it instead.
+function freeSpot(at){if(!enemies.some(e=>!e.dead&&Math.abs(e.x-at.x)<56&&Math.abs(e.y-at.y)<70))return at;const keep={x:player.x,y:player.y};player.x=at.x;player.y=at.y;const s=reviveSpot();Object.assign(player,keep);return s}
 function revive(){resetRunInput();document.body.classList.remove("inrun");bossBar();const spot=boss?player.safe||{x:100,y:GATE_Y-34}:reviveSpot();player.safe={x:spot.x,y:spot.y};revivedLevel=level;assisted=true;lives=1;Object.assign(player,{x:spot.x,y:spot.y,vx:0,vy:0,jumps:0,air:0,dying:0,inv:2500,hurt:1500,chain:0,stomped:false,boost:0,dash:0,trail:[]});bolts=[];eshots=[];dashReady=true;camera=Math.max(0,Math.min(levels[level].length-W,spot.x-W*.38));acc=0;updateHud();showRecords();$("#overlay").classList.add("hidden");active=true;paused=false;last=performance.now();startMusic();settle();ring(player.x,player.y,"#a4faff",90,5);sfx("respawn");scheduleLoop()}
 const cpHere=()=>!!checkpoint&&!checkpoint.used;
 // Lost the fight: back to the last platform of the level before it. The shards still count, and the boss is whole again.
-function retryBoss(){const keepLives=Math.max(1,checkpoint.lives||1);level=BOSS_LEVEL-1;upgrades=gearFor(level);lives=keepLives;initLevel();lives=keepLives;gems.forEach(g=>g.got=true);shards=SHARDS_NEEDED;const f=platforms[platforms.length-1];Object.assign(player,{x:f.x+70,y:f.y-34,vx:0,vy:0,jumps:0,air:0,dying:0,ground:true,safe:{x:f.x+70,y:f.y-34},inv:1500,hurt:1500});settle();checkpoint={level,x:player.x,y:player.y,lives:keepLives,used:true};enemies.forEach(e=>{if(Math.abs(e.x-player.x)<260)e.dead=true});camera=Math.max(0,Math.min(levels[level].length-W,player.x-W*.38));acc=0;updateHud();$("#overlay").classList.add("hidden");active=true;paused=false;last=performance.now();startMusic();scheduleLoop()}
+function retryBoss(){const keepLives=Math.max(1,checkpoint.lives||1);level=BOSS_LEVEL-1;upgrades=gearFor(level);lives=keepLives;initLevel();lives=keepLives;gems.forEach(g=>g.got=true);shards=SHARDS_NEEDED;const f=platforms[platforms.length-1],at=freeSpot({x:f.x+70,y:f.y-34});Object.assign(player,{x:at.x,y:at.y,vx:0,vy:0,jumps:0,air:0,dying:0,ground:true,safe:{x:at.x,y:at.y},inv:1500,hurt:1500});settle();checkpoint={level,x:player.x,y:player.y,lives:keepLives,used:true};camera=Math.max(0,Math.min(levels[level].length-W,player.x-W*.38));acc=0;updateHud();$("#overlay").classList.add("hidden");active=true;paused=false;last=performance.now();startMusic();scheduleLoop()}
 // The checkpoint may lie in an earlier level or chapter: the run goes back there and the shards behind the flag count as taken.
 function retryCheckpoint(){resetRunInput();document.body.classList.remove("inrun");if(boss){retryBoss();return}lives=Math.max(1,checkpoint.lives||1);checkpoint.used=true;bossBar();acc=0;active=true;paused=false;for(const k in prog)if(+k>=checkpoint.level)delete prog[k];if(checkpoint.hearts)hearts=new Set(checkpoint.hearts);if(checkpoint.eggs)eggs=new Set(checkpoint.eggs);level=checkpoint.level;upgrades={...(checkpoint.gear||gearFor(level))};homeLevel=-1;initLevel();let n=0;gems.forEach((g,i)=>{if(g.x<checkpoint.x||checkpoint.taken?.[i]){g.got=true;n++}});shards=n;respawn(checkpoint);updateHud();$("#overlay").classList.add("hidden");last=performance.now();startMusic();scheduleLoop()}
 // An unlocked upgrade gets its own popup before the level starts. The run clock stands still while it is open.
