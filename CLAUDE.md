@@ -152,3 +152,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V114: dark elite has steel side thorns (hurts from the side, stompable from above), clearer horns, dies after 3 hits (shots or stomps); gold comes off piece by piece. The blue ice jelly got the side thorns too (toughness and speed unchanged).
 - V115: side thorns drawn behind the body and a bit larger.
 - V116: dark elite has armour; thorns point straight out from shoulder guards; slanted horns replaced by a helmet crest.
+- V117: elite armour is gold; no spike on the helmet.

@@ -1475,23 +1475,22 @@ const open=5+Math.max(0,Math.sin(t*2.2))*3+(Math.abs(player.x-e.x)<180?3:0);ctx.
 if(e.tier===3)drawElite(e,t);
 ctx.fillStyle="#fff";ctx.beginPath();for(const fx of[-8,4]){ctx.moveTo(fx,8.5);ctx.lineTo(fx+2,13);ctx.lineTo(fx+4,8.5)}ctx.fill();
 ctx.restore()}
-// Steel thorns on the flanks of the ice jelly and the dark elite (walking into them hurts, the top is free to stomp). The elite wears steel armour with its thorns on the shoulder guards, and a golden helmet: whole, then one horn, then a broken cap.
+// Steel thorns on the flanks of the ice jelly and the dark elite (walking into them hurts, the top is free to stomp). The elite wears golden armour with its thorns on the shoulder guards, and a golden helmet: whole, then one horn, then a broken cap.
 function sideThorns(t,tipCol){ctx.lineJoin="round";const out=Math.max(0,Math.sin(t*1.4))*2;
  for(const s of[-1,1])for(const[y,len]of[[-4,18],[11,18]]){const tip=s*(23+len+out);ctx.fillStyle="#dfe6f5";ctx.strokeStyle="#12061f";ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(s*15,y-9);ctx.lineTo(tip,y);ctx.lineTo(s*15,y+9);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle=tipCol;ctx.beginPath();ctx.moveTo(tip-s*7,y-3.2);ctx.lineTo(tip,y);ctx.lineTo(tip-s*7,y+3.2);ctx.closePath();ctx.fill()}}
 function drawElite(e,t){ctx.lineJoin="round";ctx.lineCap="round";const out=Math.max(0,Math.sin(t*1.4))*2;
- const steel=ctx.createLinearGradient(0,-10,0,24);steel.addColorStop(0,"#c9d1e6");steel.addColorStop(.45,"#6d7694");steel.addColorStop(1,"#2a2f45");
- const plate=(path,fill=steel)=>{ctx.fillStyle=fill;ctx.strokeStyle="#0b0614";ctx.lineWidth=2;ctx.beginPath();path();ctx.closePath();ctx.fill();ctx.stroke()};
- // belly armour: a gold rimmed steel plate under the jaws
+ const armour=ctx.createLinearGradient(0,-10,0,24);armour.addColorStop(0,"#fff6b8");armour.addColorStop(.45,"#ffc52e");armour.addColorStop(1,"#a8650a");
+ const plate=(path,fill=armour)=>{ctx.fillStyle=fill;ctx.strokeStyle="#3d2000";ctx.lineWidth=2;ctx.beginPath();path();ctx.closePath();ctx.fill();ctx.stroke()};
+ // belly armour: a golden plate under the jaws
  plate(()=>{ctx.moveTo(-23,13);ctx.quadraticCurveTo(0,19,23,13);ctx.lineTo(21,19);ctx.quadraticCurveTo(0,28,-21,19)});
- ctx.strokeStyle="#ffd23f";ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-21,15);ctx.quadraticCurveTo(0,21,21,15);ctx.stroke();
+ ctx.strokeStyle="#fff6c8";ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-21,15);ctx.quadraticCurveTo(0,21,21,15);ctx.stroke();
  // shoulder guards with two thorns each, pointing straight out
- for(const s of[-1,1]){for(const y of[-1,11]){const tip=s*(44+out);plate(()=>{ctx.moveTo(s*26,y-6);ctx.lineTo(tip,y);ctx.lineTo(s*26,y+6)},"#eef2ff");plate(()=>{ctx.moveTo(tip-s*7,y-2.3);ctx.lineTo(tip,y);ctx.lineTo(tip-s*7,y+2.3)},"#ff4d5e")}
+ for(const s of[-1,1]){for(const y of[-1,11]){const tip=s*(44+out);plate(()=>{ctx.moveTo(s*26,y-6);ctx.lineTo(tip,y);ctx.lineTo(s*26,y+6)},"#ffe27a");plate(()=>{ctx.moveTo(tip-s*7,y-2.3);ctx.lineTo(tip,y);ctx.lineTo(tip-s*7,y+2.3)},"#ff4d5e")}
   plate(()=>{ctx.moveTo(s*18,-9);ctx.quadraticCurveTo(s*29,-8,s*29,5);ctx.quadraticCurveTo(s*29,17,s*19,19);ctx.quadraticCurveTo(s*23,5,s*18,-9)});
-  ctx.fillStyle="#ffd23f";for(const y of[-3,13]){ctx.beginPath();ctx.arc(s*23.5,y,1.8,0,7);ctx.fill()}}
- // the golden helmet: crested and whole, then cracked, then a broken cap
+  ctx.fillStyle="#7dfcff";for(const y of[-3,13]){ctx.beginPath();ctx.arc(s*23.5,y,1.8,0,7);ctx.fill()}}
+ // the golden helmet: whole, then cracked, then a broken cap
  const g=ctx.createLinearGradient(0,-40,0,-12);g.addColorStop(0,"#fff6b8");g.addColorStop(.5,"#ffd23f");g.addColorStop(1,"#d98a0c");ctx.fillStyle=g;ctx.strokeStyle="#3d2000";ctx.lineWidth=2.2;
- if(e.hp===3){ctx.beginPath();ctx.moveTo(-5,-26);ctx.lineTo(-3,-38);ctx.lineTo(0,-43);ctx.lineTo(3,-38);ctx.lineTo(5,-26);ctx.closePath();ctx.fill();ctx.stroke()}
  ctx.save();if(e.hp===1){ctx.translate(5,1);ctx.rotate(.24)}
  ctx.beginPath();if(e.hp===3){ctx.moveTo(-21,-11);ctx.quadraticCurveTo(-18,-31,0,-31);ctx.quadraticCurveTo(18,-31,21,-11);ctx.quadraticCurveTo(0,-19,-21,-11)}
  else if(e.hp===2){ctx.moveTo(-21,-11);ctx.quadraticCurveTo(-19,-24,-11,-29);ctx.lineTo(-7,-23);ctx.lineTo(-3,-31);ctx.quadraticCurveTo(18,-31,21,-11);ctx.quadraticCurveTo(0,-19,-21,-11)}
@@ -1775,10 +1774,10 @@ function addChain(n){
   if(!reduced.matches&&!lean)ring(player.x,player.y,"#fff8ac",214,7,18);
  }if(c>=3){sweep(660,1320,.22,"sine",.045,.07);sweep(990,1980,.24,"sine",.035,.14)}ring(player.x,player.y,player.chain>=3?"#ff6fd8":"#ffe35c",70+player.chain*20,4+player.chain)}}
 // The dark elite wears its life on its head: three hits, and the gold comes off a piece at a time.
-function goldPiece(e,crest,side){if(!reduced.matches)particles.push({plate:true,gold:crest?"crest":"shard",side,x:e.x+side*(crest?3:10),y:e.y-(crest?46:28),vx:side*(crest?2.5:1.5+Math.random()*2),vy:-6-Math.random()*2,life:60,color:"#ffd23f"})}
-function goldHit(e){e.hp--;e.oof=worldTime;if(e.hp===2){goldPiece(e,true,-1);goldPiece(e,false,-1)}else for(let i=0;i<3;i++)goldPiece(e,false,i-1||1);
+function goldPiece(e,side){if(!reduced.matches)particles.push({plate:true,gold:true,side,x:e.x+side*10,y:e.y-28,vx:side*(1.5+Math.random()*2),vy:-6-Math.random()*2,life:60,color:"#ffd23f"})}
+function goldHit(e){e.hp--;e.oof=worldTime;for(let i=0;i<(e.hp===2?2:3);i++)goldPiece(e,i-1||1);
  stars(e.x,e.y-28,"#ffe66b",7);ring(e.x,e.y-20,"#ffd23f",60,4);noise(.06,1800,.04);tone(e.hp===2?740:988,.12,"triangle",.05);tone(e.hp===2?1108:1480,.18,"sine",.035,.07);tone(220,.16,"square",.02,.02)}
-function kill(e,n){if(e.tier===3){goldPiece(e,false,-1);goldPiece(e,false,1);goldPiece(e,false,.4);stars(e.x,e.y-20,"#ffd23f",14);tone(1318,.2,"triangle",.045);tone(1760,.26,"sine",.035,.09)}if(n===2)ring(e.x,e.y-16,"#86f9ff",72,4);if(e.armored){burstPlate(e);sweep(185,65,.2,"triangle",.07);noise(.12,720,.06)}
+function kill(e,n){if(e.tier===3){goldPiece(e,-1);goldPiece(e,1);goldPiece(e,.4);stars(e.x,e.y-20,"#ffd23f",14);tone(1318,.2,"triangle",.045);tone(1760,.26,"sine",.035,.09)}if(n===2)ring(e.x,e.y-16,"#86f9ff",72,4);if(e.armored){burstPlate(e);sweep(185,65,.2,"triangle",.07);noise(.12,720,.06)}
  e.dead=true;score+=100;addBurst(e.x,e.y,"#f4a8ff",30);addBurst(e.x,e.y,"#fff0a0",18);stars(e.x,e.y,"#fff6b0",9);monsterSound(e,n===2?"stomp":"die");if(n||upgrades.chain)addChain(n)}
 function throughPlatform(g){return platforms.some(p=>{const a=player.y-p.y,b=g.y-p.y;if(a*b>=0)return false;const x=player.x+(g.x-player.x)*(a/(a-b));return x>p.x&&x<p.x+p.w})}
 function lifeLost(){clean=untouched=false;flawless=0;player.jumpAfterDash=false;player.buffer=0;player.chain=0;player.stomped=false;player.boost=0;player.dash=0;player.trail=[];sfx("lost");player.hurt=1500;ring(player.x,player.y,"#ff4f7d",110,6);addBurst(player.x,player.y,"#ff4f7d",26);const c=$("#lives").parentNode,v=$("#hurtfx");for(const el of [c,v]){el.classList.remove("go");void el.offsetWidth;el.classList.add("go")}}
@@ -1811,7 +1810,7 @@ function drawEffect(p){const x=p.x-camera,pad=(p.ring||0)+60;if(p.bird===undefin
  else if(p.ring){ctx.strokeStyle=p.color;ctx.lineWidth=p.w*a+1;ctx.beginPath();ctx.arc(x,p.y,8+p.ring*(1-a),0,7);ctx.stroke()}
  else if(p.gold){
   ctx.save();ctx.translate(x,p.y);ctx.rotate(p.life*.2*p.side);ctx.fillStyle=p.color;ctx.strokeStyle="#4a2a00";ctx.lineWidth=2;ctx.beginPath();
-  if(p.gold==="crest"){ctx.moveTo(-6,9);ctx.lineTo(-4,-6);ctx.lineTo(0,-13);ctx.lineTo(4,-6);ctx.lineTo(6,9)}else{ctx.moveTo(-8,-5);ctx.quadraticCurveTo(2,-10,9,-1);ctx.lineTo(1,2);ctx.lineTo(-2,7)}
+  ctx.moveTo(-8,-5);ctx.quadraticCurveTo(2,-10,9,-1);ctx.lineTo(1,2);ctx.lineTo(-2,7)
   ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()
  }
  else if(p.plate){
