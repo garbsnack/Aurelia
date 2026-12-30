@@ -179,3 +179,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V140: star assembly: boss drops an empty cracked emblem star; six chapter-coloured shard waves fill it, then it bursts on the victory song's 10 s peak.
 - V141: ny stjärnscen (canvas, hundratals shards sugs in, ljusexplosion), bosstjärnan hel guld utan sprickor. Flaggan bana 7 flyttad. Sista banan i varje kapitel bara uppgraderade monster (bana 12 får uppgraderad eld). Nonstop är förval och fartmätaren fylls vid varje port.
 - V142: slutlåten spelas en gång (började om efter appbyte/ljud av-på). Samma spruckna stjärna (som omslagsbilden) vid spawn, död och i början av slutscenen, sprickorna läker när shardsen sugs in.
+- V143: inga lila sprickor (mörkbrunt med guldkant), den spruckna stjärnan står still vid spawn, död och slutscen.

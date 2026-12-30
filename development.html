@@ -1996,7 +1996,7 @@ function bossSky(){const b=boss;if(!b||!b.sky)return;const c=b.sky,t=b.t;ctx.sav
  ctx.restore()}
 // Entry: the screen darkens and the star shakes until it is torn apart.
 function bossEntryDark(b,x,y){const st=b.st,a=.74*Math.min(1,st/350)*(st<1800?1:Math.max(0,1-(st-1800)/400));ctx.save();ctx.fillStyle="rgba(3,0,14,"+a.toFixed(3)+")";ctx.fillRect(-60,-VIEW_TOP-60,W+120,VIEW_H+120);
- if(st<750){const p=st/750,j=reduced.matches?0:p*p*9;ctx.shadowColor="#ffe27a";ctx.shadowBlur=GLOW*30;brokenStar(x+Math.sin(st*.09)*j,y+Math.cos(st*.117)*j,1.15+1.05*p,b.t,50+p*50);ctx.shadowBlur=0}
+ if(st<750){const p=st/750;ctx.shadowColor="#ffe27a";ctx.shadowBlur=GLOW*30;brokenStar(x,y,1.15+1.05*p,b.t,50+p*50);ctx.shadowBlur=0}
  ctx.restore()}
 function drawDebris(b){for(const q of b.debris||[]){ctx.save();ctx.translate(q.x-camera,q.y);ctx.rotate(q.a);ctx.globalAlpha=Math.min(1,q.life/500);ctx.fillStyle="#0b0322";ctx.strokeStyle=q.col;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-q.s,-q.s*.35);ctx.lineTo(q.s*.8,-q.s*.6);ctx.lineTo(q.s*.35,q.s*.75);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}}
 function bossFront(){const b=boss;if(!b)return;ctx.save();
@@ -2067,22 +2067,22 @@ function bossAura(b,x,y){if(b.s!=="die"||b.st<500)return;const p=Math.min(1,(b.s
 function bossStar(b,x,y){if(b.s!=="die"||b.st<2500)return;const p=Math.min(1,(b.st-2500)/1400);ctx.save();ctx.globalAlpha=Math.min(1,p*2);brokenStar(x,y-p*90,(40+p*70)/42,b.t,55+p*65);ctx.restore()}
 // The emblem star in gold with a sharp white rim, centred on the current origin, about 84 units across.
 function goldStar(c){c.save();c.translate(-50,-54);const star=new Path2D(EMB_STAR),g=c.createRadialGradient(50,54,0,50,54,40);g.addColorStop(0,"#fff");g.addColorStop(.42,"#ffe27a");g.addColorStop(1,"#ff9f2e");c.lineJoin="round";c.strokeStyle="#5a2a0c";c.lineWidth=4.5;c.stroke(star);c.fillStyle=g;c.fill(star);c.strokeStyle="#fff";c.lineWidth=2;c.stroke(star);c.restore()}
-// The broken star of the cover art: a jagged violet rift and fissures running out to the points, drawn over goldStar. open 0 is whole.
+// The broken star of the cover art: a jagged dark rift and fissures running out to the points, drawn over goldStar. open 0 is whole.
 // Each fissure: its width at the rift, then a jagged path. Uneven on purpose, like a struck crystal.
 const STAR_FISSURES=[[5,0,0,-3,-8,.5,-12,-2.5,-20,1.2,-24,-1,-32,.3,-39],[4.6,0,0,8,-1,12,3,19,-1.5,24,1,35,-.3],[5,0,0,-1,9,3,14,-.8,22,1.4,29,0,39],[4.2,0,0,-9,1,-13,-2.5,-21,1,-27,-.6,-35,.2],
  [2.6,0,0,5,-8,9,-9,10,-14,14,-15],[2.2,0,0,9,6,9,10,14,13],[2.4,0,0,-5,8,-10,8,-11,14],[2,0,0,-10,-5,-10,-10,-15,-12],
  [1.2,-2.5,-20,-6,-23,-6.5,-28],[1.1,12,3,15,8,21,8.5],[1.1,-.8,22,-6,25,-6.5,29],[1,-13,-2.5,-17,-7,-23,-7],[.9,.5,-12,6,-17,6,-21],[.9,19,-1.5,22,-6,27,-6]];
 function crackStar(c,open=1){if(open<=.02)return;c.save();c.translate(-50,-54);c.clip(new Path2D(EMB_STAR));c.translate(50,54);c.lineJoin="miter";c.miterLimit=3;
- const glow=c.createRadialGradient(0,0,3,0,0,18);glow.addColorStop(0,"#c43cffaa");glow.addColorStop(1,"#c43cff00");c.globalAlpha=open;c.fillStyle=glow;c.beginPath();c.arc(0,0,18,0,7);c.fill();c.globalAlpha=1;
+ const glow=c.createRadialGradient(0,0,3,0,0,18);glow.addColorStop(0,"#ffb02ecc");glow.addColorStop(1,"#ffb02e00");c.globalAlpha=open;c.fillStyle=glow;c.beginPath();c.arc(0,0,18,0,7);c.fill();c.globalAlpha=1;
  // filled slivers, wide at the rift and needle thin at their ends
  const parts=STAR_FISSURES.map(f=>{const line=[];for(let i=1;i<f.length;i+=2)line.push([f[i],f[i+1]]);const left=[],right=[];line.forEach(([x,y],i)=>{const a=line[Math.max(0,i-1)],b=line[Math.min(line.length-1,i+1)],len=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/len,ny=(b[0]-a[0])/len,h=f[0]*open*.5*(1-i/(line.length-1));left.push([x+nx*h,y+ny*h]);right.push([x-nx*h,y-ny*h])});return[...left,...right.reverse()]});
  parts.push([[-1,-12],[2.5,-6],[8,-8.5],[6,-2.5],[12,1],[5.5,3],[8,9.5],[2,5.5],[-1,13],[-3,5],[-9,7],[-5.5,1],[-11,-3],[-4.5,-3.5],[-6,-9.5],[-1.5,-5.5]].map(([x,y])=>[x*open,y*open]));
  const paths=parts.map(q=>{const path=new Path2D();q.forEach(([x,y],i)=>path[i?"lineTo":"moveTo"](x,y));path.closePath();return path});
- c.strokeStyle="#ff58d8";c.lineWidth=1.7;for(const q of paths)c.stroke(q);c.strokeStyle="#ffe8ff";c.lineWidth=.6;for(const q of paths)c.stroke(q);
- const deep=c.createRadialGradient(0,0,0,0,0,26);deep.addColorStop(0,"#0e0126");deep.addColorStop(.5,"#2e0760");deep.addColorStop(1,"#6a14a8");c.fillStyle=deep;for(const q of paths)c.fill(q);c.restore()}
+ c.strokeStyle="#ffb02e";c.lineWidth=1.7;for(const q of paths)c.stroke(q);c.strokeStyle="#fffbe8";c.lineWidth=.6;for(const q of paths)c.stroke(q);
+ const deep=c.createRadialGradient(0,0,0,0,0,26);deep.addColorStop(0,"#160800");deep.addColorStop(.5,"#3a1704");deep.addColorStop(1,"#6e3208");c.fillStyle=deep;for(const q of paths)c.fill(q);c.restore()}
 // The star as Hollow Star holds it and lets it go: rays, gold and the same cracks both times.
 function brokenStar(x,y,k,t,r0){ctx.save();ctx.strokeStyle="#fff6c0";ctx.lineWidth=2;for(let i=0;i<12;i++){const a=t*.0006+i*Math.PI/6,r1=r0+22+Math.sin(t*.01+i)*9;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);ctx.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);ctx.stroke()}
- ctx.translate(x,y);ctx.rotate(Math.sin(t*.002)*.06);ctx.scale(k,k);goldStar(ctx);crackStar(ctx);ctx.restore()}
+ ctx.translate(x,y);ctx.scale(k,k);goldStar(ctx);crackStar(ctx);ctx.restore()}
 function voidShots(e){if(!e.nb||Math.abs(e.x-player.x)>threatWidth()*.42)return;const base=Math.atan2(player.y-e.y,player.x-e.x);[0].forEach(a=>eshots.push({x:e.x+Math.cos(base+a)*30,y:e.y+Math.sin(base+a)*30,vx:Math.cos(base+a)*.3,vy:Math.sin(base+a)*.3}))}
 function fireSpit(e){const dx=player.x-e.x;if(Math.abs(dx)>threatWidth()*.4||Math.abs(player.y-e.y)>(e.flying?330:150))return;const a=Math.atan2(player.y-e.y,dx);for(const q of e.fierce?[a-.2,a+.2]:[a])eshots.push({x:e.x+Math.cos(q)*26,y:e.y+Math.sin(q)*26,vx:Math.cos(q)*(e.fierce?.21:.26),vy:Math.sin(q)*(e.fierce?.21:.26),fire:1});if(worldTime-(fireSpit.t||-999)>220){fireSpit.t=worldTime;sfx("spit")}return true}
 function drawShot(q){const x=q.x-camera;if(x<-30||x>W+30)return;ctx.save();ctx.translate(x,q.y);ctx.strokeStyle="#261230";ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,12,0,Math.PI*2);ctx.stroke();const n=Math.hypot(q.vx,q.vy);for(let i=3;i>=1;i--){ctx.globalAlpha=.16*(4-i);ctx.fillStyle=(q.fire?"#ff8a2a":"#8a4cff");ctx.beginPath();ctx.arc(-q.vx/n*i*9,-q.vy/n*i*9,11-i*2,0,7);ctx.fill()}ctx.globalAlpha=1;ctx.fillStyle=(q.fire?"#a82a08":"#2a0f5e");ctx.strokeStyle=(q.fire?"#ffe08a":"#d9c2ff");ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.fill();ctx.stroke();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(-2,-2,2.5,0,7);ctx.fill();ctx.restore()}
@@ -2329,7 +2329,7 @@ function starStorm(el,boom){const cv=el.querySelector("canvas"),c=cv.getContext(
  const pos=(q,u)=>{const r=q.r*(1-u*u*(.45+.55*u)),a=q.a+2.1*u*Math.sqrt(u);return[cx+Math.cos(a)*r,cy+Math.sin(a)*r*.82,a]};
  let t0=0;const frame=now=>{if(!el.isConnected)return;t0||=now;const t=(now-t0)/1000;c.clearRect(0,0,w,h);c.globalCompositeOperation="lighter";
   if(t<boom){let hit=0,pulse=0;for(const q of shards){const u=(t-q.at)/q.dur;if(u>=1){hit++;if(u<1.18)pulse++}}
-   const fill=hit/N,shake=fill*fill*5*U/3,x=cx+Math.sin(t*71)*shake,y=cy+Math.cos(t*83)*shake;
+   const fill=hit/N,x=cx,y=cy;
    rays(t,fill*.3,far*(.3+.7*fill),18);const G=U*(30+95*fill+Math.min(30,pulse*1.4));blit(glow,x,y,G*2,G*2,0,.35+.65*fill);
    c.lineCap="round";for(const q of shards){const u=(t-q.at)/q.dur;if(u<0||u>=1)continue;const[px,py,a]=pos(q,u),[ox,oy]=pos(q,Math.max(0,u-.11));c.globalAlpha=Math.min(1,u*4)*.55;c.strokeStyle=q.k===2?"#fff":"#ffc64a";c.lineWidth=U*1.1*q.z;c.beginPath();c.moveTo(ox,oy);c.lineTo(px,py);c.stroke();
     const sz=U*q.z*(1.15-.5*u);blit(kinds[q.k],px,py,sz*7,sz*11,Math.atan2(py-oy,px-ox)+1.571,Math.min(1,u*5))}
