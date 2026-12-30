@@ -177,3 +177,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V138: the odd tone at 1:00 was the first D6 of the old take's calm melody (old 90.0-90.6 s) carried in by the splice; the first piece now ends before it (w/run/v138_win.py).
 - V139: chapter songs (dawn..void, gold) loop seamlessly like the menu: LOOP table [start,end] in development.html, crossfade baked into each mp3 (w/run/v139_loops.py, v139_void.py; originals w/run/v139/orig). Boss loops already sample exact; victory does not loop.
 - V140: star assembly: boss drops an empty cracked emblem star; six chapter-coloured shard waves fill it, then it bursts on the victory song's 10 s peak.
+- V141: ny stjärnscen (canvas, hundratals shards sugs in, ljusexplosion), bosstjärnan hel guld utan sprickor. Flaggan bana 7 flyttad. Sista banan i varje kapitel bara uppgraderade monster (bana 12 får uppgraderad eld). Nonstop är förval och fartmätaren fylls vid varje port.

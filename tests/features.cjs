@@ -73,9 +73,10 @@ async function main(){
    check(lives===1&&active&&level===i,'continue level '+(i+1))
   }
   openOptions()
+  const flowing=prefs.nonstop
   $('#options [name=nonstop]').click()
   $('#options button').click()
-  check(prefs.nonstop,'nonstop setting')
+  check(prefs.nonstop===!flowing,'nonstop setting')
   console.log('24 death screens, repeated free resume, PB and host callbacks OK')
  },'isolated',undefined,null,{context:{viewport:{width:844,height:390},hasTouch:true,isMobile:true},before:touch})
  await run(()=>{

@@ -257,16 +257,14 @@ body.inrun:has(#overlay:not(.hidden)) #touch{visibility:visible}body.inrun #righ
 #finale{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#2a1458f2,#0a0420fa 75%);animation:finIn .5s ease-out both;touch-action:manipulation}
 #finale.out{animation:finOut .7s ease-in forwards}
 #finale svg{height:min(66vh,66vw);width:auto;overflow:visible;transform-origin:50% 50%;transition:transform .95s cubic-bezier(.5,0,.15,1)}
-#finale .hol,#finale .full,#finale .wr,#finale .sh{transform-box:view-box;transform-origin:50px 54px}
-#finale .hol{opacity:0;animation:finH .5s ease-out forwards,finSuck .6s cubic-bezier(.6,0,.9,.4) calc(var(--boom) - .6s) forwards}
-#finale .bd{opacity:0;animation:finB .35s ease-out forwards}
-#finale .wr{opacity:0;animation:finR .9s ease-out forwards}
-#finale .sh{opacity:0;animation:finS .85s cubic-bezier(.5,0,.75,.6) forwards}
-#finale .full{opacity:0;animation:finC .8s cubic-bezier(.2,.8,.25,1) var(--boom) forwards}
+#finale canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#finale svg{position:relative}
+#finale .full{transform-box:view-box;transform-origin:50px 54px;opacity:0;animation:finC .8s cubic-bezier(.2,.8,.25,1) var(--boom) forwards}
 #finale .eg{opacity:0;animation:egIn .5s cubic-bezier(.2,1.6,.4,1) forwards;animation-delay:calc(var(--boom) + .6s + var(--k)*.12s)}
 @keyframes egIn{from{opacity:0;transform-box:fill-box}to{opacity:1}}
 #finale.land .eg{animation:finOut .35s ease-in forwards}
 #finale .orb{transform-origin:50px 50px;opacity:0;animation:finO 9s linear calc(var(--boom) + .5s) infinite,finIn .8s ease-out calc(var(--boom) + .5s) forwards}
+#finale.land canvas{animation:finOut .35s ease-in forwards}
 #finale.land{background:transparent;transition:background .8s ease-in;animation:none}
 #finale.land .orb,#finale.land .skip,#finale.land .cf,#finale.land .flash,#finale.land .rg{animation:finOut .35s ease-in forwards}
 .panel.deluxe.lh .emblem{animation:none!important;opacity:0!important}
@@ -282,11 +280,7 @@ body.inrun:has(#overlay:not(.hidden)) #touch{visibility:visible}body.inrun #righ
 @keyframes finIn{from{opacity:0}to{opacity:1}}@keyframes finOut{to{opacity:0}}
 @keyframes finW{0%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.4)}60%{opacity:1}100%{opacity:1;transform:none}}
 @keyframes finC{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:none}}
-@keyframes finS{0%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(-200deg) scale(1.5)}15%{opacity:1}55%{transform:translate(var(--mx),var(--my)) rotate(-60deg) scale(1.2)}92%{opacity:1}100%{opacity:0;transform:translate(0,0) rotate(0) scale(.5)}}
-@keyframes finH{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-@keyframes finSuck{0%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(.55)}100%{opacity:0;transform:scale(.3)}}
-@keyframes finB{0%{opacity:0;filter:brightness(3)}40%{opacity:1;filter:brightness(2)}100%{opacity:.95;filter:none}}
-@keyframes finR{0%{opacity:.95;transform:scale(.5)}100%{opacity:0;transform:scale(var(--to))}}
+
 @keyframes finO{to{transform:rotate(360deg)}}
 @keyframes finF{0%{opacity:0;transform:scale(.4)}25%{opacity:.8}100%{opacity:0;transform:scale(3.2)}}
 @media (prefers-reduced-motion:reduce){#finale *{animation-duration:.01s!important;animation-delay:0s!important}}
@@ -546,29 +540,29 @@ const PLATFORMS=[
 // after "+" hovers over the gap that follows. p purple, f fire (stomp) · b frost, g thorn (spikes) · a armored (dash) · v voidling.
 // A capital letter is the upgraded kind: crowned, faster, and fire spits more often, voidlings shoot.
 const MONSTERS=[
-"p p . p p p",
-"p p+p p+p p p p",
-"P+P P . Pp+P P P+P",
-"P P+P Pp P+P P Pp P+P",
-"b I bI+b Ib b I+b Ib",
-"bI b+I I bI+b I bI b+I",
-"b IB+I I Ib bI I+I B+b I",
-"Ib b+I Ib B+I b IB B+I Ib",
-"g f g+f g g+f f+g f g+f",
-"f g+f f+g g f+g g f+g g f+g",
-"g f+g G f G f+G g+f f+g G+f",
-"f g+f a gf+g f Gf+G a+f g f+G",
-"f g+f F+f a f+g g f g+f aF g",
-"f g+f f ag+f F g+f g F+g a+f F",
-"g+f F+f g f+g a+g F G f+F a+G F",
-"F+g f F+f a+F G F+g a F+G f G+F a+F",
-"B F+G E+B FB G+F A+B a F+B G+a E A+F",
-"G+B E B+F G+a a+B FG+B A+G B G+a E+F A",
-"B+F E+G G+B BA F+a G+B A B+F G+A a+B E+G B+G",
-"B+G E+B a G+F B+G A+B F+a G+B A B+G E+F G+A",
-"V A+a a V V+V a+V V a+V V A a+V A+A",
-"V+V A V a+V A+V V A Aa+V V a+V V A+V V",
-"V A+V A A V+A A VA+V V+A A A+V A+V A A+V"
+ "p p . p p p",
+ "p p+p p+p p p p",
+ "P+P P . Pp+P P P+P",
+ "P P+P P+P P+P P P+P P+P",
+ "b I bI+b Ib b I+b Ib",
+ "bI b+I I bI+b I bI b+I",
+ "b IB+I I Ib bI I+I B+b I",
+ "IB B+I IB B+I B IB B+I IB",
+ "g f g+f g g+f f+g f g+f",
+ "f g+f f+g g f+g g f+g g f+g",
+ "g f+g G f G f+G g+f f+g G+f",
+ "F G+F A GF+G F GF+G A+F G F+G",
+ "f g+f F+f a f+g g f g+f aF g",
+ "f g+f f ag+f F g+f g F+g a+f F",
+ "g+f F+f g f+g a+g F G f+F a+G F",
+ "F+G F F+F A+F G F+G A F+G F G+F A+F",
+ "B F+G E+B FB G+F A+B a F+B G+a E A+F",
+ "G+B E B+F G+a a+B FG+B A+G B G+a E+F A",
+ "B+F E+G G+B BA F+a G+B A B+F G+A a+B E+G B+G",
+ "B+G E+B A G+F B+G A+B F+A G+B A B+G E+F G+A",
+ "V A+a a V V+V a+V V a+V V A a+V A+A",
+ "V+V A V a+V A+V V A Aa+V V a+V V A+V V",
+ "V A+V A A V+A A VA+V V+A A A+V A+V A A+V"
 ];
 // Every realm bends the ground its own way. One word per spot: a letter and the platform it belongs to.
 // m drifts up and down · c cracks under a hesitating foot and drops · s carries a spring mushroom: touch it to clear what no ordinary jump can · g lets a geyser erupt in the gap that follows.
@@ -688,7 +682,7 @@ const hunts={2:{clear:[[1920,480],[1865,375],[1975,375]],x:1921,y:30,fly:[[1829,
 // One checkpoint per chapter (x, y, the platform to come back to) and the extra hearts. Drawn in tests/levels.cjs, like the eggs:
 // eggs are the hardest to reach, then the checkpoints, then the hearts.
 const FLAGS={3:{clear:[[1686,-98],[1846,130]],x:1535,y:-60,fly:[[1420,10,"P"]],on:3},
- 7:{clear:[[2501,500],[2421,490]],x:2876,y:420,fly:[[2726,410,"B"]],on:6},
+ 7:{clear:[[2501,500],[2421,490]],x:2876,y:60,fly:[],on:6},
  11:{clear:[[1850,-90]],x:1410,y:0,fly:[[1295,70,"G"]],on:3},
  15:{clear:[[1988,515],[2072,503]],x:1988,y:-20,fly:[[1896,50,"F"],[2080,50,"F"]],on:4},
  19:{clear:[[1894,515],[1774,494]],x:1824,y:-60,fly:[[1709,10,"G"]],on:4},
@@ -774,8 +768,8 @@ MONSTERS[level].split(" ").forEach((word,i)=>{
 heart=null;
 portal={x:exit.x+430,y:GATE_Y-48,open:false,warned:false};
 worldTime=0;placeShards(r);placeExtras();placeHunt();
- // A red or iced jelly never leaps or swoops into a shard: beside one it holds its height.
- for(const e of enemies)if(e.lift&&(e.type===0||e.type===2)&&gems.some(g=>Math.hypot(Math.max(0,Math.abs(g.x-e.baseX)-e.range),Math.max(0,e.baseY-(e.lift==="leap"?tierOf(e).height:tierOf(e).swoop)-g.y,g.y-e.baseY-(e.lift==="swoop"?tierOf(e).swoop:0)))<=56))e.lift="";
+ // No monster leaps or swoops into a shard: beside one it holds its height.
+ for(const e of enemies)if(e.lift&&gems.some(g=>Math.hypot(Math.max(0,Math.abs(g.x-e.baseX)-e.range),Math.max(0,e.baseY-(e.lift==="leap"?tierOf(e).height:tierOf(e).swoop)-g.y,g.y-e.baseY-(e.lift==="swoop"?tierOf(e).swoop:0)))<=56))e.lift="";
 {const pg=prog[level];if(pg&&homeLevel<0){shards=0;gems.forEach((g,i)=>{g.got=!!pg[i];if(g.got)shards++})}}warmSlabs();
 levelTag();
 
@@ -2072,7 +2066,9 @@ function drawBoss(){const b=boss;if(!b)return;const t=b.t,ph=b.ph,R=b.r,fl=GATE_
  bossStar(b,x,y)}
 function bossAura(b,x,y){if(b.s!=="die"||b.st<500)return;const p=Math.min(1,(b.st-500)/3000),r=90+p*270;ctx.save();ctx.globalAlpha=.5*p;const g=ctx.createRadialGradient(x,y,10,x,y,r);g.addColorStop(0,"#fff6c0");g.addColorStop(.35,"#ffd04a88");g.addColorStop(1,"#ffd04a00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle="#fff6c0";ctx.lineWidth=2.5;ctx.globalAlpha=.6*p;for(let i=0;i<14;i++){const a=b.t*.0009+i*Math.PI/7,r0=b.r*.5,r1=r0+40+p*230*(.5+.5*Math.sin(i*2.3+b.t*.004));ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);ctx.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);ctx.stroke()}ctx.restore()}
 function bossStar(b,x,y){const t=b.t;if(b.s!=="die"||b.st<2500)return;const p=Math.min(1,(b.st-2500)/1400),sy=y-p*90,k=(40+p*70)/42;ctx.save();ctx.globalAlpha=Math.min(1,p*2);ctx.strokeStyle="#fff6c0";ctx.lineWidth=2;for(let i=0;i<12;i++){const a=t*.0006+i*Math.PI/6,r0=55+p*65,r1=r0+22+Math.sin(t*.01+i)*9;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r0,sy+Math.sin(a)*r0);ctx.lineTo(x+Math.cos(a)*r1,sy+Math.sin(a)*r1);ctx.stroke()}
- ctx.translate(x,sy);ctx.rotate(Math.sin(t*.002)*.06);ctx.scale(k,k);ctx.translate(-50,-54);const star=new Path2D(EMB_STAR);ctx.lineJoin="round";ctx.strokeStyle="#1a0838";ctx.lineWidth=7;ctx.stroke(star);ctx.fillStyle="#241048";ctx.fill(star);ctx.strokeStyle="#fff";ctx.lineWidth=2.4;ctx.stroke(star);ctx.strokeStyle="#ffd04a";ctx.lineWidth=1.4;ctx.stroke(new Path2D(STAR_CRACKS));ctx.restore()}
+ ctx.translate(x,sy);ctx.rotate(Math.sin(t*.002)*.06);ctx.scale(k,k);goldStar(ctx);ctx.restore()}
+// The emblem star in gold with a sharp white rim, centred on the current origin, about 84 units across.
+function goldStar(c){c.save();c.translate(-50,-54);const star=new Path2D(EMB_STAR),g=c.createRadialGradient(50,54,0,50,54,40);g.addColorStop(0,"#fff");g.addColorStop(.42,"#ffe27a");g.addColorStop(1,"#ff9f2e");c.lineJoin="round";c.strokeStyle="#5a2a0c";c.lineWidth=4.5;c.stroke(star);c.fillStyle=g;c.fill(star);c.strokeStyle="#fff";c.lineWidth=2;c.stroke(star);c.restore()}
 function voidShots(e){if(!e.nb||Math.abs(e.x-player.x)>threatWidth()*.42)return;const base=Math.atan2(player.y-e.y,player.x-e.x);[0].forEach(a=>eshots.push({x:e.x+Math.cos(base+a)*30,y:e.y+Math.sin(base+a)*30,vx:Math.cos(base+a)*.3,vy:Math.sin(base+a)*.3}))}
 function fireSpit(e){const dx=player.x-e.x;if(Math.abs(dx)>threatWidth()*.4||Math.abs(player.y-e.y)>(e.flying?330:150))return;const a=Math.atan2(player.y-e.y,dx);for(const q of e.fierce?[a-.2,a+.2]:[a])eshots.push({x:e.x+Math.cos(q)*26,y:e.y+Math.sin(q)*26,vx:Math.cos(q)*(e.fierce?.21:.26),vy:Math.sin(q)*(e.fierce?.21:.26),fire:1});if(worldTime-(fireSpit.t||-999)>220){fireSpit.t=worldTime;sfx("spit")}return true}
 function drawShot(q){const x=q.x-camera;if(x<-30||x>W+30)return;ctx.save();ctx.translate(x,q.y);ctx.strokeStyle="#261230";ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,12,0,Math.PI*2);ctx.stroke();const n=Math.hypot(q.vx,q.vy);for(let i=3;i>=1;i--){ctx.globalAlpha=.16*(4-i);ctx.fillStyle=(q.fire?"#ff8a2a":"#8a4cff");ctx.beginPath();ctx.arc(-q.vx/n*i*9,-q.vy/n*i*9,11-i*2,0,7);ctx.fill()}ctx.globalAlpha=1;ctx.fillStyle=(q.fire?"#a82a08":"#2a0f5e");ctx.strokeStyle=(q.fire?"#ffe08a":"#d9c2ff");ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.fill();ctx.stroke();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(-2,-2,2.5,0,7);ctx.fill();ctx.restore()}
@@ -2141,7 +2137,9 @@ const SUPA_URL="https://ehslqycogkxjplirqzmq.supabase.co",SUPA_KEY="sb_publishab
 let worldRecord=null,splits=[],delta="",practice=-1;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 // Display and audio preferences, stored separately from runs.
-const prefs={music:90,effects:55,ghost:false,nonstop:false,...store.get("amelyne-options")};
+const prefs={music:90,effects:55,ghost:false,nonstop:true,...store.get("amelyne-options")};
+// V141: running without popups is the default, once also for those who already have saved options.
+if(!store.get("amelyne-flow")){prefs.nonstop=true;store.set("amelyne-flow",1)}
 // Nya startvolymer (V91) gäller en gång även för den som redan har sparade inställningar.
 if(prefs.vol!==2){prefs.music=90;prefs.effects=55;prefs.vol=2}
 const echoKey="amelyne-ghost-"+RUN_VERSION;
@@ -2296,7 +2294,7 @@ function refreshRunTimer(){const el=$("#runTimer");if(!el)return;const t=formatR
  while(el.children.length>t.length)el.lastChild.remove();
  for(let i=0;i<t.length;i++){let c=el.children[i];if(!c){c=document.createElement("i");el.appendChild(c)}
   if(c.textContent!==t[i]){c.textContent=t[i];c.className=/\d/.test(t[i])?"d":"p"}}}
-const EMB_STAR="M50 12 C52 38 62 48 88 54 C62 60 52 70 50 96 C48 70 38 60 12 54 C38 48 48 38 50 12Z",STAR_CRACKS="M50 16 L47 36 L54 44 L48 55 L34 52 L20 54 M48 55 L57 65 L49 76 L51 90 M57 65 L70 55 L80 55 M54 44 L60 48";
+const EMB_STAR="M50 12 C52 38 62 48 88 54 C62 60 52 70 50 96 C48 70 38 60 12 54 C38 48 48 38 50 12Z";
 function emblemSVG(cls,style,u,pieces){const g=(x)=>x.split("#eg2").join("#eg2"+u).split("#eg)").join("#eg"+u+")").split('id="eg"').join('id="eg'+u+'"').split('id="eg2"').join('id="eg2'+u+'"');
  const star=pieces?[0,1,2,3].map(k=>'<path class="w" style="--k:'+k+';--dx:'+[-70,70,70,-70][k]+'px;--dy:'+[-70,-70,70,70][k]+'px;--r:'+(k%2?40:-40)+'deg" clip-path="url(#q'+k+u+')" fill="url(#eg'+u+')" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" d="'+EMB_STAR+'"/>').join(""):'<path fill="url(#eg'+u+')" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" d="'+EMB_STAR+'"/>';
  const clips=pieces?'<clipPath id="q0'+u+'"><rect x="-10" y="-10" width="60" height="64"/></clipPath><clipPath id="q1'+u+'"><rect x="50" y="-10" width="60" height="64"/></clipPath><clipPath id="q2'+u+'"><rect x="50" y="54" width="60" height="60"/></clipPath><clipPath id="q3'+u+'"><rect x="-10" y="54" width="60" height="60"/></clipPath>':'';
@@ -2304,18 +2302,38 @@ function emblemSVG(cls,style,u,pieces){const g=(x)=>x.split("#eg2").join("#eg2"+
  const rays='<g class="shoot">'+Array.from({length:16},(_,i)=>{const a=i*Math.PI/8+Math.PI/16,L=i%2?62:76;return '<line pathLength="100" style="--k:'+i+'" x1="'+(50+Math.sin(a)*24).toFixed(1)+'" y1="'+(54-Math.cos(a)*24).toFixed(1)+'" x2="'+(50+Math.sin(a)*L).toFixed(1)+'" y2="'+(54-Math.cos(a)*L).toFixed(1)+'" stroke="#fff6c0" stroke-width="'+(i%2?1:1.5)+'" stroke-linecap="round"/>'}).join("")+'</g>';
  const mid=g('<circle cx="50" cy="54" r="47" fill="none" stroke="#ffe27a" stroke-width="1" stroke-opacity=".6"/><circle cx="50" cy="54" r="40" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="1 6" stroke-linecap="round"/><g class="spin"><path fill="#ffe27a" fill-opacity=".85" d="M50 54 L47 6 L53 6Z M50 54 L94 51 L94 57Z M50 54 L53 102 L47 102Z M50 54 L6 57 L6 51Z"/><path fill="#fff6c0" fill-opacity=".55" d="M50 54 L82 20 L84 22Z M50 54 L84 86 L82 88Z M50 54 L18 88 L16 86Z M50 54 L16 22 L18 20Z"/></g>'),tail=g('<path fill="url(#eg2)" stroke="#fff" stroke-width="1" stroke-linejoin="round" d="M50 34 C51 48 56 53 70 54 C56 55 51 60 50 74 C49 60 44 55 30 54 C44 53 49 48 50 34Z" opacity=".95"/><circle cx="50" cy="54" r="4" fill="#fff"/>');
  return '<svg class="'+cls+'" style="'+style+'" viewBox="0 4 100 100" aria-hidden="true">'+head+(pieces?'<g class="c">'+mid+'</g>':mid)+rays+star+(pieces?'<g class="c">'+tail+'</g>':tail)+'</svg>'}
+// Hundreds of shards spray into the little gold star, which swells and brightens until it bursts into light.
+function starStorm(el,boom){const cv=el.querySelector("canvas"),c=cv.getContext("2d"),d=Math.min(2,devicePixelRatio||1),w=innerWidth,h=innerHeight,cx=w/2,cy=h/2,U=Math.min(w,h)*.0066,far=Math.hypot(w,h)*.55,N=lean?260:620,R=rng(77);
+ cv.width=w*d;cv.height=h*d;c.scale(d,d);
+ const sprite=(a,b)=>{const q=document.createElement("canvas");q.width=40;q.height=64;const k=q.getContext("2d"),g=k.createLinearGradient(0,0,40,64);g.addColorStop(0,a);g.addColorStop(1,b);k.fillStyle=g;k.strokeStyle="#fff";k.lineWidth=3;k.lineJoin="round";k.beginPath();k.moveTo(20,2);k.lineTo(37,24);k.lineTo(20,62);k.lineTo(3,24);k.closePath();k.fill();k.stroke();k.fillStyle="#fffc";k.beginPath();k.moveTo(20,2);k.lineTo(20,62);k.lineTo(3,24);k.fill();return q};
+ const kinds=[sprite("#fff6c0","#ffb42e"),sprite("#ffe27a","#ff8a1f"),sprite("#ffffff","#ffd86a")];
+ const glow=document.createElement("canvas");glow.width=glow.height=256;{const k=glow.getContext("2d"),g=k.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,"#fff");g.addColorStop(.18,"#fff2b0dd");g.addColorStop(.5,"#ffb42e55");g.addColorStop(1,"#ff9f2e00");k.fillStyle=g;k.fillRect(0,0,256,256)}
+ const shards=Array.from({length:N},(_,i)=>{const at=.1+(boom-1.15)*Math.sqrt(i/N);return{at,dur:.65+R()*.3,a:(i%7)*.898+at*1.5+R()*.45,r:far*(.85+R()*.3),z:.55+R()*.75,k:i%3}});
+ const sparks=Array.from({length:lean?120:320},(_,i)=>({a:R()*6.283,v:(.25+R())*far*1.5,z:.4+R()*.9,k:i%3,spin:R()*6}));
+ const rays=(t,alpha,len,count)=>{c.save();c.translate(cx,cy);c.rotate(t*.22);c.globalAlpha=alpha;c.fillStyle="#ffe9a0";for(let i=0;i<count;i++){const a=i*6.283/count,wd=i%2?.035:.07,L=len*(i%3?.72:1);c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a-wd)*L,Math.sin(a-wd)*L);c.lineTo(Math.cos(a+wd)*L,Math.sin(a+wd)*L);c.fill()}c.restore()};
+ const blit=(img,x,y,sw,sh,rot,alpha)=>{c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha=alpha;c.drawImage(img,-sw/2,-sh/2,sw,sh);c.restore()};
+ const pos=(q,u)=>{const r=q.r*(1-u*u*(.45+.55*u)),a=q.a+2.1*u*Math.sqrt(u);return[cx+Math.cos(a)*r,cy+Math.sin(a)*r*.82,a]};
+ let t0=0;const frame=now=>{if(!el.isConnected)return;t0||=now;const t=(now-t0)/1000;c.clearRect(0,0,w,h);c.globalCompositeOperation="lighter";
+  if(t<boom){let hit=0,pulse=0;for(const q of shards){const u=(t-q.at)/q.dur;if(u>=1){hit++;if(u<1.18)pulse++}}
+   const fill=hit/N,shake=fill*fill*5*U/3,x=cx+Math.sin(t*71)*shake,y=cy+Math.cos(t*83)*shake;
+   rays(t,fill*.3,far*(.3+.7*fill),18);const G=U*(30+95*fill+Math.min(30,pulse*1.4));blit(glow,x,y,G*2,G*2,0,.35+.65*fill);
+   c.lineCap="round";for(const q of shards){const u=(t-q.at)/q.dur;if(u<0||u>=1)continue;const[px,py,a]=pos(q,u),[ox,oy]=pos(q,Math.max(0,u-.11));c.globalAlpha=Math.min(1,u*4)*.55;c.strokeStyle=q.k===2?"#fff":"#ffc64a";c.lineWidth=U*1.1*q.z;c.beginPath();c.moveTo(ox,oy);c.lineTo(px,py);c.stroke();
+    const sz=U*q.z*(1.15-.5*u);blit(kinds[q.k],px,py,sz*7,sz*11,Math.atan2(py-oy,px-ox)+1.571,Math.min(1,u*5))}
+   c.globalCompositeOperation="source-over";const sink=Math.max(0,(t-boom+.28)/.28),sz=U*(.42+.55*fill+Math.min(.1,pulse*.006))*(1-.45*sink);c.save();c.globalAlpha=Math.min(1,t*3);c.translate(x,y);c.scale(sz,sz);goldStar(c);c.restore();
+   c.globalCompositeOperation="lighter";const Q=U*(14+34*fill);blit(glow,x,y,Q*2,Q*2,0,fill*.9)}
+  else{const b=t-boom;rays(t,Math.max(.14,.75-b*.45),far*1.3,24);const G=U*Math.max(48,190-b*110);blit(glow,cx,cy,G*2,G*2,0,Math.max(.55,1-b*.3));
+   for(let i=0;i<4;i++){const k=(b-i*.13)/1.1;if(k>0&&k<1){c.globalAlpha=(1-k)*.9;c.strokeStyle=i%2?"#fff":"#ffd04a";c.lineWidth=U*7*(1-k)+1;c.beginPath();c.arc(cx,cy,far*(1-Math.pow(1-k,3)),0,6.283);c.stroke()}}
+   if(b<2.2)for(const q of sparks){const r=q.v*(1-Math.exp(-b*2.1))/2.1,sz=U*q.z;blit(kinds[q.k],cx+Math.cos(q.a)*r,cy+Math.sin(q.a)*r+b*b*U*9,sz*4.5,sz*7,q.spin+b*3,Math.max(0,1-b/2.2))}
+   if(b<.7){c.globalAlpha=Math.pow(1-b/.7,2);c.fillStyle="#fffbe8";c.fillRect(0,0,w,h)}}
+  requestAnimationFrame(frame)};requestAnimationFrame(frame)}
 function finaleScene(done){const all=eggs.size>=EGG_LEVELS;
  // The boom lands on the high point of the victory song, ten seconds in; the song starts when the boss collapses.
- const d=all?.6:0,boom=5.1+d,hue=["#ffb45e","#8fd8ff","#6dffd0","#ff6a4a","#ff8fe6","#b58cff"],n=v=>v.toFixed(2);
- const bands=hue.map((c,k)=>'<rect class="bd" style="animation-delay:'+n(1.25+d+k*.6)+'s" x="10" y="'+(82-14*k)+'" width="80" height="14.4" fill="'+c+'"/>').join("");
- const hollow='<g class="hol"><path d="'+EMB_STAR+'" fill="#1b0b3a" stroke="#000" stroke-opacity=".5" stroke-width="5" stroke-linejoin="round"/><g clip-path="url(#hc)">'+bands+'<path class="bd" style="animation-delay:'+n(1.25+d)+'s" fill="#fff" fill-opacity=".38" d="M50 54 L50 6 L4 54Z M50 54 L94 54 L50 100Z"/></g><path d="'+STAR_CRACKS+'" fill="none" stroke="#ffd04a" stroke-width="1" stroke-linejoin="round"/><path d="'+EMB_STAR+'" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></g>';
- const waves=hue.map((c,k)=>'<circle class="wr" style="animation-delay:'+n(1.25+d+k*.6)+'s;--to:'+n(1.5+k*.22)+'" cx="50" cy="54" r="34" fill="none" stroke="'+c+'" stroke-width="'+n(1.2+k*.45)+'"/>').join("");
- const sh=Array.from({length:SHARDS_NEEDED},(_,i)=>{const k=i/3|0,a=i*2.399,r=120+(i%3)*18,x=Math.cos(a)*r,y=Math.sin(a)*r*.62;const g=(lag,op,sc)=>'<g class="sh" style="animation-delay:'+n(.4+d+k*.6+(i%3)*.07+lag)+'s;--dx:'+Math.round(x)+'px;--dy:'+Math.round(y)+'px;--mx:'+Math.round(-y*.55)+'px;--my:'+Math.round(x*.4)+'px"><g opacity="'+op+'" transform="translate(50 54) scale('+sc+') translate(-50 -54)"><path fill="'+hue[k]+'" stroke="#fff" stroke-width="1" stroke-linejoin="round" d="M45 54 L50 46 L55 54 L50 62 Z"/><path fill="#fff" d="M50 46 L52 54 L50 54Z"/></g></g>';return g(.12,.18,.5)+g(.06,.4,.75)+g(0,1,1)}).join("");
+ const boom=5.1+(all?.6:0),n=v=>v.toFixed(2);
  const spk='<g class="orb">'+Array.from({length:8},(_,i)=>{const a=i*Math.PI/4+Math.PI/8,x=50+Math.cos(a)*57,y=54+Math.sin(a)*57;return '<path fill="'+(i%2?'#fff':'#ffe27a')+'" d="M'+x.toFixed(1)+' '+(y-4).toFixed(1)+' L'+(x+1.1).toFixed(1)+' '+(y-1.1).toFixed(1)+' L'+(x+4).toFixed(1)+' '+y.toFixed(1)+' L'+(x+1.1).toFixed(1)+' '+(y+1.1).toFixed(1)+' L'+x.toFixed(1)+' '+(y+4).toFixed(1)+' L'+(x-1.1).toFixed(1)+' '+(y+1.1).toFixed(1)+' L'+(x-4).toFixed(1)+' '+y.toFixed(1)+' L'+(x-1.1).toFixed(1)+' '+(y-1.1).toFixed(1)+'Z"/>'}).join("")+'</g>';
  const el=document.createElement("div");el.id="finale";
  el.style.setProperty("--boom",n(boom)+"s");
- el.innerHTML=emblemSVG('emblem fe','','f').replace('</defs>','<clipPath id="hc"><path d="'+EMB_STAR+'"/></clipPath></defs>'+hollow+'<g class="full">').replace('</svg>','</g>'+waves+sh+spk+'</svg>')+'<div class="skip">'+(TOUCH?"TAP":"CLICK")+' TO CONTINUE</div><div class="flash"></div>'+[0,1,2].map(k=>'<i class="rg" style="--k:'+k+'"></i>').join("")+Array.from({length:26},(_,i)=>'<i class="cf" style="left:'+((i*37+11)%100)+'%;width:'+(7+i%4*3)+'px;height:'+(7+i%4*3)+'px;background:'+["#ffe27a","#fff3c8","#ffb42e","#ffffff"][i%4]+';animation-duration:'+(3.6+i%5*.7)+'s;animation-delay:'+n(boom+.2+i*.08)+'s"></i>').join("");
- document.body.appendChild(el);const panel=$("#overlay .panel"),em=panel&&panel.querySelector(".emblem"),svg=el.querySelector("svg");let fin=false;
+ el.innerHTML='<canvas></canvas>'+emblemSVG('emblem fe','','f').replace('</defs>','</defs><g class="full">').replace('</svg>','</g>'+spk+'</svg>')+'<div class="skip">'+(TOUCH?"TAP":"CLICK")+' TO CONTINUE</div><div class="flash"></div>'+[0,1,2].map(k=>'<i class="rg" style="--k:'+k+'"></i>').join("")+Array.from({length:26},(_,i)=>'<i class="cf" style="left:'+((i*37+11)%100)+'%;width:'+(7+i%4*3)+'px;height:'+(7+i%4*3)+'px;background:'+["#ffe27a","#fff3c8","#ffb42e","#ffffff"][i%4]+';animation-duration:'+(3.6+i%5*.7)+'s;animation-delay:'+n(boom+.2+i*.08)+'s"></i>').join("");
+ document.body.appendChild(el);if(!reduced.matches)starStorm(el,boom);const panel=$("#overlay .panel"),em=panel&&panel.querySelector(".emblem"),svg=el.querySelector("svg");let fin=false;
  // The finished star shrinks down onto the emblem above the AMELYNE logo, and the panel pops up as it moves.
  const land=()=>{if(fin)return;fin=true;const S=svg.getBoundingClientRect(),T=em?em.getBoundingClientRect():null,ok=T&&Math.min(T.width,T.height)>4;
   panel?.classList.add("lh");panel?.classList.remove("hold");panel?.classList.add("pop");
@@ -2400,7 +2418,7 @@ function nextLevel(){
  visualFx("level");sfx("level");
  const keep={chain:player.chain,boost:player.boost,stomped:player.stomped},restore=()=>Object.assign(player,keep);
  if(homeLevel>=0){const speed=player.vx;travel(level+1);player.vx=speed;restore();return}
- if(practice>=0){practiceDone();return}rewardStage();let cleared=level+1,speed=player.vx;split(cleared);saveProg();level++;noteReached();shards=0;initLevel();restore();if(boss&&player.chain)player.boost=3370; // the arena always opens with the same speed time
+ if(practice>=0){practiceDone();return}rewardStage();let cleared=level+1,speed=player.vx;split(cleared);saveProg();level++;noteReached();shards=0;initLevel();restore();if(player.chain)player.boost=upgrades.chain?CHAIN_MS_UP:CHAIN_MS;if(boss&&player.chain)player.boost=3370; // the arena always opens with the same speed time
  let reward=null;
  if(level===1 && upgrades.jumps<2){upgrades.jumps=2;reward={icon:"✦",title:"DOUBLE JUMP",hint:"Jump again in mid-air."}}
  if(level===5 && upgrades.spell<1){upgrades.spell=1;reward={icon:"✧",title:"QUICK LIGHT",hint:"Light bolts travel faster, reach farther and deal more damage. Fire more rapidly."}}

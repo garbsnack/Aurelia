@@ -27,7 +27,7 @@ async function main(){
    check(roster.every(e=>allowed.includes(e.type)),'chapter')
    if(i===1)check(!enemies.some(e=>e.flying),'no flyers on the first level')
    if(i<3)check(!roster.some(e=>e.fierce),'no upgraded monsters yet')
-   if(i<13)check(!roster.some(e=>e.fierce&&e.type===2),'upgraded fire starts in the lava')
+   if(i<13&&i!==12)check(!roster.some(e=>e.fierce&&e.type===2),'upgraded fire starts in the lava')
    if(i<=20){
     const stomp=roster.filter(e=>e.canStomp).length/roster.length
     check(i<5?stomp===1:i<17?stomp>=.35&&stomp<=.7:stomp>=.1,'mix '+stomp.toFixed(2))
