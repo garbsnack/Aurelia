@@ -195,3 +195,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V156: left/right pad wider (200 → 250 px on phones).
 - V157: levels 5-6 plain purple jellies replaced by blue (all jellies there are blue).
 - V159: V158 reverted at Jonas's request (level 12 has its 4 blue jellies again).
+- V160: eldmonster siktar bara när de kan träffa; vanliga siktar alltid 1 s före skott, uppgraderade 0,42 s.
