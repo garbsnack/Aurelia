@@ -194,3 +194,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V155: monster totals never decrease (5,8,9,11,12,13,14,15,15,16,17,18,18,19,20,20,21,22,23,23,24,24,25), upgraded shares as V154. Touch hitbox follows the body (bodyReach 40-52, was 34-37), stomp needs feet above the monster's middle. All 23 levels verified nonstop and unhurt (/tmp beam run).
 - V156: left/right pad wider (200 → 250 px on phones).
 - V157: levels 5-6 plain purple jellies replaced by blue (all jellies there are blue).
+- V158: level 12 blue (ice) jellies replaced by upgraded fire and thorn; no frost-looking monster in the fire chapters.
