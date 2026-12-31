@@ -24,7 +24,7 @@ async function main(){
    // purple and fire are stomped; frost and thorn have spikes
    const allowed=i<5?[0]:i<9?[0,1]:i<12?[2,3]:i<13?[2,3,4]:i<17?[2,3,4]:i<21?[0,1,2,3,4]:[2,4,5]
    const roster=enemies.filter(e=>!e.step)
-   check(roster.every(e=>allowed.includes(e.type)||(i>=21&&e.skin==='elite')),'chapter')
+   check(roster.every(e=>allowed.includes(e.type)||(i>=21&&e.skin==='elite')||(i===12&&e.skin==='ice')),'chapter')
    if(i===1)check(!enemies.some(e=>e.flying),'no flyers on the first level')
    if(i<3)check(!roster.some(e=>e.fierce),'no upgraded monsters yet')
    if(i<13&&i!==12)check(!roster.some(e=>e.fierce&&e.type===2),'upgraded fire starts in the lava')

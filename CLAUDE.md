@@ -189,3 +189,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V150: star emblem above the title removed from the start menu (end panel keeps it).
 - V151: start panel is as wide as its content (24px sides) instead of 500/560px.
 - V152: start panel sound button bottom right; TAP TO BEGIN centred between the divider and the panel bottom.
+- V153: level 3 monsters half purple, half red (5/5); level 12: four ground upgraded fire monsters replaced by upgraded blue jellies (check.cjs allows them there).
