@@ -186,3 +186,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V147: title redrawn as inline SVG after the cover (crown, gold Cinzel with larger swashed A and E, divider) on start and end panel; the small emblem above the start title is hidden. Jonas: draw it, do not cut and paste raster art.
 - V148: reverted V147 (Jonas asked only for the crown): original title, colours, divider and emblem back; only .kcrown's shape is the cover crown, same size and gradient.
 - V149: crown uses the title's gradient and shadow.
+- V150: star emblem above the title removed from the start menu (end panel keeps it).
