@@ -188,3 +188,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V149: crown uses the title's gradient and shadow.
 - V150: star emblem above the title removed from the start menu (end panel keeps it).
 - V151: start panel is as wide as its content (24px sides) instead of 500/560px.
+- V152: start panel sound button bottom right; TAP TO BEGIN centred between the divider and the panel bottom.
