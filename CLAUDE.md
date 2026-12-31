@@ -185,3 +185,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V146: Hollow Star holds only the cover star's inner core (CORE_ART, recoloured to goldStar's palette) at spawn, in its chest and at death; the finale joins the core into the unchanged goldStar. Cracked/broken star code removed.
 - V147: title redrawn as inline SVG after the cover (crown, gold Cinzel with larger swashed A and E, divider) on start and end panel; the small emblem above the start title is hidden. Jonas: draw it, do not cut and paste raster art.
 - V148: reverted V147 (Jonas asked only for the crown): original title, colours, divider and emblem back; only .kcrown's shape is the cover crown, same size and gradient.
+- V149: crown uses the title's gradient and shadow.
