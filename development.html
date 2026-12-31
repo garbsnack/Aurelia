@@ -1187,7 +1187,7 @@ const SONGS=["dawn","moon","comet","ember","dream","void"];
 const rec={buf:{},busy:{},bad:{},live:[],gain:null,key:"",pos:0,at:0,boss:null,ph:-1};
 const BEAT4=4*60/148,BOSS_SET=["boss-intro","boss-1","boss-12","boss-2","boss-23","boss-3","victory"],BOSS_LEN={"menu":60,"boss-intro":2.2,"boss-1":96*60/148,"boss-2":128*60/148,"boss-3":96*60/148};
 // V139: every chapter song loops [start,end] seconds on bar lines (the crossfade is baked into the file); the intro only plays the first time.
-const LOOP={dawn:[11.25,204.107143],moon:[32.727273,229.090909],comet:[22.702703,230.27027],ember:[5.625,148.125],dream:[4.615385,235.384615],void:[88.421053,214.736842],gold:[25.714286,174.285714]};
+const LOOP={dawn:[11.25,204.107143],moon:[32.727273,229.090909],comet:[22.702703,230.27027],ember:[5.625,163.125],dream:[4.615385,235.384615],void:[88.421053,214.736842],gold:[25.714286,174.285714]};
 const recWrap=(n,p)=>{const l=LOOP[n];return l?p<l[1]?p:l[0]+(p-l[0])%(l[1]-l[0]):p%(BOSS_LEN[n]||rec.buf[n].duration)};
 function recLoad(n){if(rec.buf[n]||rec.busy[n]||rec.bad[n]||!audio)return;rec.busy[n]=true;fetch("music/"+n+".mp3").then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>audio.decodeAudioData(a,ok,no)?.catch(no))).then(b=>{rec.buf[n]=b}).catch(()=>{rec.bad[n]=true}).finally(()=>{rec.busy[n]=false})}
 function recLevel(){return sound?.46*prefs.music/100:0}
