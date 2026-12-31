@@ -32,7 +32,7 @@ async function main(){
     const stomp=roster.filter(e=>e.canStomp).length/roster.length
     check(i<5?stomp===1:i<17?stomp>=.35&&stomp<=.7:stomp>=.1,'mix '+stomp.toFixed(2))
    }
-   if(i>16&&i<21)check(roster.every(e=>e.fierce||e.armored),'only upgraded monsters and armour in Dreamdrift')
+   if(i===20)check(roster.every(e=>e.fierce||e.armored),'only upgraded monsters and armour at the end of Dreamdrift')
    let streak=0
    for(const e of roster.slice().sort((a,b)=>a.baseX-b.baseX)){
     streak=e.canStomp?0:streak+1

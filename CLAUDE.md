@@ -190,3 +190,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V151: start panel is as wide as its content (24px sides) instead of 500/560px.
 - V152: start panel sound button bottom right; TAP TO BEGIN centred between the divider and the panel bottom.
 - V153: level 3 monsters half purple, half red (5/5); level 12: four ground upgraded fire monsters replaced by upgraded blue jellies (check.cjs allows them there).
+- V154: upgraded share balanced per level (guards counted; normal armour before ch.5 excluded): K2 25/47/71/100, K3 0/25/60/100, K4 38/57/78/100, K5 42/59/83/100, K6 50/70/100. Every monster debuts normal (ghosts normal on 21). Ghosts: normal lila L21, red horned one shot L22, black crowned 3-shot fan L23. All 23 levels verified nonstop (/tmp beam run).
