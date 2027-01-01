@@ -1185,7 +1185,8 @@ function goldTune(now){musicDue=now+230;const st=musicStep%8,bar=Math.floor(musi
 // (file://, offline) and for the start menu. The boss has an intro, one loop per phase and a transition between phases.
 const SONGS=["dawn","moon","comet","ember","dream","void"];
 const rec={buf:{},busy:{},bad:{},live:[],gain:null,key:"",pos:0,at:0,boss:null,ph:-1};
-const BOSS_LEAD={2:1.875,3:1.5},BOSS_SET=["boss-intro","boss-1","boss-12","boss-2","boss-23","boss-3","victory"],BOSS_LEN={"menu":60,"boss-intro":2.2,"boss-1":30,"boss-2":45,"boss-3":24};
+// V167: the whole fight is one song (152 bpm). The entrance animation follows the intro: the star breaks out on bar two, roars on the last bar and the fight starts on the drop.
+const BOSS_BAR=1.578947,INTRO_MS=7217,APPEAR_MS=2478,SLAM_MS=5636,BOSS_PART={1:"boss-1",2:"boss-2",2.5:"boss-d",3:"boss-3"},BOSS_STING={2:"boss-12",2.5:"boss-2d",3:"boss-23"},BOSS_SET=["boss-intro","boss-1","boss-12","boss-2","boss-2d","boss-d","boss-23","boss-3","victory"],BOSS_LEN={"menu":60,"boss-intro":INTRO_MS/1000,"boss-1":16*BOSS_BAR,"boss-2":16*BOSS_BAR,"boss-d":16*BOSS_BAR,"boss-3":24*BOSS_BAR};
 // V139: every chapter song loops [start,end] seconds on bar lines (the crossfade is baked into the file); the intro only plays the first time.
 const LOOP={dawn:[11.25,204.107143],moon:[32.727273,229.090909],comet:[22.702703,230.27027],ember:[5.625,163.125],dream:[4.615385,235.384615],void:[88.421053,214.736842],gold:[25.714286,174.285714]};
 const recWrap=(n,p)=>{const l=LOOP[n];return l?p<l[1]?p:l[0]+(p-l[0])%(l[1]-l[0]):p%(BOSS_LEN[n]||rec.buf[n].duration)};
@@ -1206,14 +1207,15 @@ function recBoss(){const b=boss;if(BOSS_SET.some(n=>rec.bad[n]))return false;BOS
  // the recorded ending: one take from the collapse, through the returning star, into the victory screen
  if(b.s==="die"){if(rec.won!==b&&rec.buf.victory){recFade(1.2);rec.won=b;rec.key="boss";rec.at=0;rec.pos=0;recNode("victory",audio.currentTime+.02+(eggs.size>=EGG_LEVELS?.6:0),Math.min(2,b.st/1000),false);if(practice>=0){const v=rec.live[rec.live.length-1],t=audio.currentTime;v.g.gain.setValueAtTime(1,t+8);v.g.gain.linearRampToValueAtTime(0,t+10);v.src.stop(t+10.1)}}else if(!rec.buf.victory&&rec.live.length){recFade(1.6);rec.at=0}return true}
  if(!BOSS_SET.every(n=>rec.buf[n]))return true;
- const now=audio.currentTime+.02,fresh=rec.boss!==b,ph=b.ph;
- if(fresh&&rec.key==="boss"&&rec.live.length){rec.boss=b;return true}
+ const now=audio.currentTime+.02,fresh=rec.boss!==b,ph=b.ph===2&&(b.s==="rune"||b.s==="daze")?2.5:b.ph; // 2.5 is the dash part
+ if(fresh&&b.s!=="intro"&&rec.key==="boss"&&rec.live.length){rec.boss=b;return true}
  if(ph===0&&!fresh&&rec.live.length&&rec.ph>=1)return true;
- if(fresh||!rec.live.length||(ph!==rec.ph&&rec.ph>=1&&ph!==rec.ph+1&&ph>=1&&ph<=3)){
+ if(!fresh&&rec.live.length&&rec.ph>=1&&ph>rec.ph&&ph<=3){recFade(.09);recNode(BOSS_STING[ph],now,0,false);recNode(BOSS_PART[ph],now+BOSS_BAR,0,true)}
+ else if(fresh||!rec.live.length||(ph!==rec.ph&&rec.ph>=1&&ph>=1&&ph<=3)){
   if(fresh||rec.live.length)recFade(.3);
-  if(ph===0){const at=Math.min(2.19,b.st/1000);recNode("boss-intro",now,at,false);recNode("boss-1",now+2.2-at,0,true)}
-  else recNode("boss-"+Math.min(3,ph),now,!fresh&&rec.ph===ph?rec.pos:0,true)
- }else if(ph!==rec.ph&&rec.ph>=1&&ph<=3){recFade(.09);recNode("boss-"+(ph-1)+ph,now,0,false);recNode("boss-"+ph,now+BOSS_LEAD[ph],0,true)}
+  if(ph===0){const len=INTRO_MS/1000,at=Math.min(len-.01,b.st/1000);recNode("boss-intro",now,at,false);recNode("boss-1",now+len-at,0,true)}
+  else recNode(BOSS_PART[Math.min(3,ph)],now,!fresh&&rec.ph===ph?rec.pos:0,true)
+ }
  rec.boss=b;rec.ph=ph;rec.key="boss";recKeep(BOSS_SET);return true}
 // Returns true when the recorded music handles this moment, false to let the synth play.
 function recTick(menu){
@@ -1604,7 +1606,7 @@ function drawHero(){let x=player.x-camera,y=player.y;ctx.save();if(player.hurt>0
  ctx.fillStyle="#ffffff66";ctx.beginPath();ctx.ellipse(0,13,11,8,0,0,7);ctx.fill();
  ctx.fillStyle="#ff8fcf88";for(const sd of[-1,1]){ctx.beginPath();ctx.ellipse(sd*14,6,4.2,2.8,0,0,7);ctx.fill()}
  // battle face: eases in when she meets the boss
- const mad=boss&&boss.s!=="die"?Math.min(1,(boss.s==="intro"?Math.max(0,boss.st-750)/450:1)):0;
+ const mad=boss&&boss.s!=="die"?Math.min(1,(boss.s==="intro"?Math.max(0,boss.st-APPEAR_MS)/450:1)):0;
  if(mad){ctx.save();ctx.beginPath();const lift=(1-mad)*4;ctx.moveTo(-18,-8.6-lift);ctx.lineTo(-3,-4.4-lift);ctx.lineTo(0,-4.4-lift);ctx.lineTo(3,-4.4-lift);ctx.lineTo(18,-8.6-lift);ctx.lineTo(18,20);ctx.lineTo(-18,20);ctx.closePath();ctx.clip()}
  // Blink and react to impacts
  if(player.hurt>0||worldTime%3400>3300){ctx.strokeStyle="#321544";ctx.lineWidth=3;for(const x of [-8,8]){ctx.beginPath();ctx.moveTo(x-3,-1);ctx.lineTo(x+3,-1);ctx.stroke()}}else
@@ -1938,7 +1940,7 @@ function bossVolley(){const b=boss;b.vol++;bsfx("orb");
 function bossBeams(xs,tele=900){for(const x of xs)boss.beams.push({x:Math.max(40,Math.min(boss.wd-40,x)),tele,act:380});bsfx("beam")}
 function updateBoss(dt){bossFx(dt);const b=boss,Wd=b.wd,fy=GATE_Y,fl=fy-12;b.t+=dt;if(b.hurt>0)b.hurt-=dt;if(b.sf>0)b.sf-=dt;if(b.shake>0)b.shake-=dt;if(b.flash>0)b.flash-=dt;
  const ease=(k,v,r)=>k+(v-k)*Math.min(1,dt*r),bob=(c,a,sp)=>c+Math.sin(b.t*.0009*sp)*a*.62+Math.sin(b.t*.0023*sp+1.7)*a*.38;
- if(b.s==="intro"){b.st+=dt;const was=b.st-dt;b.y=arenaY(.30);if(was<750&&b.st>=750){b.flash=260;b.shake=420;bsfx("tear");ring(b.x,b.y,"#ffffff",300,8,40);ring(b.x,b.y,"#ffe27a",440,6,55);addBurst(b.x,b.y,"#fff6c0",40);bossDebris(14,.36)}if(was<1800&&b.st>=1800){b.shake=600;bsfx("slam");bsfx("roar");b.roar=700;ring(b.x,b.y,"#b66bff",b.r*5,7,40)}if(b.st>=2200){b.ph=1;b.s="p1";b.shield=false;b.st=0;ring(b.x,b.y,"#ffffff",b.r*2.4,6)}}
+ if(b.s==="intro"){b.st+=dt;const was=b.st-dt;b.y=arenaY(.30);if(was<APPEAR_MS&&b.st>=APPEAR_MS){b.flash=260;b.shake=420;bsfx("tear");ring(b.x,b.y,"#ffffff",300,8,40);ring(b.x,b.y,"#ffe27a",440,6,55);addBurst(b.x,b.y,"#fff6c0",40);bossDebris(14,.36)}if(was<SLAM_MS&&b.st>=SLAM_MS){b.shake=600;bsfx("slam");bsfx("roar");b.roar=700;ring(b.x,b.y,"#b66bff",b.r*5,7,40)}if(b.st>=INTRO_MS){b.ph=1;b.s="p1";b.shield=false;b.st=0;ring(b.x,b.y,"#ffffff",b.r*2.4,6)}}
  else if(b.s==="shift"){b.st+=dt;b.x=ease(b.x,Wd/2,.006);b.y=ease(b.y,arenaY(.30),.006);if(b.st>=1700){b.st=0;b.fire=1400;b.nova=3600;b.slams=0;b.sweep=0;if(b.ph===2){b.s="track";b.shield=true}else{b.s="p3";b.shield=false}}}
  else if(b.s==="p1"){b.x=Wd/2+Math.sin(b.t*.0006)*Wd*.22;b.y=ease(b.y,bob(arenaY(.30),H*.17,1),.02);b.fire-=dt;if(b.fire<=0){b.cast=420;b.fire=b.hits<=12?1300:1600}if(b.cast>0){b.cast-=dt;if(b.cast<=0)bossVolley()}}
  else if(b.s==="track"){b.st+=dt;if(b.st<600)b.x=ease(b.x,player.x,.005);b.y=ease(b.y,arenaY(.26),.006);if(b.st>=1400){b.s="slam";b.st=0;bsfx("beam")}}
@@ -2011,8 +2013,8 @@ function bossSky(){const b=boss;if(!b||!b.sky)return;const c=b.sky,t=b.t;ctx.sav
  if(b.ph===3&&b.s!=="die"&&!lean&&!reduced.matches){const h=VIEW_H+200;ctx.lineCap="round";for(let i=0;i<16;i++){const u=(t*(.00033+(i%4)*.00006)+i*.173)%1,x=(i*211.3)%(W+300)-u*220,y=-VIEW_TOP-100+u*h,z=1+(i%3)*.5;ctx.globalAlpha=.55;ctx.strokeStyle="#ff6a2a";ctx.lineWidth=2.5*z;ctx.beginPath();ctx.moveTo(x+18*z,y-58*z);ctx.lineTo(x,y);ctx.stroke();ctx.fillStyle="#ffd27a";ctx.beginPath();ctx.arc(x,y,3*z,0,7);ctx.fill()}}
  ctx.restore()}
 // Entry: the screen darkens and the star shakes until it is torn apart.
-function bossEntryDark(b,x,y){const st=b.st,a=.74*Math.min(1,st/350)*(st<1800?1:Math.max(0,1-(st-1800)/400));ctx.save();ctx.fillStyle="rgba(3,0,14,"+a.toFixed(3)+")";ctx.fillRect(-60,-VIEW_TOP-60,W+120,VIEW_H+120);
- if(st<750){const p=st/750;ctx.shadowColor="#ffe27a";ctx.shadowBlur=GLOW*30;coreStar(x,y,1.15+1.05*p,b.t,50+p*50);ctx.shadowBlur=0}
+function bossEntryDark(b,x,y){const st=b.st,a=.74*Math.min(1,st/350)*(st<SLAM_MS?1:Math.max(0,1-(st-SLAM_MS)/400));ctx.save();ctx.fillStyle="rgba(3,0,14,"+a.toFixed(3)+")";ctx.fillRect(-60,-VIEW_TOP-60,W+120,VIEW_H+120);
+ if(st<APPEAR_MS){const p=st/APPEAR_MS;ctx.shadowColor="#ffe27a";ctx.shadowBlur=GLOW*30;coreStar(x,y,1.15+1.05*p,b.t,50+p*50);ctx.shadowBlur=0}
  ctx.restore()}
 function drawDebris(b){for(const q of b.debris||[]){ctx.save();ctx.translate(q.x-camera,q.y);ctx.rotate(q.a);ctx.globalAlpha=Math.min(1,q.life/500);ctx.fillStyle="#0b0322";ctx.strokeStyle=q.col;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-q.s,-q.s*.35);ctx.lineTo(q.s*.8,-q.s*.6);ctx.lineTo(q.s*.35,q.s*.75);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}}
 function bossFront(){const b=boss;if(!b)return;ctx.save();
@@ -2044,11 +2046,11 @@ function drawBoss(){const b=boss;if(!b)return;const t=b.t,ph=b.ph,R=b.r,fl=GATE_
  // void orbs
  const spr=orbSprite();for(const o of b.orbs){const ox=o.x-camera;if(ox<-30||ox>W+30)continue;const r=21+Math.sin(t*.02+o.ph)*2;ctx.drawImage(spr,ox-r,o.y-r,r*2,r*2)}
  if(b.charge>0&&ph===3){ctx.save();const p=1-b.charge/1100;ctx.strokeStyle="#ff6ad5";for(let i=0;i<3;i++){const u=(p*2+i/3)%1;ctx.globalAlpha=u;ctx.lineWidth=2+u*5;ctx.beginPath();ctx.arc(x,y,R+(1-u)*190,0,7);ctx.stroke()}ctx.restore()}
- drawDebris(b);if(b.s==="intro"){bossEntryDark(b,x,y);if(b.st<750)return}
+ drawDebris(b);if(b.s==="intro"){bossEntryDark(b,x,y);if(b.st<APPEAR_MS)return}
  bossAura(b,x,y-(b.s==="die"?Math.max(0,Math.min(1,(b.st-2500)/1400))*90:0));if(dieF>=1){bossStar(b,x,y);return}
  const pc=ph>=3?["#ffd0c0","#ff2a2a","#4a0508"]:ph===2?["#ffb0c8","#ff3d7a","#3a0620"]:["#c8a6ff","#8a4cff","#1a0840"];
  ctx.save();ctx.translate(x,y);ctx.globalAlpha=1-dieF;if(b.s==="die"&&!reduced.matches)ctx.translate(Math.sin(t*.09)*3,Math.cos(t*.11)*3);
- const grow=b.s==="intro"?(q=>1+2.7*Math.pow(q-1,3)+1.7*Math.pow(q-1,2))(Math.min(1,(b.st-750)/1050)):b.s==="die"?1+(b.st>=1800?.18:b.st>=1100?.09:0):1,pulse=(b.hurt>0?1.05:1)*Math.max(.01,grow*(b.roar>0?1+.07*Math.sin(Math.min(1,b.roar/950)*3.1416):1));ctx.scale(pulse,pulse);
+ const grow=b.s==="intro"?(q=>1+2.7*Math.pow(q-1,3)+1.7*Math.pow(q-1,2))(Math.min(1,(b.st-APPEAR_MS)/(SLAM_MS-APPEAR_MS))):b.s==="die"?1+(b.st>=1800?.18:b.st>=1100?.09:0):1,pulse=(b.hurt>0?1.05:1)*Math.max(.01,grow*(b.roar>0?1+.07*Math.sin(Math.min(1,b.roar/950)*3.1416):1));ctx.scale(pulse,pulse);
  // aura
  let g=ctx.createRadialGradient(0,0,R*.6,0,0,R*2.2);g.addColorStop(0,pc[1]+"55");g.addColorStop(1,pc[1]+"00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R*2.2,0,7);ctx.fill();
  // dimensional rings

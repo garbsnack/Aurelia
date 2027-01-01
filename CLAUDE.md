@@ -202,3 +202,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V164: lila spökena skjuter (ett långsamt skott), inga horn på spökena, färre diamantpansar på bana 21 (2), aldrig två pansar på samma plattform.
 - V165: touchknapparna 8 px högre, hopp/dash/skjut 24 px längre in; ägg 4/12/23, hjärtan 15/18 och några shards lyfta så inget går bakom knapparna.
 - V166: new boss music from the user's Treblo tracks (p1 Black Hole 128 bpm 30s, p2 Event Horizon Siege 45s, p3 Singularity Massacre 160 bpm 24s) with fixed-tone choir added in each track's chords (build script outside repo). Transition length per phase in BOSS_LEAD.
+- V167: the whole boss fight is one song (Cosmic Annihilation, 152 bpm): approved 7.2 s intro (INTRO_MS), entrance animation timed to it (APPEAR_MS bar 2, SLAM_MS last bar, fight on the drop), parts boss-1/2/d/3 (own music for the dash part) with one-bar stings; a retried fight restarts the intro. Build script outside repo.
