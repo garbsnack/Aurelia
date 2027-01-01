@@ -77,12 +77,12 @@ canvas{position:absolute;inset:0 0 auto;width:100%;height:100%;display:block}but
 #touch{position:fixed!important;inset:auto 0 0 0!important;width:100vw!important;height:0!important;padding:0!important;overflow:visible!important;pointer-events:none!important;z-index:5000!important}#directionPad{position:fixed!important;left:max(6px,calc(env(safe-area-inset-left) - 34px))!important;right:auto!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;margin:0!important;transform:none!important;pointer-events:auto!important}#rightActions{position:fixed!important;right:max(6px,calc(env(safe-area-inset-right) - 34px))!important;left:auto!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;margin:0!important;transform:none!important;gap:6px!important;pointer-events:auto!important}
 /* Low buttons that stay under everything in the level; the touch area reaches far above each of them. */
 html body #directionPad,html body #rightActions{bottom:calc(2px + env(safe-area-inset-bottom)*.25)!important}
-html body #rightActions{gap:2px!important}
-html body #touch #directionPad{width:250px!important;height:48px!important;border-radius:16px!important}
+html body #rightActions{gap:2px!important;right:max(30px,calc(env(safe-area-inset-right) - 10px))!important}
+html body #touch #directionPad{width:250px!important;height:56px!important;border-radius:16px!important}
 html #directionPad #left{border-radius:14px 0 0 14px!important}html #directionPad #right{border-radius:0 14px 14px 0!important}
-html body #rightActions #dash{width:72px!important;height:48px!important;border-radius:24px!important}
-html body #rightActions #jump{width:90px!important;height:50px!important;border-radius:25px!important}
-html body #rightActions #spell{width:76px!important;height:48px!important;border-radius:24px!important}
+html body #rightActions #dash{width:72px!important;height:56px!important;border-radius:28px!important}
+html body #rightActions #jump{width:90px!important;height:58px!important;border-radius:29px!important}
+html body #rightActions #spell{width:76px!important;height:56px!important;border-radius:28px!important}
 html #rightActions .control,html #rightActions #spell{font-size:19px;gap:1px!important}
 html #directionPad #left::before,html #directionPad #right::before{content:"";position:absolute;inset:-72px 0 -16px 0}
 html #directionPad #left::before{left:-12px}html #directionPad #right::before{right:-12px}
@@ -652,7 +652,7 @@ const SHARD_TABLE=[
 [200,294,334,294,476,134,610,79,813,80,947,106,1132,292,1266,137,1399,155,1533,135,1667,124,1800,283,1937,186,2067,172,2201,104,2334,34,2501,179,2635,124],
 [200,170,358,287,516,239,674,270,829,276,1059,276,1272,42,1390,121,1548,-74,1733,22,1891,9,2070,91,2292,67,2450,63,2608,187,2760,433,2923,245,3084,360],
 [200,170,352,275,504,338,656,312,807,292,971,309,1111,107,1263,227,1415,315,1566,390,1885,306,2037,183,2189,329,2341,228,2511,295,2644,453,2917,406,3069,303],
-[200,294,364,168,528,280,701,172,865,168,1029,213,1202,128,1399,337,1521,482,1685,465,1849,353,2013,319,2177,423,2435,406,2599,222,2829,308,3157,124,3321,39],
+[200,294,364,168,528,280,701,172,865,168,1029,213,1202,128,1399,337,1521,462,1685,465,1849,353,2013,319,2177,423,2435,406,2599,222,2829,308,3157,124,3321,39],
 [200,170,370,315,540,196,710,13,880,64,1065,202,1235,188,1466,206,1636,31,1843,337,2013,219,2216,112,2353,296,2681,335,2933,122,3103,-57,3309,221,3443,343],
 [200,193,464,454,762,323,971,250,1181,209,1518,153,1727,175,1937,140,2146,150,2368,157,2577,-81,2787,-101,2996,107,3206,321,3461,312,3670,289,3880,172,4032,334],
 [200,294,419,183,701,192,947,82,1175,345,1445,276,1691,75,1988,315,2295,-23,2480,66,2726,22,2972,169,3218,305,3464,296,3710,94,3956,86,4202,90,4448,219],
@@ -660,13 +660,13 @@ const SHARD_TABLE=[
 [200,294,440,180,619,159,829,176,1132,334,1284,222,1494,166,1739,348,1912,208,2122,132,2331,167,2541,109,2750,87,2960,31,3182,8,3412,191,3643,134,3895,79],
 [200,294,365,294,557,304,721,184,886,204,1056,209,1270,132,1434,95,1599,116,1885,116,2266,42,2438,14,2701,42,3030,145,3273,206,3444,212,3674,251,3856,274],
 [200,212,429,123,660,109,889,95,1129,126,1294,-19,1653,306,1881,416,2195,322,2424,233,2655,183,2887,256,3187,117,3422,77,3653,399,4061,374,4409,236,4637,245],
-[349,262,611,211,883,364,1296,313,1558,312,1820,241,2085,366,2363,347,2624,477,2976,299,3257,294,3519,445,3782,297,4175,314,4436,459,4709,416,4970,431,5261,133],
+[349,262,611,211,883,364,1296,313,1558,312,1820,241,2085,366,2363,347,2624,462,2976,299,3257,294,3519,445,3782,297,4175,314,4436,459,4709,416,4970,431,5261,133],
 [200,174,438,137,678,113,1025,157,1264,229,1503,109,1842,143,2097,354,2338,292,2604,276,2987,186,3231,144,3587,248,3830,204,4068,227,4307,406,4546,407,4836,353],
 [200,139,365,129,529,240,708,316,874,343,1038,132,1370,87,1588,-9,1753,121,2195,382,2521,417,2774,357,2979,262,3106,296,3602,112,3774,84,4008,96,4215,119],
 [349,235,487,134,626,184,772,148,915,148,1156,280,1283,281,1436,136,2037,136,2193,137,2318,294,2858,366,3068,138,3275,139,3590,149,3830,181,4360,295,4500,286],
 [201,294,365,295,487,284,769,314,1182,229,1367,172,1744,122,1910,131,2117,131,2339,57,2613,-20,2933,78,3142,155,3305,168,3512,181,3915,257,4500,386,4664,300],
 [207,167,424,132,904,161,1104,194,1388,101,1588,224,1980,282,2179,284,2533,136,3031,164,3230,177,3432,386,3633,304,3881,210,4147,323,4439,211,4655,212,4894,368],
-[348,232,544,313,808,312,1195,258,1453,136,1683,470,1947,324,2324,204,2666,189,2888,339,3166,421,3393,224,3771,196,3993,27,4397,65,4617,371,4936,216,5183,180],
+[348,232,544,313,808,312,1195,258,1453,136,1683,464,1947,324,2324,204,2666,189,2888,339,3166,421,3393,224,3771,196,3993,27,4397,65,4617,371,4936,216,5183,180],
 [348,262,622,240,1073,155,1467,336,1734,330,1982,182,2273,297,2681,141,2948,122,3216,304,3484,263,3812,111,4086,328,4355,387,4622,197,4890,210,5160,396,5429,399],
 [202,294,514,208,831,78,1291,136,1795,46,2170,141,2485,36,2853,196,3179,258,3611,377,4103,431,4417,293,4715,277,5305,114,5603,23,5918,126,6231,118,6543,216],
 [202,294,531,173,836,74,1219,162,1683,193,1996,276,2409,276,2718,230,2989,307,3318,436,3830,279,4172,314,4647,343,5095,184,5539,47,5868,370,6195,425,6547,266]
@@ -683,15 +683,15 @@ const baseHp=t=>t===4?20:t===5?2:t===0?2:t===2?3:t===1?(level>=13?4:3):6;
 const FLY_HP=t=>t===0?1:t===2?3:level>=5?Math.max(t===1?4:6,dmgOf(level)+1):(t===1?4:6);
 // Optional first-visit routes. Only a visible shell requires a dash.
 const hunts={2:{clear:[[1920,480],[1865,375],[1975,375]],x:1921,y:30,fly:[[1829,100,"p"],[2013,100,"p"]]},
- 4:{clear:[[2735,490],[2660,385],[2810,385]],x:2521,y:500,fly:[[2371,490,"P"],[2671,490,"P"]]},
+ 4:{clear:[[2735,490],[2660,385],[2810,385]],x:2521,y:460,fly:[[2371,450,"P"],[2671,450,"P"]]},
  6:{clear:[[1567,490],[1492,385],[1642,385]],x:1568,y:130,fly:[[1476,30,"b"],[1660,30,"B"]]},
  8:{clear:[[3420,-30]],x:2867,y:320,fly:[[2717,310,"B"],[3017,310,"B"]]},
  10:{clear:[[3587,455],[3512,350],[3662,350]],x:4002,y:-2,fly:[[3910,68,"G"],[4094,68,"G"]]},
- 12:{clear:[[3643,500],[3583,500],[3703,500]],x:3480,y:520,fly:[[3330,510,"G"],[3630,510,"G"]],shell:true},
+ 12:{clear:[[3643,500],[3583,500],[3703,500]],x:3480,y:460,fly:[[3330,450,"G"],[3630,450,"G"]],shell:true},
  15:{clear:[[3198,490],[3123,385],[3250,385]],x:3350,y:-60,fly:[[3258,10,"F"],[3442,10,"F"]],shell:true},
  18:{clear:[[2829,420],[2709,330]],x:3082,y:355,fly:[[2932,345,"F"],[3232,345,"B"]],shell:true},
  21:{clear:[[1942,490],[1867,385],[2017,385]],x:1942,y:-60,fly:[[1850,10,"a"],[2034,10,"a"]],shell:true},
- 23:{clear:[[2127,490],[2052,385],[2202,385]],x:1931,y:500,fly:[[1781,490,"V"],[2081,490,"V"]],shell:true}
+ 23:{clear:[[2127,490],[2052,385],[2202,385]],x:1931,y:460,fly:[[1781,450,"V"],[2081,450,"V"]],shell:true}
 };
 // One checkpoint per chapter (x, y, the platform to come back to) and the extra hearts. Drawn in tests/levels.cjs, like the eggs:
 // eggs are the hardest to reach, then the checkpoints, then the hearts.
@@ -705,8 +705,8 @@ const FLAGS={3:{clear:[[1686,-98],[1846,130]],x:1535,y:-60,fly:[[1420,10,"P"]],o
 const HEARTS={3:[1535,405],
  6:[605,400],
  9:[3443,30],
- 15:[4042,490],
- 18:[4220,515],
+ 15:[4042,462],
+ 18:[4220,462],
  23:[912,400]
 };
 // Guards and stepping stones of a prize. They hold their place, and ordinary flyers keep away from them.

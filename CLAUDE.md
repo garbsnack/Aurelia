@@ -200,3 +200,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V162: ny lavalåt music/ember.mp3 (e-moll, riktiga ackordbyten, refräng med kör, lugna partier; loop [5.625,148.125]; w/lava/lava.py).
 - V163: lavalåten: lavamuller, glödknaster, bubblor, vulkanstötar, frygiskt lavariff med manskör; loop [5.625,163.125].
 - V164: lila spökena skjuter (ett långsamt skott), inga horn på spökena, färre diamantpansar på bana 21 (2), aldrig två pansar på samma plattform.
+- V165: touchknapparna 8 px högre, hopp/dash/skjut 24 px längre in; ägg 4/12/23, hjärtan 15/18 och några shards lyfta så inget går bakom knapparna.
