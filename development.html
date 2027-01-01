@@ -572,8 +572,8 @@ const MONSTERS=[
 "G+b E B+f g+a a+b FG+B a+g B G+a E+F A",
 "B+F E+G G+b BA .+a G+B a B+F G+A a+B E+G B+G",
 "B+G E+B A G+F B+G A+B F+A G+B A BG+G E+F G+A",
-"vA A+A aA EA v+v a+v v+A a+v E a a+v A+A",
-"vV+V aV EV a+V a+V V A Aa+V E a+V V A+V vV",
+"va a+a aE Ea v+v a+v v+A a+v E a a+v a+A",
+"vV+V aV EV a+V a+V V A AE+V E a+V V A+V vV",
 "V A+V A E V+A A VA+V V+A E A+V A+V A A+V"
 ];
 // Every realm bends the ground its own way. One word per spot: a letter and the platform it belongs to.
@@ -690,7 +690,7 @@ const hunts={2:{clear:[[1920,480],[1865,375],[1975,375]],x:1921,y:30,fly:[[1829,
  12:{clear:[[3643,500],[3583,500],[3703,500]],x:3480,y:520,fly:[[3330,510,"G"],[3630,510,"G"]],shell:true},
  15:{clear:[[3198,490],[3123,385],[3250,385]],x:3350,y:-60,fly:[[3258,10,"F"],[3442,10,"F"]],shell:true},
  18:{clear:[[2829,420],[2709,330]],x:3082,y:355,fly:[[2932,345,"F"],[3232,345,"B"]],shell:true},
- 21:{clear:[[1942,490],[1867,385],[2017,385]],x:1942,y:-60,fly:[[1850,10,"A"],[2034,10,"A"]],shell:true},
+ 21:{clear:[[1942,490],[1867,385],[2017,385]],x:1942,y:-60,fly:[[1850,10,"a"],[2034,10,"a"]],shell:true},
  23:{clear:[[2127,490],[2052,385],[2202,385]],x:1931,y:500,fly:[[1781,490,"V"],[2081,490,"V"]],shell:true}
 };
 // One checkpoint per chapter (x, y, the platform to come back to) and the extra hearts. Drawn in tests/levels.cjs, like the eggs:
@@ -763,7 +763,7 @@ platforms[0].y=exit.y=GATE_Y;placeFeatures();
 gems=[];enemies=[];
 const speed=.0014+.0030*d;
 function addEnemy(letter,x,y,range,flying){const skin=letter==="I"?"ice":letter==="E"?"elite":"";if(skin)letter="P";const type="pbfgav".indexOf(letter.toLowerCase()),fierce=letter!==letter.toLowerCase(),hp=(flying?FLY_HP(type):baseHp(type))+(fierce&&type!==5&&level<16?dmgOf(level):0),vp=VOID_STAGE[Math.max(0,level-20)];
- enemies.push({x,y,baseX:x,baseY:y,cx:x,range,phase:r()*6,hp,maxhp:hp,fierce,flying,armored:type===4,canStomp:type===0||type===2||type===5,speed:speed*(type===2?1.5:1)*(fierce?1.3:.9),dead:false,type,skin,ph:0,pt:1200+r()*1200,at:0,dest:0,vis:vp.vis,hid:vp.hid,nb:fierce?Math.max(1,vp.nb):0,lift:!fierce||type===5?"":flying?"swoop":"leap",sides:flying?[x,x]:[x,x]})
+ enemies.push({x,y,baseX:x,baseY:y,cx:x,range,phase:r()*6,hp,maxhp:hp,fierce,flying,armored:type===4,canStomp:type===0||type===2||type===5,speed:speed*(type===2?1.5:1)*(fierce?1.3:.9),dead:false,type,skin,ph:0,pt:1200+r()*1200,at:0,dest:0,vis:vp.vis,hid:vp.hid,nb:fierce||type===5?Math.max(1,vp.nb):0,lift:!fierce||type===5?"":flying?"swoop":"leap",sides:flying?[x,x]:[x,x]})
  if(type===5&&fierce)enemies.at(-1).grade=level>=22?2:1;
  if(type===0&&fierce){const m=enemies.at(-1);m.tier=skin==="elite"?3:skin==="ice"?2:1;m.speed*=TIERS[m.tier].speed;if(m.tier===3)m.hp=m.maxhp=3}}
 const eggAt=hunts[level+1];
@@ -2089,7 +2089,7 @@ function starCore(c,h){if(!CORE_ART.complete||!CORE_ART.naturalWidth)return;cons
 // The core as Hollow Star takes it in and lets it go: the same both times.
 function coreStar(x,y,k,t,r0){ctx.save();ctx.strokeStyle="#fff6c0";ctx.lineWidth=2;for(let i=0;i<12;i++){const a=t*.0006+i*Math.PI/6,r1=r0+22+Math.sin(t*.01+i)*9;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);ctx.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);ctx.stroke()}
  ctx.translate(x,y);starCore(ctx,76*k);ctx.restore()}
-function voidShots(e){if(!e.nb||Math.abs(e.x-player.x)>threatWidth()*.42)return;const base=Math.atan2(player.y-e.y,player.x-e.x);(e.grade===2?[-.24,0,.24]:[0]).forEach(a=>eshots.push({x:e.x+Math.cos(base+a)*30,y:e.y+Math.sin(base+a)*30,vx:Math.cos(base+a)*.3,vy:Math.sin(base+a)*.3}))}
+function voidShots(e){if(!e.nb||Math.abs(e.x-player.x)>threatWidth()*.42)return;const base=Math.atan2(player.y-e.y,player.x-e.x);(e.grade===2?[-.24,0,.24]:[0]).forEach(a=>eshots.push({x:e.x+Math.cos(base+a)*30,y:e.y+Math.sin(base+a)*30,vx:Math.cos(base+a)*(e.fierce?.3:.22),vy:Math.sin(base+a)*(e.fierce?.3:.22)}))}
 // A fire monster only aims while it can actually hit, and always for the full aim time before it fires.
 const fireAim=e=>e.fierce?420:1000,fireReach=e=>Math.abs(player.x-e.x)<=threatWidth()*.4&&Math.abs(player.y-e.y)<=(e.flying?330:150);
 function fireSpit(e){if(!fireReach(e))return;const dx=player.x-e.x;const a=Math.atan2(player.y-e.y,dx);for(const q of e.fierce?[a-.2,a+.2]:[a])eshots.push({x:e.x+Math.cos(q)*26,y:e.y+Math.sin(q)*26,vx:Math.cos(q)*(e.fierce?.21:.26),vy:Math.sin(q)*(e.fierce?.21:.26),fire:1});if(worldTime-(fireSpit.t||-999)>220){fireSpit.t=worldTime;sfx("spit")}return true}
@@ -2106,7 +2106,6 @@ function drawVoidling(e){const x=e.x-camera,y=e.y+Math.sin(worldTime*.004+e.phas
  ctx.globalAlpha=a;
  if(e.ph===3){const nx=e.sides[e.dest]-e.x,k=(e.hid-e.pt)/e.hid;ctx.globalAlpha=.25+.5*k;ctx.strokeStyle="#c9a6ff";ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(nx,22,34-14*k,7,0,0,7);ctx.stroke();ctx.globalAlpha=0}else if(e.ph||(e.fierce&&e.hide>0&&e.hide<1)){ctx.strokeStyle="#c9a6ff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,10+30*((e.fierce?e.intang:e.ph===1)?1-a:a),0,7);ctx.stroke()}
  const G=e.grade||0;ctx.shadowColor=G===2?"#ffc247":G?"#ff3b6b":"#8a4cff";ctx.shadowBlur=GLOW*14;
- if(G===1){ctx.fillStyle="#ffd9e2";ctx.strokeStyle="#ff5c7f";ctx.lineWidth=1.5;for(const sd of[-1,1]){ctx.beginPath();ctx.moveTo(sd*7,-23);ctx.quadraticCurveTo(sd*21,-29,sd*19,-43);ctx.quadraticCurveTo(sd*26,-28,sd*18,-18);ctx.closePath();ctx.fill();ctx.stroke()}}
  const g=ctx.createRadialGradient(-6,-10,2,0,0,30);g.addColorStop(0,G===2?"#4a3d63":G?"#a02c6e":"#6b3fd6");g.addColorStop(.6,G===2?"#171025":G?"#4a0d40":"#2a1070");g.addColorStop(1,G===2?"#030206":"#0a0220");ctx.fillStyle=g;ctx.strokeStyle=G===2?"#ffd76a":G?"#ff6f9c":"#b98cff";ctx.lineWidth=2.2;
  ctx.beginPath();ctx.moveTo(-22,14);ctx.bezierCurveTo(-30,-10,-16,-26,0,-26);ctx.bezierCurveTo(16,-26,30,-10,22,14);
  for(let i=0;i<5;i++){const px=22-i*11,w=Math.sin(t*(e.fierce?3:1.8)+i*1.3)*(e.fierce?7:4);ctx.quadraticCurveTo(px-3,24+w,px-11,14+(i%2?4:0))}ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;
