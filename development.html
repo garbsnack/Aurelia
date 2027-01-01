@@ -1185,7 +1185,7 @@ function goldTune(now){musicDue=now+230;const st=musicStep%8,bar=Math.floor(musi
 // (file://, offline) and for the start menu. The boss has an intro, one loop per phase and a transition between phases.
 const SONGS=["dawn","moon","comet","ember","dream","void"];
 const rec={buf:{},busy:{},bad:{},live:[],gain:null,key:"",pos:0,at:0,boss:null,ph:-1};
-const BEAT4=4*60/148,BOSS_SET=["boss-intro","boss-1","boss-12","boss-2","boss-23","boss-3","victory"],BOSS_LEN={"menu":60,"boss-intro":2.2,"boss-1":96*60/148,"boss-2":128*60/148,"boss-3":96*60/148};
+const BOSS_LEAD={2:1.875,3:1.5},BOSS_SET=["boss-intro","boss-1","boss-12","boss-2","boss-23","boss-3","victory"],BOSS_LEN={"menu":60,"boss-intro":2.2,"boss-1":30,"boss-2":45,"boss-3":24};
 // V139: every chapter song loops [start,end] seconds on bar lines (the crossfade is baked into the file); the intro only plays the first time.
 const LOOP={dawn:[11.25,204.107143],moon:[32.727273,229.090909],comet:[22.702703,230.27027],ember:[5.625,163.125],dream:[4.615385,235.384615],void:[88.421053,214.736842],gold:[25.714286,174.285714]};
 const recWrap=(n,p)=>{const l=LOOP[n];return l?p<l[1]?p:l[0]+(p-l[0])%(l[1]-l[0]):p%(BOSS_LEN[n]||rec.buf[n].duration)};
@@ -1213,7 +1213,7 @@ function recBoss(){const b=boss;if(BOSS_SET.some(n=>rec.bad[n]))return false;BOS
   if(fresh||rec.live.length)recFade(.3);
   if(ph===0){const at=Math.min(2.19,b.st/1000);recNode("boss-intro",now,at,false);recNode("boss-1",now+2.2-at,0,true)}
   else recNode("boss-"+Math.min(3,ph),now,!fresh&&rec.ph===ph?rec.pos:0,true)
- }else if(ph!==rec.ph&&rec.ph>=1&&ph<=3){recFade(.09);recNode("boss-"+(ph-1)+ph,now,0,false);recNode("boss-"+ph,now+BEAT4,0,true)}
+ }else if(ph!==rec.ph&&rec.ph>=1&&ph<=3){recFade(.09);recNode("boss-"+(ph-1)+ph,now,0,false);recNode("boss-"+ph,now+BOSS_LEAD[ph],0,true)}
  rec.boss=b;rec.ph=ph;rec.key="boss";recKeep(BOSS_SET);return true}
 // Returns true when the recorded music handles this moment, false to let the synth play.
 function recTick(menu){

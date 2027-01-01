@@ -201,3 +201,4 @@ Chromium med mobil emulering 844×390 klarade touch, avbrott och 10 ägg. Testad
 - V163: lavalåten: lavamuller, glödknaster, bubblor, vulkanstötar, frygiskt lavariff med manskör; loop [5.625,163.125].
 - V164: lila spökena skjuter (ett långsamt skott), inga horn på spökena, färre diamantpansar på bana 21 (2), aldrig två pansar på samma plattform.
 - V165: touchknapparna 8 px högre, hopp/dash/skjut 24 px längre in; ägg 4/12/23, hjärtan 15/18 och några shards lyfta så inget går bakom knapparna.
+- V166: new boss music from the user's Treblo tracks (p1 Black Hole 128 bpm 30s, p2 Event Horizon Siege 45s, p3 Singularity Massacre 160 bpm 24s) with fixed-tone choir added in each track's chords (build script outside repo). Transition length per phase in BOSS_LEAD.
